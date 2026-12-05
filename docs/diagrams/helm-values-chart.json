@@ -1,0 +1,101 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Helm values and the components of the File Pool CSI driver",
+ "frames": [
+  {
+   "id": "hv-cluster",
+   "type": "cloud",
+   "label": "Kubernetes or OpenShift cluster",
+   "x": 640,
+   "y": 100,
+   "w": 760,
+   "h": 560
+  }
+ ],
+ "nodes": [
+  {
+   "id": "hv-values",
+   "icon": "ITServiceManagement",
+   "label": "Helm values\nvalues.yaml or --set",
+   "x": 60,
+   "y": 330
+  },
+  {
+   "id": "hv-chart",
+   "icon": "ContinuousDeploy",
+   "label": "Helm chart\nibm-vpc-file-pool-csi",
+   "x": 380,
+   "y": 330
+  },
+  {
+   "id": "hv-controller",
+   "icon": "KubernetesDeployment",
+   "label": "Controller\nDeployment",
+   "x": 900,
+   "y": 150
+  },
+  {
+   "id": "hv-node",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agent\nDaemonSet",
+   "x": 900,
+   "y": 270
+  },
+  {
+   "id": "hv-webhook",
+   "icon": "ACL",
+   "label": "Webhook\nadmission checks",
+   "x": 900,
+   "y": 390
+  },
+  {
+   "id": "hv-optional",
+   "icon": "Microservices",
+   "label": "Optional services\nBackup Gateway, PoolBench,\nConsole Plugin",
+   "x": 900,
+   "y": 510
+  }
+ ],
+ "edges": [
+  {
+   "from": "hv-values",
+   "to": "hv-chart",
+   "label": "overrides defaults",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "hv-chart",
+   "to": "hv-controller",
+   "label": "installs",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "hv-chart",
+   "to": "hv-node",
+   "label": "",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "hv-chart",
+   "to": "hv-webhook",
+   "label": "",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "hv-chart",
+   "to": "hv-optional",
+   "label": "when enabled",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Each component has its own section on this page."
+ ],
+ "legend_width": 420
+}

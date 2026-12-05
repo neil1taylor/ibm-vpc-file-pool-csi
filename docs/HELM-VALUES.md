@@ -1,6 +1,20 @@
-# Helm values reference for the File Pool CSI driver
+# Configure the File Pool CSI driver with Helm chart values
 
 Look up every setting of the `ibm-vpc-file-pool-csi` Helm chart: its type, default value and effect. Use it when you install, upgrade or tune the driver.
+
+![Diagram: Helm values override the defaults of the ibm-vpc-file-pool-csi Helm chart. The chart installs the controller Deployment, the node agent DaemonSet and the webhook in the cluster, and the optional Backup Gateway, PoolBench and Console Plugin services when they are enabled.](images/helm-values-chart.drawio.svg)
+
+[Download the diagram](images/helm-values-chart.drawio.svg) to open and edit it in draw.io.
+
+Grey labels are existing objects and settings. This page has one section for each component in the picture.
+
+## Terms used in this page
+
+- **Helm chart**: a package of Kubernetes manifests with default settings. `ibm-vpc-file-pool-csi` installs the driver.
+- **Values**: the settings of a chart. You override a default with `--set name=value` or a values file passed with `-f`.
+- **Deployment**: the Kubernetes object that runs the controller pods. A **DaemonSet** runs one node agent pod on every worker node.
+- **Webhook**: a validating admission check that the Kubernetes API server calls before it stores a driver resource.
+- **Go duration**: a time value written as a number and a unit, such as `30s`, `5m` or `2h`.
 
 ## General
 
@@ -97,7 +111,7 @@ Controls how the IBM Cloud API key is injected into the controller.
 
 ## Backup Browse
 
-Browse a backup and restore single files (issue #92). Added in phase 1 of `docs/specs/2026-10-22-backup-file-restore.md`.
+Browse a backup and restore single files.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -115,7 +129,14 @@ Browse a backup and restore single files (issue #92). Added in phase 1 of `docs/
 | `backupBrowse.cos.cpuLimit` | string | `""` | CPU limit of the helper pod that reads COS. Empty means `1` |
 | `backupBrowse.cos.memoryLimit` | string | `""` | Memory limit of the helper pod that reads COS. Empty means `1Gi` (Kopia and its cache need more than a helper that reads a folder) |
 | `backupBrowse.cos.startTimeout` | string | `5m` | A session on COS ends if its helper is not ready after this long, usually because a Secret named by the export block is missing or lacks a key; the message names the Secrets to check. The disk server of a VM disk session gets twice as long for a restore point older than the newest backup in COS |
-| `backupBrowse.guest.enabled` | bool | `false` | Browse the files inside a VM disk without starting the VM (issue #92, phase 5). Needs the guest image (`Dockerfile.browse-guest`, CentOS Stream 9 with libguestfs), so it is off until you have built and pushed it. While a session is open, the next backup copy of that one disk waits (`held: waiting for a browse session`), for at most the hard limit of a session. Keep `backupBrowse.maxLife` at 2h30m or less: a hold older than 3 hours is ignored |
+
+## Backup Browse guest sessions
+
+Settings for browsing files inside a VM disk.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `backupBrowse.guest.enabled` | bool | `false` | Browse the files inside a VM disk without starting the VM. Needs the guest image (`Dockerfile.browse-guest`, CentOS Stream 9 with libguestfs), so it is off until you have built and pushed it. While a session is open, the next backup copy of that one disk waits (`held: waiting for a browse session`), for at most the hard limit of a session. Keep `backupBrowse.maxLife` at 2h30m or less: a hold older than 3 hours is ignored |
 | `backupBrowse.guest.image.repository` | string | `de.icr.io/ibm-vpc-file-pool-csi/browse-guest` | The VM disk helper image |
 | `backupBrowse.guest.image.tag` | string | `""` | Empty means the tag of the driver image |
 | `backupBrowse.guest.kvmDevice` | bool | `false` | Ask the helper pod for the KVM device (`devices.kubevirt.io/kvm`). With it the appliance starts in about 1.5 seconds, without it in about 12 (and every folder opened or file read starts one). A pod that asks waits until a node has the device, so turn it on only where nodes have it |
@@ -127,7 +148,7 @@ The chart also makes, in the browse namespace, a Role that lets the controller m
 
 ## Backup Gateway
 
-The one door to browse sessions (issue #92). Users talk to it with their own Kubernetes token (`kubectl backup ls/get/browse`). It needs `backupBrowse.enabled`.
+The one door to browse sessions. Users talk to it with their own Kubernetes token (`kubectl backup ls/get/browse`). It needs `backupBrowse.enabled`.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
