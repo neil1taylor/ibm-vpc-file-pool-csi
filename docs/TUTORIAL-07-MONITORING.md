@@ -1,17 +1,42 @@
-# Part 7: Monitoring
+# Monitor File Pool CSI pools with Prometheus and Grafana
+
+Turn on Prometheus scraping for the File Pool CSI driver, read its main metrics, add alerting rules, trigger a test alert and import a Grafana dashboard.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | **Part 7** | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Backup Bucket](TUTORIAL-09-COS-BACKUP-BUCKET.md)
 
-Set up Prometheus monitoring for the CSI driver: enable metric scraping, explore the main metrics, deploy alerting rules, trigger a test alert, and import a Grafana dashboard.
+Run these steps on a ROKS cluster in eu-de with OpenShift Virtualization turned on. The examples use the zone `eu-de-1`.
 
-**Cluster:** ROKS eu-de (OpenShift Virtualization enabled)
-**Zone:** eu-de-1
+![Diagram: inside the OpenShift cluster, Prometheus in openshift-monitoring scrapes the controller pod of the File Pool CSI driver, which serves metrics about the FileSharePool monitored-pool. Two PrometheusRules are evaluated by Prometheus. A Grafana instance outside the cluster queries Prometheus.](images/tutorial-07-monitoring.drawio.svg)
 
----
+[Download the diagram](images/tutorial-07-monitoring.drawio.svg) to open and edit it in draw.io.
 
-## Prerequisites
+Grey labels were installed with the driver. Bold labels are created in this tutorial.
 
-Verify the CSI driver is running:
+1. The pool `monitored-pool` and three PVCs produce the metrics.
+2. The example PrometheusRules `vpc-file-pool-csi-critical` and `vpc-file-pool-csi-warning` raise alerts.
+3. A Grafana dashboard that you import shows the metrics.
+
+By the end of this tutorial you will have:
+
+- Checked that Prometheus scrapes the controller's metrics endpoint.
+- Read the main metrics for allocation, VPC API calls, snapshots, clones, group snapshots and replication.
+- Applied example alerting rules and triggered the `PoolNearCapacity` alert.
+- Imported a Grafana dashboard for pool health.
+
+## Terms used in this tutorial
+
+- **Prometheus**: the monitoring system that collects metrics from pods and evaluates alerting rules. OpenShift runs one in `openshift-monitoring`.
+- **ServiceMonitor**: a Prometheus Operator object that tells Prometheus which endpoint to scrape and how often.
+- **PrometheusRule**: a Prometheus Operator object that holds alerting rules. A rule fires an alert when its query stays true for a hold-off period.
+- **PromQL**: the Prometheus query language used in the queries and rules on this page.
+- **Grafana**: a dashboard tool that queries Prometheus and draws charts.
+- **RPO**: recovery point objective, the amount of recent data you accept losing. Replication lag shows how close a destination is to it.
+- **Pool, PVC**: a `FileSharePool` groups VPC file shares. A PVC (PersistentVolumeClaim) is a volume request that the driver serves from a pool.
+
+
+## Before you begin
+
+You need the File Pool CSI driver installed (see [Install](INSTALL.md)). Verify that the driver is running:
 
 ```bash
 # Controller pod (6/6 Running)
@@ -27,7 +52,7 @@ oc get csidriver vpc-file-pool.csi.ibm.io
 Verify the Prometheus Operator is installed (standard on OpenShift):
 
 ```bash
-# Should show the prometheus-operator pod Running
+# The prometheus-operator pod shows Running
 oc get pods -n openshift-monitoring -l app.kubernetes.io/name=prometheus-operator
 ```
 
@@ -209,7 +234,7 @@ The driver exposes 37 metrics across nine categories. A metric that has no data 
 | `vpc_file_pool_share_allocated_gb` | Gauge | `pool`, `share` | Capacity allocated to PVCs on one share in GB |
 | `vpc_file_pool_pvc_count` | Gauge | `pool` | Number of active PVCs |
 
-**Key PromQL queries:**
+Key PromQL queries:
 
 ```promql
 # Allocation success rate (per minute over 5m window)
@@ -226,9 +251,9 @@ histogram_quantile(0.99, rate(vpc_file_pool_allocation_duration_seconds_bucket[5
 ```
 
 **What to look for:**
-- `allocations_total{status="error"}` should be 0 in steady state. Any errors indicate pool issues.
+- `allocations_total{status="error"}` is 0 in steady state. Any errors indicate pool issues.
 - `allocated_gb / capacity_gb > 0.85` means the pool is nearing capacity. Verify `autoExpand` is enabled.
-- P99 allocation latency should be under 1 second. Values above 5 seconds indicate the pool is expanding or degraded.
+- P99 allocation latency is normally under 1 second. Values of 5 seconds or more indicate the pool is expanding or degraded.
 
 ### VPC API Metrics (2 metrics)
 
@@ -237,7 +262,7 @@ histogram_quantile(0.99, rate(vpc_file_pool_allocation_duration_seconds_bucket[5
 | `vpc_file_pool_api_calls_total` | Counter | `operation`, `status` | API calls by operation (create_share, get_share, etc.) |
 | `vpc_file_pool_api_call_duration_seconds` | Histogram | `operation` | API call duration |
 
-**Key PromQL queries:**
+Key PromQL queries:
 
 ```promql
 # API error rate (percentage over 5m)
@@ -249,8 +274,8 @@ histogram_quantile(0.95, rate(vpc_file_pool_api_call_duration_seconds_bucket[5m]
 ```
 
 **What to look for:**
-- Sustained error rates above 5% indicate VPC API issues (check API key validity, VPC quotas, service status).
-- `create_share` calls take 30-90 seconds (normal). `get_share` should be under 5 seconds.
+- Sustained error rates over 5% indicate VPC API issues (check API key validity, VPC quotas, service status).
+- `create_share` calls take 30-90 seconds (normal). `get_share` calls take under 5 seconds.
 
 ### Snapshot Metrics (2 metrics)
 
@@ -287,10 +312,10 @@ histogram_quantile(0.95, rate(vpc_file_pool_api_call_duration_seconds_bucket[5m]
 | `pool_csi_replication_consecutive_failures` | Gauge | `policy`, `source_pool` | Consecutive failure count |
 | `pool_csi_replication_subvolume_count` | Gauge | `policy`, `source_pool` | SubVolumes per policy |
 
-**Key PromQL queries:**
+Key PromQL queries:
 
 ```promql
-# Replication lag (RPO indicator) — should be less than 2x schedule interval
+# Replication lag (RPO indicator): healthy when below 2x the schedule interval
 pool_csi_replication_lag_seconds
 
 # Replication sync success rate
@@ -304,7 +329,7 @@ pool_csi_replication_consecutive_failures
 **What to look for:**
 - `lag_seconds > 7200` (2 hours) means RPO may be violated.
 - `consecutive_failures > 3` means the policy is likely paused. Check connectivity to the destination NFS mount or receiver endpoint.
-- Sync duration should be less than the schedule interval. If syncs overlap, the data volume is too large for the configured interval.
+- Sync duration that is shorter than the schedule interval is healthy. If syncs overlap, the data volume is too large for the configured interval.
 
 ---
 
@@ -316,7 +341,7 @@ The chart already ships a PrometheusRule named `ibm-vpc-file-pool-csi` (`metrics
 oc get prometheusrules -n ibm-vpc-file-pool-csi-monitoring
 ```
 
-The rules below are examples to show how an alert is written. If the chart rules are active, you do not need them, and applying both sends two alerts for one problem. Apply them only for learning, and delete them in Cleanup. They go in the chart's monitoring namespace: user workload monitoring limits a rule to the metrics of its own namespace, and the driver's metrics are in that one.
+The rules in this step are examples to show how an alert is written. If the chart rules are active, you do not need them, and applying both sends two alerts for one problem. Apply them only for learning, and delete them in Cleanup. They go in the chart's monitoring namespace: user workload monitoring limits a rule to the metrics of its own namespace, and the driver's metrics are in that one.
 
 ### Critical Alerts
 
@@ -457,7 +482,7 @@ oc get filesharepools ${POOL_NAME}
 # ALLOCATED should show 90, which is 90% of 100 GB (SHARES stays 1)
 ```
 
-After the `for: 10m` hold-off period, the `PoolNearCapacity` alert fires (in the lab run of 7 Nov 2026 it fired about 13 minutes after the rule was created). Any other pool on the cluster over 85% fires it too, and the example rules duplicate the chart's own alerts, so one problem sends two alerts. The chart's `VPCFilePoolUtilizationWarning` alert (default threshold 80%, hold-off 5 minutes) fires too. Check in the OpenShift Console under Observe > Alerting, or query Prometheus directly:
+After the `for: 10m` hold-off period, the `PoolNearCapacity` alert fires (in a measured run it fired about 13 minutes after the rule was created). Any other pool on the cluster over 85% fires it too, and the example rules duplicate the chart's own alerts, so one problem sends two alerts. The chart's `VPCFilePoolUtilizationWarning` alert (default threshold 80%, hold-off 5 minutes) fires too. Check in the OpenShift Console under Observe > Alerting, or query Prometheus directly:
 
 ```bash
 # Port-forward to Prometheus (OpenShift thanos-querier: HTTPS on 9091, needs a token)
@@ -480,11 +505,11 @@ Import a pre-built dashboard for a visual overview of pool health.
 
 ### Import Instructions
 
-> **Not run on 7 Nov 2026.** The lab cluster has no Grafana, and OpenShift Console > Observe > Dashboards has no import function. Import the JSON into your own Grafana instance. In the lab run, 12 of the 14 queries in the JSON returned data; the other 2 are the error-rate queries, which return nothing while no errors happen.
+OpenShift has no Grafana, and OpenShift Console > Observe > Dashboards has no import function. Import the JSON into your own Grafana instance. Of the 14 queries in the JSON, 12 return data on a healthy cluster. The other 2 are the error-rate queries, which return nothing while no errors happen.
 
 1. Open your own Grafana instance
 2. Go to Dashboards > Import
-3. Paste the JSON below and click Load
+3. Paste the dashboard JSON from the next section and click Load
 4. Select your Prometheus data source
 
 ### Dashboard JSON
@@ -676,7 +701,7 @@ After importing, the dashboard has four rows:
 - **Row 1 (Top stats):** Pool utilization gauge (color-coded: green/yellow/orange/red at 0/70/85/95%), PVC count, share count, and free capacity per pool.
 - **Row 2 (Allocation activity):** Allocation rate over time (success vs error) and allocation latency percentiles (P50/P95/P99). Spikes in the error series or elevated P99 latency indicate pool issues.
 - **Row 3 (VPC API):** API call rate by operation and status, plus P95 API latency by operation. Use this to detect VPC API degradation.
-- **Row 4 (Replication, two panels side by side):** Replication lag: Current replication lag per policy. The chart should stay below your RPO target. Rising lag means syncs are falling behind.
+- **Row 4 (Replication, two panels side by side):** Current replication lag per policy. A healthy chart stays under your RPO target. Rising lag means syncs are falling behind.
   Replication sync duration: average sync duration per policy. If this exceeds the schedule interval, syncs are overlapping and the data volume is too large.
 
 ---
@@ -762,6 +787,6 @@ The chart's PrometheusRule has more alerts than the examples in Step 5, and more
 
 ---
 
-## What's Next
+## Next steps
 
 - **[Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md)** -- Migrate PVCs from the stock IBM VPC File CSI driver and explore the OpenShift console plugin

@@ -1,19 +1,42 @@
-# Part 8: Migration and Console Plugin
+# Migrate PVCs to File Pool CSI and use the console plugin
+
+Move a PVC from the stock IBM VPC File CSI driver to a File Pool CSI pool with kubectl migrate, then turn on the OpenShift Console plugin and tour its pages.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | **Part 8** | [Part 9: COS Backup Bucket](TUTORIAL-09-COS-BACKUP-BUCKET.md)
 
-Migrate PVCs from the stock IBM VPC File CSI driver to the pool-based driver, then enable and explore the OpenShift Console dynamic plugin for visual pool management.
+Run these steps on a ROKS cluster in eu-de with OpenShift Virtualization turned on. The examples use the zone `eu-de-1`; use a zone your cluster has.
 
-**Cluster:** ROKS eu-de (OpenShift Virtualization enabled)
-**Zone:** eu-de-1 (the examples use `eu-de-1`; use a zone your cluster has, `eu-de-3` on the production lab)
+![Diagram: inside the OpenShift cluster, the kubectl migrate command reads data from the PVC legacy-app-data on the stock StorageClass ibmc-vpc-file-1000-iops and copies it to the PVC legacy-app-data-pooled on the StorageClass ops-pool, which is stored in the FileSharePool ops-pool. The console plugin ibm-vpc-file-pool-csi shows and manages the pool.](images/tutorial-08-migration-and-console.drawio.svg)
 
-**Status:** run end to end on the production lab (rovslab-prod-eude, 8 November 2026, driver v0.19.4), in the CLI and the console. The CLI steps gave the output shown below, and the checksums of the three files matched after the copy. The migration of a 10 GiB claim with 5 MB of data took 10 seconds. The console part was run on the same cluster. Where the page differs from the older text, this page now says what the console shows.
+[Download the diagram](images/tutorial-08-migration-and-console.drawio.svg) to open and edit it in draw.io.
 
----
+Everything in the picture is created in this tutorial, so every label is bold.
 
-## Prerequisites
+1. The pool `ops-pool` receives the migrated data.
+2. The test PVC `legacy-app-data` lives on the stock IBM VPC File driver.
+3. `kubectl migrate` plans, dry-runs and runs the copy.
+4. The new PVC `legacy-app-data-pooled` is on the pool StorageClass.
+5. The console plugin `ibm-vpc-file-pool-csi` adds pool pages to the OpenShift Console.
 
-Verify the CSI driver is running:
+By the end of this tutorial you will have:
+
+- A pool and a PVC on the stock driver with test data.
+- That PVC migrated to the pool, with the file checksums matching after the copy. A 10 GiB claim holding 5 MB of data migrated in 10 seconds.
+- The console plugin enabled and a tour of its pages.
+
+## Terms used in this tutorial
+
+- **Stock driver**: the IBM VPC File CSI driver that ships with ROKS. It gives each PVC its own VPC file share.
+- **StorageClass**: the object that tells Kubernetes which driver and settings to use for a PVC.
+- **`kubectl migrate`**: the kubectl plugin from this repository that finds PVCs on the stock driver and copies their data into pool-backed PVCs.
+- **Dry run**: a migration run that prints what it would do and changes nothing.
+- **Console plugin**: an OpenShift dynamic plugin that adds pages to the web console. This one adds "IBM VPC File Pools" under Storage.
+- **SubVolume**: the record the driver keeps for each PVC stored inside a pool share.
+
+
+## Before you begin
+
+You need the File Pool CSI driver installed (see [Install](INSTALL.md)) and Go, to build `kubectl migrate`. Verify that the driver is running:
 
 ```bash
 # Controller pod (6/6 Running)
@@ -26,7 +49,7 @@ oc get pods -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.k
 oc get csidriver vpc-file-pool.csi.ibm.io
 ```
 
-For the migration section, the stock IBM VPC File CSI driver should also be installed (standard on ROKS clusters):
+For the migration section, the stock IBM VPC File CSI driver must also be installed (standard on ROKS clusters):
 
 ```bash
 oc get csidriver vpc.file.csi.ibm.io
@@ -295,7 +318,7 @@ Expected output during migration:
 
 ```
 POD                         SOURCE PVC       TARGET PVC              PHASE      STARTED
-migrate-legacy-app-data     legacy-app-data  legacy-app-data-pooled  Running    2026-02-25 10:30:15
+migrate-legacy-app-data     legacy-app-data  legacy-app-data-pooled  Running    10:30:15
 ```
 
 Wait for the phase to show `Succeeded`:
@@ -313,7 +336,7 @@ Expected output on completion:
 
 ```
 POD                         SOURCE PVC       TARGET PVC              PHASE      STARTED
-migrate-legacy-app-data     legacy-app-data  legacy-app-data-pooled  Succeeded  2026-02-25 10:30:15
+migrate-legacy-app-data     legacy-app-data  legacy-app-data-pooled  Succeeded  10:30:15
 ```
 
 ### Verify Data Integrity
@@ -359,7 +382,7 @@ oc get pod migration-verifier -n ${TUTORIAL_NS} -w
 oc logs migration-verifier -n ${TUTORIAL_NS}
 ```
 
-The checksums should match the ones from Step 4. All files should be present with identical sizes.
+The checksums match the ones from Step 4, and all files are present with identical sizes.
 
 Verify the new PVC is on the pool:
 
@@ -469,7 +492,7 @@ The first tab shows a high-level overview of all pools:
 
 ### Snapshots
 
-- **List page**: The Snapshot records the driver writes, with pool, source SubVolume, size, phase, ready and age. The list is read-only. Banners above it say that VM snapshots are instant, and that snapshots of a running VM are not supported by Red Hat.
+- **List page**: The Snapshot records the driver writes, with pool, source SubVolume, size, phase, ready and age. The list is read-only. Banners at the top of the page say that VM snapshots are instant, and that snapshots of a running VM are not supported by Red Hat.
 - **Create snapshot**: the button starts a new snapshot. The driver writes the Snapshot record.
 - **Details page**: Snapshot metadata, source SubVolume reference, creation timestamp, and restore action.
 
@@ -550,7 +573,7 @@ ibmcloud is shares
 | Enable console plugin | `helm upgrade ... --set consolePlugin.enabled=true` |
 | Check plugin status | `oc get consoleplugin ibm-vpc-file-pool-csi` |
 | Plugin pods | `oc get pods -n kube-system -l app.kubernetes.io/component=console-plugin` |
-| Disable plugin | Remove only this entry from `spec.plugins` (see the note above); never set the list to `[]`, which disables every plugin |
+| Disable plugin | Remove only this entry from `spec.plugins` (see the note under Cleanup); never set the list to `[]`, which disables every plugin |
 
 ---
 
@@ -573,6 +596,10 @@ consolePlugin:
 ```
 
 ---
+
+## Next steps
+
+Clean up first. Then continue with [Part 9](TUTORIAL-09-COS-BACKUP-BUCKET.md), or read the series summary here.
 
 ## Series Summary
 
