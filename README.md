@@ -1,33 +1,50 @@
-# IBM VPC File Pool CSI Driver
+# Pool IBM Cloud VPC file shares with the File Pool CSI driver
 
-A Kubernetes [CSI](https://kubernetes-csi.github.io/docs/) driver that pools multiple PVCs as subdirectories within shared IBM Cloud VPC file shares, instead of the traditional 1:1 PVC-to-share mapping.
+The IBM VPC File Pool CSI driver gives each Kubernetes volume claim a subdirectory on a few shared IBM Cloud VPC file shares, not one file share per claim.
 
-## Why Pooling?
+![The workload pod gets its mount from the CSI Node Agent; the CSI Controller calls the Pool Manager, which calls the IBM VPC Client and the VPC File Share API](docs/images/readme-architecture.drawio.svg)
 
-The standard IBM VPC file CSI driver creates one VPC file share per PVC — a 1:1 mapping. That hits three walls fast:
+The diagram shows the parts of the driver. The CSI Controller handles volume requests and asks the Pool Manager for space. The Pool Manager calls the IBM VPC Client, which calls the VPC File Share API when a pool needs a new share. The CSI Node Agent on each worker mounts the share and bind-mounts the volume's folder into the workload pod.
 
-- **Quota** — VPC accounts cap at 300 file shares. A busy cluster with lots of small PVCs burns through that quickly.
-- **Speed** — Creating a VPC file share takes 30-90 seconds. Pods sit waiting for storage.
-- **Cost** — Each share has a 10 GB minimum and its own billing line. Hundreds of tiny PVCs mean hundreds of minimums.
+## Terms used in this page
 
-Pooling flips the model: pre-provision a few large shares, then hand out subdirectories within them. Creating a subdirectory is instant, shares nothing with the VPC API, and lets many PVCs share the capacity of a single share. Think of it like a VMware datastore — one NFS export holds many volumes.
+- **Pool** (`FileSharePool`): a group of VPC file shares that the driver manages. Each volume is a folder on one of the shares.
+- **Share**: an IBM Cloud VPC file share, an NFS file system that you pay for by size.
+- **SubVolume**: the record the driver keeps for each volume. It names the share, the folder and the requested size.
+- **PVC**: a PersistentVolumeClaim, a request for a volume.
+- **CSI**: Container Storage Interface, the Kubernetes standard that storage drivers follow. See the [CSI documentation](https://kubernetes-csi.github.io/docs/).
+- **ROKS** and **ROVS**: Red Hat OpenShift on IBM Cloud, and the same service set up to run VMs with KubeVirt (Red Hat OpenShift Virtualization Service).
 
-## How It Works
+The project's other words (restore point, snapshot pool, tier, drain, golden image and the rest) are defined once in [CONTEXT.md](docs/CONTEXT.md).
 
-Traditional CSI drivers create one VPC file share per PVC. This driver takes a different approach: a **FileSharePool** CR defines a pool of VPC file shares, and each PVC gets a subdirectory on an existing share.
+## Why pool file shares
+
+The standard IBM VPC file CSI driver creates one VPC file share per PVC. That mapping meets three limits quickly:
+
+- **Quota:** VPC accounts cap at 300 file shares. A cluster with many small PVCs uses them up.
+- **Speed:** Creating a VPC file share takes 30-90 seconds, and pods wait for storage meanwhile.
+- **Cost:** Each share has a 10 GB minimum and its own billing line. Hundreds of small PVCs mean hundreds of minimums.
+
+Pooling reverses the model. The driver pre-provisions a few large shares and hands out subdirectories within them. Creating a subdirectory is instant and makes no VPC API call, and many PVCs share the capacity of one share. A VMware datastore works the same way: one NFS export holds many volumes.
+
+## How it works
+
+A `FileSharePool` custom resource defines a pool of VPC file shares. Each PVC gets a subdirectory on an existing share of the pool:
 
 ```
 VPC File Share (1 TB)
-├── /pvcs/pvc-aaa...    ← PVC-1 (10 GB quota)
-├── /pvcs/pvc-bbb...    ← PVC-2 (50 GB quota)
-└── /pvcs/pvc-ccc...    ← PVC-3 (20 GB quota)
+├── /pvcs/pvc-aaa...    <- PVC-1 (10 GB quota)
+├── /pvcs/pvc-bbb...    <- PVC-2 (50 GB quota)
+└── /pvcs/pvc-ccc...    <- PVC-3 (20 GB quota)
 ```
 
-This reduces VPC API calls, speeds up PVC provisioning (mkdir vs. 30-90s share creation), and lowers cost by consolidating storage.
+This reduces VPC API calls, speeds up PVC provisioning (a `mkdir` instead of 30-90 seconds for a share), and lowers cost by consolidating storage.
 
-## Use cases and status
+## What the driver does today
 
-**Included** means it is in the latest release (the first one to have it is in the Since column) and in the driver today, with its maturity: **GA** (ready for production), **Beta** (tested, may change) or **Experimental** (works in the lab; use only for data you can lose). **In progress** means it is being built. **Agreed, not built** means the spec is agreed and building has not started. **Proposed** means a spec is still under review. Details are in [FEATURES.md](docs/FEATURES.md).
+**Included** means the feature is in the latest release (the Since column names the first release that had it) and in the driver today, with its maturity: **GA** (ready for production), **Beta** (tested, may change) or **Experimental** (works in the lab; use only for data you can lose). **In progress** means it is being built. **Agreed, not built** means the spec is agreed and building has not started. **Proposed** means a spec is still under review. [FEATURES.md](docs/FEATURES.md) has the details.
+
+The table lists each use case, its status and the release that first had it.
 
 | Use case | Status | Since | Notes |
 | --- | --- | --- | --- |
@@ -40,7 +57,7 @@ This reduces VPC API calls, speeds up PVC provisioning (mkdir vs. 30-90s share c
 | Snapshot of a running VM, all disks at one point in time | Included, Beta | v0.14.0 | A short guest freeze. Red Hat does not support the method. |
 | Instant VM snapshots (no copy) | Included, Experimental | v0.14.0 | Needs a KubeVirt setting that Red Hat does not support. |
 | Clone a volume | Included, Beta | v0.4.0 |  |
-| Move volumes from another storage class into a pool | Included, Beta | v0.4.0 | Works for a user with only the edit role since this release (issue #196). |
+| Move volumes from another storage class into a pool | Included, Beta | v0.4.0 | Works for a user with only the edit role since this release. |
 | Scheduled backups to a backup pool, with restore points | Included, Experimental | v0.14.0 | Restore and delete from the command line or the console. |
 | A second backup copy in IBM Cloud Object Storage | Included, Experimental | v0.14.0 | Locked bucket; key held in Key Protect. |
 | Browse a backup and restore single files | In progress |  | Spec: [backup-file-restore](docs/specs/2026-10-22-backup-file-restore.md). |
@@ -55,11 +72,9 @@ This reduces VPC API calls, speeds up PVC provisioning (mkdir vs. 30-90s share c
 | Group snapshots (`VolumeGroupSnapshot`) | Not active |  | The code exists; nothing acts on it. A VM snapshot already gives one restore point for all its disks. |
 | Golden image syncer | Hidden |  | Use the standard OpenShift catalog instead. |
 
-## Architecture
+## Components
 
-![The workload pod gets its mount from the CSI Node Agent; the CSI Controller calls the Pool Manager, which calls the IBM VPC Client and the VPC File Share API](docs/images/readme-architecture.drawio.svg)
-
-**Key components:**
+The table names each component of the driver, where its code lives and what it does.
 
 | Component | Location | Role |
 |-----------|----------|------|
@@ -75,7 +90,7 @@ This reduces VPC API calls, speeds up PVC provisioning (mkdir vs. 30-90s share c
 | IBM VPC Client | `pkg/ibmcloud/client.go` | Thin wrapper around VPC file share API |
 | CRD Types | `api/v1alpha1/` | FileSharePool, SubVolume, Snapshot, ReplicationPolicy, BackupPolicy, BackupRestore, VolumeGroupSnapshot (not active), Hook |
 
-## CRDs
+## Custom resources
 
 - **FileSharePool** (cluster-scoped) — defines a pool of VPC file shares with allocation strategy, auto-expansion, and capacity limits
 - **SubVolume** (cluster-scoped) — tracks individual PVC allocations: which share, subdirectory path, requested size, and clone/snapshot state
@@ -85,245 +100,81 @@ This reduces VPC API calls, speeds up PVC provisioning (mkdir vs. 30-90s share c
 - **BackupRestore** (cluster-scoped) — one request to restore a backup into a new PVC
 - **VolumeGroupSnapshot** (cluster-scoped) — not active; nothing acts on it
 
-The words used here (pool, share, restore point, snapshot pool and others) are defined once in [CONTEXT.md](docs/CONTEXT.md).
+## Get started
 
-## Glossary
+You need Kubernetes 1.28 or later, an IBM Cloud VPC, and `kubectl` and `helm` (version 3). [START-HERE.md](docs/START-HERE.md) takes you from an empty pool to a first volume. [INSTALL.md](docs/INSTALL.md) installs the driver and sets up the IBM Cloud API key.
 
-### Core Concepts
+## Reading order
 
-The project's own words (pool, share, SubVolume, tier, drain, golden image, clone, hook and the rest) are defined once in [CONTEXT.md](docs/CONTEXT.md).
+### Get started
 
-### Abbreviations and Services
+1. [Getting started with the IBM VPC File Pool CSI driver](docs/START-HERE.md)
+2. [Install the IBM VPC File Pool CSI driver on IBM Cloud](docs/INSTALL.md)
+3. [Create and use volumes with the IBM VPC File Pool CSI driver](docs/USER-GUIDE.md)
+4. [Review the features of the IBM VPC File Pool CSI driver](docs/FEATURES.md)
+5. [Find answers about the IBM VPC File Pool CSI driver](docs/FAQ.md)
 
-| Term | Definition |
-|------|-----------|
-| **ROKS** | Red Hat OpenShift on IBM Cloud, the managed OpenShift service the driver runs on. |
-| **ROVS** | Red Hat OpenShift Virtualization Service on IBM Cloud: a ROKS cluster set up to run VMs with KubeVirt. |
-| **CBR** | Context-based restrictions: IBM Cloud rules that limit which networks may reach a service, such as a COS bucket. A wrong rule makes COS refuse the key. |
-| **RWX** | ReadWriteMany: a PVC access mode that lets many pods on many nodes use one volume. Pool volumes support it. |
-| **RPO** | Recovery point objective: how much recent data you can afford to lose. For replication it is the time since the last good sync. |
-| **RTO** | Recovery time objective: how long a recovery may take before the service is back. |
-| **Undo file** | A file in `.repl-undo` next to a backed-up running VM's `disk.img`. It holds the blocks that changed, so an earlier restore point can be rebuilt from the latest disk. |
-| **libguestfs** | A set of tools that read the file systems inside a VM disk through a small read-only appliance VM. The browse helper uses it to show files in a VM backup without starting the VM. |
-| **Kopia** | The open-source backup program that stores exported backups, encrypted, in a COS bucket. The helper pods run it. |
-| **Key Protect** | The IBM Cloud service that holds the root key that wraps the backup key of a COS export. |
-| **COS** | IBM Cloud Object Storage: the bucket service that receives exported backups. |
+### Tutorials
 
-### IBM Cloud VPC
+6. [Choose a tutorial for the IBM VPC File Pool CSI driver](docs/TUTORIAL.md)
+7. [Create a File Pool CSI pool, PVCs and a KubeVirt VM](docs/TUTORIAL-01-POOL-CREATION.md)
+8. [Take snapshots and clones with the File Pool CSI driver](docs/TUTORIAL-02-SNAPSHOTS-AND-CLONES.md)
+9. [Use hooks and snapshot alternatives with File Pool CSI](docs/TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md)
+10. [Configure File Pool CSI pools with tiers and draining](docs/TUTORIAL-04-POOL-CONFIGURATION.md)
+11. [Provision golden images on File Pool CSI pool storage](docs/TUTORIAL-05-GOLDEN-IMAGES.md)
+12. [Replicate File Pool CSI volumes to DR and fail over](docs/TUTORIAL-06-REPLICATION-AND-FAILOVER.md)
+13. [Monitor File Pool CSI pools with Prometheus and Grafana](docs/TUTORIAL-07-MONITORING.md)
+14. [Migrate PVCs to File Pool CSI and use the console plugin](docs/TUTORIAL-08-MIGRATION-AND-CONSOLE.md)
+15. [Create a locked COS backup bucket for File Pool CSI](docs/TUTORIAL-09-COS-BACKUP-BUCKET.md)
+16. [Back up and restore a volume with File Pool CSI BackupPolicy](docs/TUTORIAL-10-BACKUP-AND-RESTORE.md)
+17. [Take instant snapshots of running VMs with File Pool CSI](docs/TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md)
+18. [Replicate running VMs to a second cluster with File Pool CSI](docs/TUTORIAL-12-REPLICATING-RUNNING-VMS.md)
+19. [Fail over running VMs to a DR cluster with File Pool CSI](docs/TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md)
+20. [Restore a File Pool CSI snapshot in the OpenShift console](docs/TUTORIAL-14-CONSOLE-RESTORE.md)
+21. [Create a VM from the catalog on a File Pool CSI pool](docs/TUTORIAL-15-VM-FROM-THE-CATALOG.md)
+22. [Back up and replicate File Pool CSI volumes in the console](docs/TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md)
+23. [Restore single files from a File Pool CSI backup](docs/TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
-| Term | Definition |
-|------|-----------|
-| **dp2** | The only VPC file share profile. IOPS range from 100 to 96,000; if `spec.iops` is not set, each share gets 100 IOPS whatever its size |
-| **IOPS** | I/O Operations Per Second; the performance budget for a share, shared by all PVCs on that share |
-| **VPC Access Mode** | The older file share access control mode. Shares are exported under a shared FQDN and differ by their NFS export path. Existing shares still work. The driver no longer creates them |
-| **Security Group Mode** | The file share access control mode the driver uses for every new share. A security group on the mount target's virtual network interface decides who can mount. By default it is the cluster's own security group |
-| **root_squash** | NFS server mapping of root (UID 0) to nobody (UID 65534); always enabled on VPC file shares, cannot be disabled |
-| **initial_owner** | VPC API parameter setting the UID/GID ownership of the share's root directory at creation time |
-| **Transit Gateway** | IBM Cloud service connecting VPCs across regions over the private backbone; required for cross-region replication |
+### Plan and configure
 
-### NFS
+24. [Configure the File Pool CSI driver with Helm chart values](docs/HELM-VALUES.md)
+25. [Set up IBM Cloud credentials for the File Pool CSI driver](docs/API-KEY-SETUP.md)
+26. [Plan File Pool CSI capacity: pools, shares, IOPS and quota](docs/CAPACITY-PLANNING.md)
+27. [Plan VPC Networking for the IBM VPC File Pool CSI Driver](docs/VPC-NETWORKING.md)
+28. [Configure File Pool CSI custom resources: CRD reference](docs/CRD-SPEC.md)
+29. [Deployment Notes: IBM VPC File Pool CSI Driver on ROVS](docs/DEPLOYMENT-NOTES.md)
+30. [Upgrade the IBM VPC File Pool CSI driver between versions](docs/UPGRADE-GUIDE.md)
 
-| Term | Definition |
-|------|-----------|
-| **NFSv4.1** | Network File System protocol version 4.1; adds session trunking and directory delegation over v4.0. Required by VPC file shares. |
-| **sec=sys** | NFS security flavor using standard Unix UID/GID credentials (AUTH_UNIX); required for `chown` to work on VPC shares |
-| **sec=null** | NFS security flavor using anonymous authentication; VPC shares negotiate this by default, making all files UID 99 |
-| **soft mount** | NFS mount option that returns I/O errors after a timeout; prevents pods from hanging when the NFS server is unreachable |
-| **hard mount** | NFS mount option that retries I/O indefinitely until the server responds; can cause pods to hang permanently |
-| **timeo** | NFS mount option: timeout per RPC attempt in deciseconds (default 600 = 60 seconds) |
-| **retrans** | NFS mount option: number of RPC retransmissions before a soft mount returns an error (default 3) |
-| **rsize / wsize** | NFS mount options controlling read/write buffer sizes in bytes (typically negotiated to 1 MB) |
-| **close-to-open** | NFS consistency model: changes to a file become visible to other clients only after the writer calls `close()` and the reader calls `open()` |
-| **bind-mount** | Linux mount operation that makes a directory accessible at a second mount point; used to expose individual subdirectories into pod paths |
+### Operate
 
-### CSI (Container Storage Interface)
+31. [Operate the File Pool CSI driver: daily checks and runbooks](docs/DAY2-OPERATIONS.md)
+32. [Monitor the File Pool CSI driver: metrics, alerts, dashboard](docs/MONITORING.md)
+33. [Back up and recover File Pool CSI volumes on IBM Cloud](docs/BACKUP-RECOVERY.md)
+34. [Create KubeVirt VM golden images on File Pool CSI pools](docs/GOLDEN-IMAGE-WORKFLOW.md)
+35. [Secure the IBM VPC File Pool CSI driver and report flaws](docs/SECURITY.md)
+36. [Why does my IBM VPC File Pool CSI volume fail?](docs/TROUBLESHOOTING.md)
+37. [Tune File Pool CSI performance: NFS, shares, IOPS and nodes](docs/PERFORMANCE-TUNING.md)
+38. [Known limitations of the File Pool CSI driver](docs/KNOWN-LIMITATIONS.md)
+39. [Get help with the IBM VPC File Pool CSI driver](docs/SUPPORT.md)
 
-| Term | Definition |
-|------|-----------|
-| **Provisioner** | The CSI driver identifier in a StorageClass (e.g., `vpc-file-pool.csi.ibm.io`); determines which driver handles PVC requests |
-| **Sidecars** | Standard Kubernetes CSI helper containers (csi-provisioner, csi-resizer, csi-snapshotter, liveness-probe, node-driver-registrar) that translate Kubernetes events into CSI gRPC calls |
-| **NodeStageVolume** | CSI RPC that mounts the entire NFS share at the staging folder kubelet gives for the volume; called once per staged volume on a node |
-| **NodePublishVolume** | CSI RPC that bind-mounts a SubVolume's subdirectory from the staging path into the pod's volume path |
-| **VolumeContentSource** | Field in `CreateVolume` indicating the new volume should be populated from an existing snapshot or volume (clone) |
-| **fsGroupPolicy** | CSI driver spec field controlling whether kubelet recursively `chown`s mounts to the pod's `fsGroup`; set to `None` to avoid failures with root_squash |
-| **StorageClass** | Kubernetes resource that maps PVCs to a provisioner and its parameters (pool name, tier, UID/GID, mount options) |
+### Understand the design
 
-### KubeVirt / OpenShift Virtualization
+40. [Understand How the IBM VPC File Pool CSI Driver Works](docs/OVERVIEW.md)
+41. [Look Up the Terms Used by the IBM VPC File Pool CSI Driver](docs/CONTEXT.md)
+42. [Review the IBM VPC File Pool CSI Driver Architecture](docs/ARCHITECTURE.md)
+43. [Understand IBM VPC File Pool CSI Data Consistency](docs/CONSISTENCY-MODEL.md)
+44. [Understand VM Disk Formats on File Pool CSI NFS Volumes](docs/VM-DISK-FORMATS.md)
+45. [Implement the CSI gRPC interface in the File Pool CSI driver](docs/CSI-INTERFACE.md)
+46. [Call the IBM VPC API from the File Pool CSI driver](docs/IBM-VPC-API.md)
+47. [Create and manage volume clones with File Pool CSI driver](docs/VOLUME-CLONING.md)
+48. [Take instant VM snapshots with the File Pool CSI driver](docs/VM-INSTANT-SNAPSHOTS.md)
+49. [Plan coordinated volume group snapshots in File Pool CSI](docs/VOLUME-GROUP-SNAPSHOTS.md)
+50. [Replicate File Pool CSI volumes to another region for DR](docs/CROSS-REGION-DR.md)
 
-| Term | Definition |
-|------|-----------|
-| **CDI** | Containerized Data Importer — KubeVirt component that imports, clones, and uploads VM disk images into PVCs |
-| **DataImportCron** | CDI resource that periodically imports OS images from a registry into golden image PVCs on a schedule |
-| **DataSource** | CDI resource pointing to a bootable disk PVC; appears in the OpenShift Virtualization **InstanceTypes** catalog tab |
-| **DataVolume** | CDI resource that combines PVC creation with data import/clone in a single object. The pool's golden image syncer makes one per golden image |
-| **VolumePopulator** | Kubernetes mechanism CDI uses to populate PVCs |
-| **StorageProfile** | CDI resource auto-created per StorageClass; defines access modes, volume mode, and clone strategy for CDI operations |
-| **Template** | OpenShift resource defining a complete VM blueprint (CPU, memory, disks, network); appears in the **Templates** catalog tab |
-| **InstanceType** | KubeVirt resource defining a CPU/RAM preset; paired with a DataSource (image) to create a VM from the InstanceTypes tab |
-| **virt-handler** | KubeVirt DaemonSet component on each node that manages VM lifecycle; calls `chown(107, 107)` on filesystem-mode PVC mount directories |
-| **virt-launcher** | KubeVirt pod that runs the QEMU process for a single VM |
-| **QEMU** | Open-source machine emulator used by KubeVirt to run VMs; requires raw format disk images for filesystem-mode PVCs |
-| **qcow2** | QEMU Copy-On-Write disk image format; cloud images are distributed as qcow2 but must be converted to raw for KubeVirt filesystem PVCs |
+### Releases and examples
 
-### Kubernetes
-
-| Term | Definition |
-|------|-----------|
-| **Finalizer** | Kubernetes metadata that prevents a resource from being deleted until a controller removes it; used on pools to block deletion while SubVolumes exist |
-| **Leader Election** | Pattern ensuring only one controller replica actively reconciles at a time; prevents concurrent pool state corruption |
-| **OwnerReference** | Kubernetes metadata linking a child resource to its parent; enables automatic garbage collection (e.g., auto-created StorageClasses deleted with their pool) |
-| **Admission Webhook** | Kubernetes extension that validates or mutates resources on create/update; the driver uses validating webhooks on all CRD types |
-| **SCC** (SecurityContextConstraints) | OpenShift resource controlling pod security permissions; the node agent requires the `privileged` SCC (standard for CSI drivers) |
-
-## Getting Started
-
-### Prerequisites
-
-- Kubernetes 1.28+
-- IBM Cloud VPC infrastructure
-- `kubectl` and `helm` (v3)
-
-### Installation
-
-```bash
-# Apply CRDs
-make deploy
-
-# Or install via Helm
-make helm-install
-```
-
-See [INSTALL.md](docs/INSTALL.md) for full setup instructions including IBM Cloud API key configuration.
-
-### Create a Pool
-
-```yaml
-apiVersion: storage.ibmcloud.io/v1alpha1
-kind: FileSharePool
-metadata:
-  name: my-pool
-spec:
-  zone: us-south-1
-  profile: dp2
-  shareSizeGB: 1000
-  maxShares: 5
-  autoExpand: true
-  allocationStrategy: spread
-```
-
-### Use a PVC
-
-```yaml
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: my-app-data
-spec:
-  accessModes: [ReadWriteMany]
-  storageClassName: ibm-vpc-file-pool
-  resources:
-    requests:
-      storage: 10Gi
-```
-
-## Development
-
-```bash
-make build          # Build binary
-make test           # Unit tests with race detector
-make test-coverage  # Tests with coverage report
-make test-vm        # VM clone E2E test (requires ROKS or ROVS + OCV)
-make lint           # golangci-lint
-make generate       # Regenerate CRD types and DeepCopy
-```
-
-Run a single test:
-
-```bash
-go test ./pkg/pool/ -v -race -run TestAllocate_SpreadStrategy
-```
-
-### Test Coverage
-
-| Package | Coverage |
-|---------|----------|
-| `pkg/pool/` | 89.2% |
-| `pkg/util/` | 88.0% |
-| `pkg/driver/` | 81.2% |
-| `pkg/ibmcloud/fake/` | 100% |
-| `pkg/migrate/` | 78.5% |
-| `test/integration/` | — (integration) |
-
-510+ tests total, all passing with `-race`.
-
-## Documentation
-
-### Getting Started
-
-| Document | Description |
-|----------|-------------|
-| [START-HERE.md](docs/START-HERE.md) | First volume in 10 minutes, and where to go next |
-| [INSTALL.md](docs/INSTALL.md) | Build, deploy, and Helm chart |
-| [USER-GUIDE.md](docs/USER-GUIDE.md) | End-user guide: pools, PVCs, snapshots, clones |
-| [FAQ.md](docs/FAQ.md) | Frequently asked questions |
-| [examples/](examples/) | Ready-to-use YAML examples |
-
-### Operations
-
-| Document | Description |
-|----------|-------------|
-| [UPGRADE-GUIDE.md](docs/UPGRADE-GUIDE.md) | Version upgrade procedures and compatibility matrix |
-| [DAY2-OPERATIONS.md](docs/DAY2-OPERATIONS.md) | Production runbook: health checks, draining, failover |
-| [MONITORING.md](docs/MONITORING.md) | Metrics reference, alerting rules, Grafana dashboard |
-| [CAPACITY-PLANNING.md](docs/CAPACITY-PLANNING.md) | Sizing guidance, cost estimation, example configurations |
-| [BACKUP-RECOVERY.md](docs/BACKUP-RECOVERY.md) | Snapshot scheduling, DR setup, recovery runbooks |
-| [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Comprehensive troubleshooting guide |
-| [PERFORMANCE-TUNING.md](docs/PERFORMANCE-TUNING.md) | NFS tuning, IOPS planning, benchmarking |
-
-### Configuration Reference
-
-| Document | Description |
-|----------|-------------|
-| [HELM-VALUES.md](docs/HELM-VALUES.md) | Complete Helm chart values reference |
-| [CRD-SPEC.md](docs/CRD-SPEC.md) | FileSharePool and SubVolume CRD definitions |
-| [API-KEY-SETUP.md](docs/API-KEY-SETUP.md) | Authentication via secret-common-lib |
-
-### Architecture & Design
-
-| Document | Description |
-|----------|-------------|
-| [FEATURES.md](docs/FEATURES.md) | Complete feature catalog with comparison table |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design and data flows |
-| [CSI-INTERFACE.md](docs/CSI-INTERFACE.md) | CSI gRPC method implementations |
-| [IBM-VPC-API.md](docs/IBM-VPC-API.md) | VPC API client wrapper design |
-| [CONSISTENCY-MODEL.md](docs/CONSISTENCY-MODEL.md) | NFS consistency guarantees and limitations |
-| [VOLUME-CLONING.md](docs/VOLUME-CLONING.md) | Volume cloning design and usage |
-| [VOLUME-GROUP-SNAPSHOTS.md](docs/VOLUME-GROUP-SNAPSHOTS.md) | Multi-PVC coordinated snapshots |
-| [CROSS-REGION-DR.md](docs/CROSS-REGION-DR.md) | Cross-region disaster recovery |
-
-### Platform-Specific
-
-| Document | Description |
-|----------|-------------|
-| [VPC-NETWORKING.md](docs/VPC-NETWORKING.md) | VPC network configuration for NFS |
-| [VM-DISK-FORMATS.md](docs/VM-DISK-FORMATS.md) | KubeVirt disk image format requirements |
-| [GOLDEN-IMAGE-WORKFLOW.md](docs/GOLDEN-IMAGE-WORKFLOW.md) | Automated VM golden image provisioning |
-| [KNOWN-LIMITATIONS.md](docs/KNOWN-LIMITATIONS.md) | Known limitations and workarounds |
-| [SECURITY.md](docs/SECURITY.md) | Security policy and hardening guide |
-
-### Development
-
-| Document | Description |
-|----------|-------------|
-| [CODING-GUIDELINES.md](docs/CODING-GUIDELINES.md) | Go conventions and patterns |
-| [TESTING.md](docs/TESTING.md) | Testing strategy and coverage targets |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Developer guide and contribution process |
-
-### Release
-
-| Document | Description |
-|----------|-------------|
-| [CHANGELOG.md](CHANGELOG.md) | Version history and release notes |
+51. [Read the release history of the IBM VPC File Pool CSI driver](CHANGELOG.md)
+52. [Apply File Pool CSI example manifests with kubectl](examples/README.md)
 
 ## License
 

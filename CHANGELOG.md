@@ -1,8 +1,12 @@
-# Changelog
+# Read the release history of the IBM VPC File Pool CSI driver
 
-All notable changes to this project will be documented in this file.
+Every release of the IBM VPC File Pool CSI driver, newest first: what changed and what was fixed, in the Keep a Changelog format, with the release steps.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+![Diagram: the release entries name the controller pod, the node agents, the FileSharePool and its VPC file shares, the backup gateway and the console plugin.](docs/images/changelog-driver.drawio.svg)
+
+[Download the diagram](docs/images/changelog-driver.drawio.svg) to open and edit it in draw.io.
+
+The diagram shows the parts of the driver that the entries name. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). All notable changes to the project are in this file.
 
 ## How versions work
 

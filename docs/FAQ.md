@@ -29,7 +29,7 @@ Yes. The pool driver uses provisioner name `vpc-file-pool.csi.ibm.io` while the 
 
 ### Does this work on OpenShift (ROKS or ROVS)?
 
-Yes, fully supported. The driver is tested on ROKS 4.14 through 4.17. The node agent requires the `privileged` SCC (standard for CSI drivers), and the Helm chart includes the necessary configuration. See [USER-GUIDE.md — Compatibility Matrix](USER-GUIDE.md#compatibility-matrix).
+Yes, fully supported. The driver supports ROKS 4.14 through 4.17. The node agent requires the `privileged` SCC (standard for CSI drivers), and the Helm chart includes the necessary configuration. See [USER-GUIDE.md — Compatibility Matrix](USER-GUIDE.md#compatibility-matrix).
 
 ### Does this work on IBM Cloud Satellite?
 
