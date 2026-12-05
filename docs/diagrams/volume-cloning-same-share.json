@@ -1,0 +1,55 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Volume cloning same share",
+ "frames": [
+  {
+   "id": "g_s",
+   "type": "generic",
+   "label": "VPC file share pool-1-a",
+   "x": 221,
+   "y": 142,
+   "w": 554,
+   "h": 304
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_a",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaaa\nsource, 50 GB",
+   "x": 284,
+   "y": 200
+  },
+  {
+   "id": "n_b",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-bbbb\nclone, 50 GB",
+   "x": 664,
+   "y": 200
+  },
+  {
+   "id": "n_c",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-cccc",
+   "x": 284,
+   "y": 352
+  },
+  {
+   "id": "n_d",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-dddd",
+   "x": 474,
+   "y": 352
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_a",
+   "to": "n_b",
+   "label": "cp\u00a0\u2011a",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

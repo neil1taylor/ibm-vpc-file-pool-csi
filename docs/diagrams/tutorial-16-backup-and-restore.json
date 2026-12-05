@@ -1,0 +1,97 @@
+{
+ "width": 1192,
+ "height": 596,
+ "title": "Tutorial 16: backup and restore",
+ "frames": [
+  {
+   "id": "g_g3",
+   "type": "generic",
+   "label": "Data pool",
+   "x": 810,
+   "y": 387,
+   "w": 152,
+   "h": 168
+  },
+  {
+   "id": "g_g2",
+   "type": "generic",
+   "label": "Snapshot pool",
+   "x": 484,
+   "y": 387,
+   "w": 184,
+   "h": 168
+  },
+  {
+   "id": "g_g1",
+   "type": "generic",
+   "label": "Data pool",
+   "x": 170,
+   "y": 387,
+   "w": 188,
+   "h": 168
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_pol",
+   "icon": "Backup",
+   "label": "BackupPolicy\nschedule, keep time",
+   "x": 240,
+   "y": 101
+  },
+  {
+   "id": "n_pvc",
+   "icon": "NFSStorage",
+   "label": "Volume\nlabel backup=yes",
+   "x": 240,
+   "y": 445
+  },
+  {
+   "id": "n_bk",
+   "icon": "Backup",
+   "label": "Backups\nrestore points",
+   "x": 552,
+   "y": 445
+  },
+  {
+   "id": "n_new",
+   "icon": "NFSStorage",
+   "label": "New volume\nrestored",
+   "x": 862,
+   "y": 445
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_pol",
+   "to": "n_pvc",
+   "label": "selects",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     372,
+     125
+    ],
+    [
+     372,
+     469
+    ]
+   ]
+  },
+  {
+   "from": "n_pvc",
+   "to": "n_bk",
+   "label": "backed\u00a0up",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_bk",
+   "to": "n_new",
+   "label": "Restore",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

@@ -1,0 +1,56 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Volume group snapshots: no quiesce",
+ "nodes": [
+  {
+   "id": "app",
+   "icon": "KubernetesPod",
+   "label": "App keeps writing",
+   "x": 504,
+   "y": 106
+  },
+  {
+   "id": "a",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume A\n10 s (t0 to t1)",
+   "x": 176,
+   "y": 266
+  },
+  {
+   "id": "b",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume B\n45 s (t1 to t2)",
+   "x": 504,
+   "y": 266
+  },
+  {
+   "id": "c",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume C\n2 s (t2 to t3)",
+   "x": 832,
+   "y": 266
+  },
+  {
+   "id": "win",
+   "icon": "Logging",
+   "label": "Inconsistency window\nt0 to t3: 57 s",
+   "x": 504,
+   "y": 426
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b",
+   "to": "c",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

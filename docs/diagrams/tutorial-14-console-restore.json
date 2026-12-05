@@ -1,0 +1,55 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Tutorial 14: console restore",
+ "frames": [
+  {
+   "id": "g_sh",
+   "type": "generic",
+   "label": "Same VPC file share",
+   "x": 224,
+   "y": 210,
+   "w": 547,
+   "h": 168
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_v",
+   "icon": "NFSStorage",
+   "label": "Volume\nPVC with data",
+   "x": 284,
+   "y": 268
+  },
+  {
+   "id": "n_s",
+   "icon": "Snapshot",
+   "label": "Snapshot",
+   "x": 474,
+   "y": 268
+  },
+  {
+   "id": "n_n",
+   "icon": "KubernetesPVC",
+   "label": "New PVC\nrestored data",
+   "x": 664,
+   "y": 268
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_v",
+   "to": "n_s",
+   "label": "make\u00a0snapshot",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s",
+   "to": "n_n",
+   "label": "restore",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

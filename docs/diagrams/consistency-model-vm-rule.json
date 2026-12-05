@@ -1,0 +1,69 @@
+{
+ "width": 1208,
+ "height": 604,
+ "title": "Consistency model VM rule",
+ "frames": [
+  {
+   "id": "band_lu",
+   "type": "generic",
+   "label": "Unsafe",
+   "x": 350,
+   "y": 380,
+   "w": 237,
+   "h": 184
+  },
+  {
+   "id": "band_ls",
+   "type": "generic",
+   "label": "Safe",
+   "x": 94,
+   "y": 100,
+   "w": 959,
+   "h": 168
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_s0",
+   "icon": "KubeVirtVM",
+   "label": "Stop VM",
+   "x": 134,
+   "y": 158
+  },
+  {
+   "id": "n_s1",
+   "icon": "Snapshot",
+   "label": "Snapshot, clone\nor replicate",
+   "x": 773,
+   "y": 158
+  },
+  {
+   "id": "n_s2",
+   "icon": "KubeVirtVM",
+   "label": "Start VM",
+   "x": 963,
+   "y": 158
+  },
+  {
+   "id": "n_u0",
+   "icon": "Snapshot",
+   "label": "Snapshot, clone or\nreplicate\nwhile the VM is running",
+   "x": 444,
+   "y": 438
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_s0",
+   "to": "n_s1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s1",
+   "to": "n_s2",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

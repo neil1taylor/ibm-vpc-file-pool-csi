@@ -1,0 +1,86 @@
+{
+ "width": 1368,
+ "height": 684,
+ "title": "Volume cloning request",
+ "nodes": [
+  {
+   "id": "n_c0",
+   "icon": "KubernetesPVC",
+   "label": "PVC with dataSource\nreferences an existing PVC",
+   "x": 116,
+   "y": 328
+  },
+  {
+   "id": "n_c1",
+   "icon": "KubernetesDeployment",
+   "label": "csi-provisioner",
+   "x": 336,
+   "y": 328
+  },
+  {
+   "id": "n_c2",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller",
+   "x": 572,
+   "y": 328
+  },
+  {
+   "id": "n_c3",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager",
+   "x": 762,
+   "y": 328
+  },
+  {
+   "id": "n_c4",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\ncloneStatus Pending",
+   "x": 952,
+   "y": 328
+  },
+  {
+   "id": "n_c5",
+   "icon": "NFSStorage",
+   "label": "CreateVolumeResponse\ncontent_source set",
+   "x": 1164,
+   "y": 328
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_c0",
+   "to": "n_c1",
+   "label": "dataSource\u00a0seen",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "label": "CreateVolume with content source",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c2",
+   "to": "n_c3",
+   "label": "CloneVolume()",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c3",
+   "to": "n_c4",
+   "label": "creates",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c4",
+   "to": "n_c5",
+   "label": "returns",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

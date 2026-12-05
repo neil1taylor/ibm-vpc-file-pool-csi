@@ -1,0 +1,64 @@
+{
+ "width": 1160,
+ "height": 580,
+ "title": "Overview controller and node agent",
+ "nodes": [
+  {
+   "id": "n_c0",
+   "icon": "KubernetesPVC",
+   "label": "PVC created",
+   "x": 526,
+   "y": 100
+  },
+  {
+   "id": "n_c1",
+   "icon": "KubernetesDeployment",
+   "label": "Controller\none per cluster\nput this PVC on share #2",
+   "x": 526,
+   "y": 236
+  },
+  {
+   "id": "n_c2",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node Agent\none per node\nmount share #2, bind-mount\nthe subdirectory into the\npod",
+   "x": 526,
+   "y": 404
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_c0",
+   "to": "n_c1",
+   "label": "request",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     676,
+     124
+    ],
+    [
+     676,
+     260
+    ]
+   ]
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "label": "records\u00a0a\u00a0SubVolume\u00a0CR",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     683,
+     260
+    ],
+    [
+     683,
+     428
+    ]
+   ]
+  }
+ ]
+}

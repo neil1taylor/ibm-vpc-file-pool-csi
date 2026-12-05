@@ -1,0 +1,152 @@
+{
+ "width": 1236,
+ "height": 927,
+ "title": "Cross region DR components",
+ "frames": [
+  {
+   "id": "g_dst",
+   "type": "cloud",
+   "label": "Destination cluster (DR)",
+   "x": 696,
+   "y": 694,
+   "w": 439,
+   "h": 168
+  },
+  {
+   "id": "g_pod",
+   "type": "generic",
+   "label": "CSI Controller Pod",
+   "x": 67,
+   "y": 182,
+   "w": 498,
+   "h": 184
+  },
+  {
+   "id": "g_src",
+   "type": "cloud",
+   "label": "Source cluster (Primary)",
+   "x": 41,
+   "y": 126,
+   "w": 1080,
+   "h": 456
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_csi",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller\nCreateVolume, DeleteVolume\nPool Manager",
+   "x": 172,
+   "y": 240
+  },
+  {
+   "id": "n_rc",
+   "icon": "KubernetesDeployment",
+   "label": "Replication Controller\ngoroutine",
+   "x": 426,
+   "y": 240
+  },
+  {
+   "id": "n_crs",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool, SubVolume\nand ReplicationPolicy CRs",
+   "x": 426,
+   "y": 472
+  },
+  {
+   "id": "n_j1",
+   "icon": "KubernetesJob",
+   "label": "rsync Job\nDirect NFS",
+   "x": 784,
+   "y": 472
+  },
+  {
+   "id": "n_j2",
+   "icon": "KubernetesJob",
+   "label": "sync-client Job\nDriver-to-Driver",
+   "x": 1003,
+   "y": 472
+  },
+  {
+   "id": "n_nfs",
+   "icon": "NFSStorage",
+   "label": "Destination NFS share\nDirect NFS mode",
+   "x": 784,
+   "y": 752
+  },
+  {
+   "id": "n_rcv",
+   "icon": "KubernetesDeployment",
+   "label": "Replication Receiver\nDriver-to-Driver",
+   "x": 1003,
+   "y": 752
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_rc",
+   "to": "n_crs",
+   "label": "reads\u00a0policies",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     580,
+     264
+    ],
+    [
+     580,
+     496
+    ]
+   ]
+  },
+  {
+   "from": "n_rc",
+   "to": "n_j1",
+   "label": "creates\u00a0Job",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "n_rc",
+   "to": "n_j2",
+   "label": "creates\u00a0Job",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "n_j1",
+   "to": "n_nfs",
+   "label": "rsync\u00a0over\u00a0TGW\u00a0or\u00a0VPN",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     924,
+     496
+    ],
+    [
+     924,
+     776
+    ]
+   ]
+  },
+  {
+   "from": "n_j2",
+   "to": "n_rcv",
+   "label": "HTTPS\u00a0PUT\u00a0via\u00a0Route",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     1139,
+     496
+    ],
+    [
+     1139,
+     776
+    ]
+   ]
+  }
+ ]
+}

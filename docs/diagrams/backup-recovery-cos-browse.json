@@ -1,0 +1,130 @@
+{
+ "width": 1128,
+ "height": 846,
+ "title": "Backup recovery COS browse",
+ "frames": [
+  {
+   "id": "g_ns1",
+   "type": "generic",
+   "label": "Browse namespace",
+   "x": 44,
+   "y": 105,
+   "w": 223,
+   "h": 168
+  },
+  {
+   "id": "g_ns2",
+   "type": "generic",
+   "label": "Driver namespace",
+   "x": 388,
+   "y": 105,
+   "w": 418,
+   "h": 696
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_sess",
+   "icon": "KubernetesSecret",
+   "label": "Session Secret\ntoken and certificate",
+   "x": 132,
+   "y": 163
+  },
+  {
+   "id": "n_gw",
+   "icon": "Backup",
+   "label": "Backup gateway",
+   "x": 450,
+   "y": 163
+  },
+  {
+   "id": "n_pod",
+   "icon": "KubernetesPod",
+   "label": "COS helper pod\nno service account token\nordinary user, no share",
+   "x": 660,
+   "y": 163
+  },
+  {
+   "id": "n_cp",
+   "icon": "KubernetesSecret",
+   "label": "Copy of the\nsession Secret",
+   "x": 450,
+   "y": 675
+  },
+  {
+   "id": "n_keys",
+   "icon": "KubernetesSecret",
+   "label": "Secrets: COS key,\nwrapped backup key,\nKey Protect API key",
+   "x": 660,
+   "y": 675
+  },
+  {
+   "id": "n_cos",
+   "icon": "CloudObjectStorage",
+   "label": "COS bucket\nKopia repository",
+   "x": 936,
+   "y": 163
+  },
+  {
+   "id": "n_kp",
+   "icon": "KeyProtect",
+   "label": "Key Protect\nunwraps the key",
+   "x": 936,
+   "y": 459
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_sess",
+   "to": "n_gw",
+   "label": "reads",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_gw",
+   "to": "n_pod",
+   "label": "TLS\u00a0and\u00a0token",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_cp",
+   "to": "n_pod",
+   "label": "mounted",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "n_keys",
+   "to": "n_pod",
+   "label": "mounted\u00a0read\u2011only",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     810,
+     699
+    ],
+    [
+     810,
+     187
+    ]
+   ]
+  },
+  {
+   "from": "n_pod",
+   "to": "n_cos",
+   "label": "read\u2011only",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_pod",
+   "to": "n_kp",
+   "label": "key\u00a0in\u00a0memory",
+   "exit": "right",
+   "entry": "top"
+  }
+ ]
+}

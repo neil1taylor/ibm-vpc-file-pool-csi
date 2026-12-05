@@ -1,0 +1,86 @@
+{
+ "width": 1232,
+ "height": 616,
+ "title": "Architecture delete volume",
+ "nodes": [
+  {
+   "id": "n_c0",
+   "icon": "KubernetesPVC",
+   "label": "PVC deleted\nreclaimPolicy Delete",
+   "x": 95,
+   "y": 294
+  },
+  {
+   "id": "n_c1",
+   "icon": "KubernetesDeployment",
+   "label": "csi-provisioner",
+   "x": 294,
+   "y": 294
+  },
+  {
+   "id": "n_c2",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller",
+   "x": 484,
+   "y": 294
+  },
+  {
+   "id": "n_c3",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager",
+   "x": 674,
+   "y": 294
+  },
+  {
+   "id": "n_c4",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool status",
+   "x": 868,
+   "y": 294
+  },
+  {
+   "id": "n_c5",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR",
+   "x": 1058,
+   "y": 294
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_c0",
+   "to": "n_c1",
+   "label": "DeleteVolume",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "label": "gRPC\u00a0call",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c2",
+   "to": "n_c3",
+   "label": "Deallocate()",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c3",
+   "to": "n_c4",
+   "label": "decrements\u00a0allocated",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c4",
+   "to": "n_c5",
+   "label": "deletes",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

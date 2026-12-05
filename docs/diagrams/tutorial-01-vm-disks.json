@@ -1,0 +1,103 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial 01: VM disks",
+ "frames": [
+  {
+   "id": "pool",
+   "type": "generic",
+   "label": "VPC file share of the pool",
+   "x": 900,
+   "y": 120,
+   "w": 480,
+   "h": 500
+  }
+ ],
+ "nodes": [
+  {
+   "id": "vm",
+   "icon": "KubeVirtVM",
+   "label": "VM pool-test-vm\nKubeVirt",
+   "x": 146,
+   "y": 336
+  },
+  {
+   "id": "boot",
+   "icon": "KubernetesPVC",
+   "label": "PVC pool-test-vm-boot\nboot disk",
+   "x": 576,
+   "y": 176
+  },
+  {
+   "id": "data",
+   "icon": "KubernetesPVC",
+   "label": "PVC pool-test-vm-data\ndata disk",
+   "x": 576,
+   "y": 496
+  },
+  {
+   "id": "d1",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume\n/pvcs/pvc-\u2026",
+   "x": 1116,
+   "y": 176
+  },
+  {
+   "id": "d2",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume\n/pvcs/pvc-\u2026",
+   "x": 1116,
+   "y": 496
+  }
+ ],
+ "edges": [
+  {
+   "from": "vm",
+   "to": "boot",
+   "exit": "right",
+   "entry": "left",
+   "label": "mounts",
+   "waypoints": [
+    [
+     380,
+     360
+    ],
+    [
+     380,
+     200
+    ]
+   ]
+  },
+  {
+   "from": "vm",
+   "to": "data",
+   "exit": "right",
+   "entry": "left",
+   "label": "mounts",
+   "waypoints": [
+    [
+     380,
+     360
+    ],
+    [
+     380,
+     520
+    ]
+   ]
+  },
+  {
+   "from": "boot",
+   "to": "d1",
+   "exit": "right",
+   "entry": "left",
+   "label": "bound\u00a0to"
+  },
+  {
+   "from": "data",
+   "to": "d2",
+   "exit": "right",
+   "entry": "left",
+   "label": "bound\u00a0to"
+  }
+ ]
+}

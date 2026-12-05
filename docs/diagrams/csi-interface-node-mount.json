@@ -1,0 +1,103 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "CSI interface node mount",
+ "nodes": [
+  {
+   "id": "n_kl",
+   "icon": "KubernetesPod",
+   "label": "kubelet",
+   "x": 160,
+   "y": 258
+  },
+  {
+   "id": "n_ns",
+   "icon": "KubernetesNode",
+   "label": "NodeStageVolume",
+   "x": 350,
+   "y": 106
+  },
+  {
+   "id": "n_np",
+   "icon": "KubernetesNode",
+   "label": "NodePublishVolume",
+   "x": 350,
+   "y": 394
+  },
+  {
+   "id": "n_st",
+   "icon": "NFSStorage",
+   "label": "Staging folder\nwhole share, NFS mount",
+   "x": 562,
+   "y": 106
+  },
+  {
+   "id": "n_fs",
+   "icon": "NFSStorage",
+   "label": "VPC file share",
+   "x": 764,
+   "y": 106
+  },
+  {
+   "id": "n_pp",
+   "icon": "KubernetesPod",
+   "label": "Pod volume path\nbind-mount of subDir",
+   "x": 562,
+   "y": 394
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_kl",
+   "to": "n_ns",
+   "label": "stage",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "n_kl",
+   "to": "n_np",
+   "label": "publish",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "n_ns",
+   "to": "n_st",
+   "label": "mounts",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_st",
+   "to": "n_fs",
+   "label": "NFS",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_np",
+   "to": "n_pp",
+   "label": "bind\u2011mounts",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_st",
+   "to": "n_pp",
+   "label": "subDir",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     705,
+     130
+    ],
+    [
+     705,
+     418
+    ]
+   ]
+  }
+ ]
+}

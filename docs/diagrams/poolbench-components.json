@@ -1,0 +1,159 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "PoolBench components",
+ "frames": [
+  {
+   "id": "area",
+   "type": "generic",
+   "label": "Test namespace (one per run)",
+   "x": 880,
+   "y": 300,
+   "w": 480,
+   "h": 360
+  }
+ ],
+ "nodes": [
+  {
+   "id": "con",
+   "icon": "Browser",
+   "label": "Console\nPoolBench pages",
+   "x": 146,
+   "y": 306
+  },
+  {
+   "id": "obj",
+   "icon": "KubernetesCRD",
+   "label": "PoolBench object",
+   "x": 536,
+   "y": 126
+  },
+  {
+   "id": "svc",
+   "icon": "KubernetesDeployment",
+   "label": "PoolBench service\nrunner, collector",
+   "x": 976,
+   "y": 126
+  },
+  {
+   "id": "prom",
+   "icon": "Monitoring",
+   "label": "Prometheus",
+   "x": 536,
+   "y": 396
+  },
+  {
+   "id": "node",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agents",
+   "x": 536,
+   "y": 596
+  },
+  {
+   "id": "vms",
+   "icon": "KubeVirtVM",
+   "label": "Test VMs",
+   "x": 1106,
+   "y": 406
+  },
+  {
+   "id": "share",
+   "icon": "NFSStorage",
+   "label": "Test pool share",
+   "x": 1186,
+   "y": 536
+  }
+ ],
+ "edges": [
+  {
+   "from": "con",
+   "to": "obj",
+   "exit": "top",
+   "entry": "left",
+   "label": "creates,\u00a0controls"
+  },
+  {
+   "from": "obj",
+   "to": "svc",
+   "exit": "right",
+   "entry": "left",
+   "label": "spec,\u00a0status"
+  },
+  {
+   "from": "svc",
+   "to": "vms",
+   "exit": "right",
+   "entry": "top",
+   "label": "creates,\u00a0deletes"
+  },
+  {
+   "from": "vms",
+   "to": "svc",
+   "exit": "right",
+   "entry": "top",
+   "label": "results",
+   "waypoints": [
+    [
+     1290,
+     430
+    ],
+    [
+     1290,
+     70
+    ],
+    [
+     1000,
+     70
+    ]
+   ]
+  },
+  {
+   "from": "vms",
+   "to": "share",
+   "exit": "right",
+   "entry": "top",
+   "label": "disk\u00a0I/O"
+  },
+  {
+   "from": "svc",
+   "to": "prom",
+   "exit": "left",
+   "entry": "right",
+   "label": "metrics",
+   "waypoints": [
+    [
+     760,
+     150
+    ],
+    [
+     760,
+     420
+    ]
+   ]
+  },
+  {
+   "from": "node",
+   "to": "prom",
+   "exit": "right",
+   "entry": "right",
+   "label": "share\u00a0counters",
+   "waypoints": [
+    [
+     700,
+     620
+    ],
+    [
+     700,
+     420
+    ]
+   ]
+  },
+  {
+   "from": "prom",
+   "to": "con",
+   "exit": "left",
+   "entry": "right",
+   "label": "graphs"
+  }
+ ]
+}

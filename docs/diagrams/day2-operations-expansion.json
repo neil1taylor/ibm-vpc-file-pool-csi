@@ -1,0 +1,51 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Day 2 operations expansion",
+ "nodes": [
+  {
+   "id": "n_r",
+   "icon": "KubernetesPVC",
+   "label": "Pool: Ready\naccepting PVCs",
+   "x": 276,
+   "y": 250
+  },
+  {
+   "id": "n_x",
+   "icon": "Microservices",
+   "label": "Pool: Expanding\nretry shortly",
+   "x": 466,
+   "y": 250
+  },
+  {
+   "id": "n_n",
+   "icon": "NFSStorage",
+   "label": "New VPC file share\n30-90 seconds",
+   "x": 658,
+   "y": 250
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_r",
+   "to": "n_x",
+   "label": "over\u00a080%",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_x",
+   "to": "n_r",
+   "label": "share\u00a0ready",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "n_x",
+   "to": "n_n",
+   "label": "creates",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

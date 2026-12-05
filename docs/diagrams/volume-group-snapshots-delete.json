@@ -1,0 +1,72 @@
+{
+ "width": 1216,
+ "height": 608,
+ "title": "Volume group snapshots delete",
+ "nodes": [
+  {
+   "id": "n_c0",
+   "icon": "User",
+   "label": "User deletes the\nVolumeGroupSnapshot CR",
+   "x": 104,
+   "y": 290
+  },
+  {
+   "id": "n_c1",
+   "icon": "Snapshot",
+   "label": "csi-group-snapshotter",
+   "x": 330,
+   "y": 290
+  },
+  {
+   "id": "n_c2",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller",
+   "x": 529,
+   "y": 290
+  },
+  {
+   "id": "n_c3",
+   "icon": "Snapshot",
+   "label": "PoolManager.DeleteSnapshot()",
+   "x": 752,
+   "y": 290
+  },
+  {
+   "id": "n_c4",
+   "icon": "KubernetesCRD",
+   "label": "VolumeGroupSnapshot CR\ndeleted",
+   "x": 1003,
+   "y": 290
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_c0",
+   "to": "n_c1",
+   "label": "DeleteVolumeGroupSnapshot",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "label": "gRPC\u00a0call",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c2",
+   "to": "n_c3",
+   "label": "for\u00a0each\u00a0member",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c3",
+   "to": "n_c4",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

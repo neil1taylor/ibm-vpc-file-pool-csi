@@ -1,0 +1,103 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Volume group snapshots: post-snapshot hook",
+ "nodes": [
+  {
+   "id": "a",
+   "icon": "Code",
+   "label": "Execute hook\nexec or webhook",
+   "x": 106,
+   "y": 336
+  },
+  {
+   "id": "b",
+   "icon": "KubernetesJob",
+   "label": "Wait up to\ntimeoutSeconds",
+   "x": 396,
+   "y": 336
+  },
+  {
+   "id": "ok1",
+   "icon": "Microservices",
+   "label": "Success\nrecord result",
+   "x": 816,
+   "y": 136
+  },
+  {
+   "id": "fl",
+   "icon": "Logging",
+   "label": "Failure or timeout",
+   "x": 816,
+   "y": 376
+  },
+  {
+   "id": "l1",
+   "icon": "Logging",
+   "label": "Log error\nrecord in HookResults\nemit Warning event",
+   "x": 1076,
+   "y": 376
+  },
+  {
+   "id": "nx",
+   "icon": "Microservices",
+   "label": "Next hook\nnever abort thaw",
+   "x": 1306,
+   "y": 376
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b",
+   "to": "ok1",
+   "exit": "right",
+   "entry": "left",
+   "label": "succeeds",
+   "waypoints": [
+    [
+     640,
+     360
+    ],
+    [
+     640,
+     160
+    ]
+   ]
+  },
+  {
+   "from": "b",
+   "to": "fl",
+   "exit": "right",
+   "entry": "left",
+   "label": "fails",
+   "waypoints": [
+    [
+     640,
+     360
+    ],
+    [
+     640,
+     400
+    ]
+   ]
+  },
+  {
+   "from": "fl",
+   "to": "l1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "l1",
+   "to": "nx",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

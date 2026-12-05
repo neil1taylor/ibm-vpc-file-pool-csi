@@ -1,0 +1,29 @@
+{
+ "width": 1056,
+ "height": 792,
+ "title": "Testing pyramid",
+ "nodes": [
+  {
+   "id": "n_e",
+   "icon": "Code",
+   "label": "E2E tests\nreal ROKS or ROVS cluster,\nreal VPC shares\nmake test-e2e (needs a\nlive cluster)",
+   "x": 474,
+   "y": 166
+  },
+  {
+   "id": "n_i",
+   "icon": "Code",
+   "label": "Integration tests\nfakeK8sClient, fake VPC,\nfakeNFSOperations\nno Docker, no NFS",
+   "x": 474,
+   "y": 366
+  },
+  {
+   "id": "n_u",
+   "icon": "Code",
+   "label": "Unit tests\npure Go, no external\ndependencies\nrun in CI and in Claude\nCode",
+   "x": 474,
+   "y": 550
+  }
+ ],
+ "edges": []
+}

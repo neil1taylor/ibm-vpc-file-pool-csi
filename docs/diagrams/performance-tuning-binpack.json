@@ -1,0 +1,93 @@
+{
+ "width": 1504,
+ "height": 752,
+ "title": "Performance tuning binpack",
+ "frames": [
+  {
+   "id": "g_s2",
+   "type": "generic",
+   "label": "Share-3: 0% used",
+   "x": 1193,
+   "y": 462,
+   "w": 208,
+   "h": 152
+  },
+  {
+   "id": "g_s1",
+   "type": "generic",
+   "label": "Share-2: 25% used",
+   "x": 733,
+   "y": 198,
+   "w": 318,
+   "h": 152
+  },
+  {
+   "id": "g_s0",
+   "type": "generic",
+   "label": "Share-1: 90% used",
+   "x": 43,
+   "y": 198,
+   "w": 508,
+   "h": 416
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_s0p0",
+   "icon": "KubernetesPVC",
+   "label": "PVC-1",
+   "x": 83,
+   "y": 256
+  },
+  {
+   "id": "n_s0p1",
+   "icon": "KubernetesPVC",
+   "label": "PVC-2",
+   "x": 273,
+   "y": 256
+  },
+  {
+   "id": "n_s0p2",
+   "icon": "KubernetesPVC",
+   "label": "PVC-3",
+   "x": 463,
+   "y": 256
+  },
+  {
+   "id": "n_s0p3",
+   "icon": "KubernetesPVC",
+   "label": "PVC-4",
+   "x": 83,
+   "y": 520
+  },
+  {
+   "id": "n_s0p4",
+   "icon": "KubernetesPVC",
+   "label": "PVC-5",
+   "x": 273,
+   "y": 520
+  },
+  {
+   "id": "n_s1p0",
+   "icon": "KubernetesPVC",
+   "label": "PVC-6",
+   "x": 773,
+   "y": 256
+  },
+  {
+   "id": "n_s1p1",
+   "icon": "KubernetesPVC",
+   "label": "PVC-7",
+   "x": 963,
+   "y": 256
+  },
+  {
+   "id": "n_s2e",
+   "icon": "Microservices",
+   "label": "empty",
+   "x": 1273,
+   "y": 520
+  }
+ ],
+ "edges": []
+}

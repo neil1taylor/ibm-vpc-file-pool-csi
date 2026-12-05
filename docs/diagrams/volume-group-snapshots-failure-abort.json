@@ -1,0 +1,81 @@
+{
+ "width": 1248,
+ "height": 624,
+ "title": "Volume group snapshots failure abort",
+ "nodes": [
+  {
+   "id": "n_a1",
+   "icon": "Microservices",
+   "label": "Copy A\nsuccess",
+   "x": 52,
+   "y": 298
+  },
+  {
+   "id": "n_a2",
+   "icon": "Microservices",
+   "label": "Copy B\nFAILURE",
+   "x": 242,
+   "y": 298
+  },
+  {
+   "id": "n_a3",
+   "icon": "Snapshot",
+   "label": "Post-snapshot hooks\nthaw",
+   "x": 432,
+   "y": 298
+  },
+  {
+   "id": "n_a4",
+   "icon": "KubernetesCRD",
+   "label": "Delete Snapshot CR of A\nrollback",
+   "x": 655,
+   "y": 298
+  },
+  {
+   "id": "n_a5",
+   "icon": "Microservices",
+   "label": "Group marked\nFailed",
+   "x": 854,
+   "y": 298
+  },
+  {
+   "id": "n_a6",
+   "icon": "Microservices",
+   "label": "Error to CSI sidecar",
+   "x": 1044,
+   "y": 298
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_a1",
+   "to": "n_a2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a2",
+   "to": "n_a3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a3",
+   "to": "n_a4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a4",
+   "to": "n_a5",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a5",
+   "to": "n_a6",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

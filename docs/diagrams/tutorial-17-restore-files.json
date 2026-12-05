@@ -1,0 +1,20 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Tutorial 17: restore files from a backup",
+ "nodes": [
+  {"id": "bk", "icon": "Backup", "label": "Backup\n(a restore point)", "x": 80, "y": 232},
+  {"id": "browse", "icon": "KubernetesPod", "label": "Browse session\n(read-only)", "x": 330, "y": 232},
+  {"id": "get", "icon": "Code", "label": "kubectl backup get", "x": 620, "y": 112},
+  {"id": "restore", "icon": "Code", "label": "restore-files", "x": 620, "y": 352},
+  {"id": "file", "icon": "NFSStorage", "label": "One file on disk", "x": 880, "y": 112},
+  {"id": "pvc", "icon": "KubernetesPVC", "label": "New PVC\nor new folder", "x": 880, "y": 352}
+ ],
+ "edges": [
+  {"from": "bk", "to": "browse", "exit": "right", "entry": "left"},
+  {"from": "browse", "to": "get", "exit": "right", "entry": "left", "waypoints": [[480, 256], [480, 136]]},
+  {"from": "browse", "to": "restore", "exit": "right", "entry": "left", "waypoints": [[480, 256], [480, 376]]},
+  {"from": "get", "to": "file", "exit": "right", "entry": "left"},
+  {"from": "restore", "to": "pvc", "exit": "right", "entry": "left"}
+ ]
+}

@@ -1,0 +1,206 @@
+{
+ "width": 1456,
+ "height": 728,
+ "title": "Consistency model workload safe",
+ "nodes": [
+  {
+   "id": "n_q0",
+   "icon": "Microservices",
+   "label": "Data written once,\nread many times?",
+   "x": 88,
+   "y": 266
+  },
+  {
+   "id": "n_q1",
+   "icon": "KubeVirtVM",
+   "label": "Running VM\n(qcow2, vmdk, raw)?",
+   "x": 289,
+   "y": 266
+  },
+  {
+   "id": "n_q2",
+   "icon": "Microservices",
+   "label": "Database\n(PostgreSQL, MySQL, etcd)?",
+   "x": 517,
+   "y": 266
+  },
+  {
+   "id": "n_q3",
+   "icon": "Microservices",
+   "label": "Needs cross-file\ntransactional consistency?",
+   "x": 769,
+   "y": 266
+  },
+  {
+   "id": "n_q4",
+   "icon": "Microservices",
+   "label": "Tolerates file-level\nconsistency?",
+   "x": 1018,
+   "y": 266
+  },
+  {
+   "id": "n_o0",
+   "icon": "Microservices",
+   "label": "SAFE\nuse any feature",
+   "x": 88,
+   "y": 418
+  },
+  {
+   "id": "n_o1",
+   "icon": "KubeVirtVM",
+   "label": "UNSAFE\nstop the VM first",
+   "x": 289,
+   "y": 418
+  },
+  {
+   "id": "n_o2",
+   "icon": "Microservices",
+   "label": "UNSAFE without quiesce\nuse database-native\nreplication",
+   "x": 517,
+   "y": 418
+  },
+  {
+   "id": "n_o3",
+   "icon": "Snapshot",
+   "label": "UNSAFE without quiesce\nuse group snapshots with\nhooks",
+   "x": 769,
+   "y": 418
+  },
+  {
+   "id": "n_o4",
+   "icon": "Microservices",
+   "label": "SAFE\nfile-level consistency is\nthe guarantee",
+   "x": 1018,
+   "y": 418
+  },
+  {
+   "id": "n_o5",
+   "icon": "KubernetesPod",
+   "label": "UNSAFE\nuse application-level\nbackup tools",
+   "x": 1250,
+   "y": 418
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_q0",
+   "to": "n_o0",
+   "label": "yes",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     217,
+     290
+    ],
+    [
+     217,
+     442
+    ]
+   ]
+  },
+  {
+   "from": "n_q0",
+   "to": "n_q1",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_q1",
+   "to": "n_o1",
+   "label": "yes",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     422,
+     290
+    ],
+    [
+     422,
+     442
+    ]
+   ]
+  },
+  {
+   "from": "n_q1",
+   "to": "n_q2",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_q2",
+   "to": "n_o2",
+   "label": "yes",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     674,
+     290
+    ],
+    [
+     674,
+     442
+    ]
+   ]
+  },
+  {
+   "from": "n_q2",
+   "to": "n_q3",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_q3",
+   "to": "n_o3",
+   "label": "yes",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     926,
+     290
+    ],
+    [
+     926,
+     442
+    ]
+   ]
+  },
+  {
+   "from": "n_q3",
+   "to": "n_q4",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_q4",
+   "to": "n_o4",
+   "label": "yes",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     1172,
+     290
+    ],
+    [
+     1172,
+     442
+    ]
+   ]
+  },
+  {
+   "from": "n_q4",
+   "to": "n_o5",
+   "label": "no",
+   "exit": "right",
+   "entry": "top"
+  }
+ ]
+}

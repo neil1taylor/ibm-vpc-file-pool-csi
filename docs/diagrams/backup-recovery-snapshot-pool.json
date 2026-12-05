@@ -1,0 +1,91 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Backup and recovery: snapshot pool",
+ "frames": [
+  {
+   "id": "dp",
+   "type": "generic",
+   "label": "Data pool",
+   "x": 80,
+   "y": 110,
+   "w": 480,
+   "h": 480
+  },
+  {
+   "id": "sp",
+   "type": "generic",
+   "label": "Snapshot pool, backups only",
+   "x": 880,
+   "y": 110,
+   "w": 480,
+   "h": 480
+  }
+ ],
+ "nodes": [
+  {
+   "id": "pv",
+   "icon": "KubernetesPVC",
+   "label": "PVCs",
+   "x": 296,
+   "y": 216
+  },
+  {
+   "id": "vd",
+   "icon": "KubeVirtVM",
+   "label": "VM disks\nall disks, one restore point",
+   "x": 296,
+   "y": 446
+  },
+  {
+   "id": "l",
+   "icon": "Backup",
+   "label": "latest backup\nfolder for each volume",
+   "x": 1096,
+   "y": 216
+  },
+  {
+   "id": "m",
+   "icon": "Snapshot",
+   "label": "earlier restore points\nhard links, undo files",
+   "x": 1096,
+   "y": 446
+  }
+ ],
+ "edges": [
+  {
+   "from": "dp",
+   "to": "sp",
+   "exit": "top",
+   "entry": "top",
+   "label": "BackupPolicy",
+   "waypoints": [
+    [
+     320,
+     75
+    ],
+    [
+     1120,
+     75
+    ]
+   ]
+  },
+  {
+   "from": "sp",
+   "to": "dp",
+   "exit": "bottom",
+   "entry": "bottom",
+   "label": "kubectl\u00a0backup\u00a0restore",
+   "waypoints": [
+    [
+     1120,
+     650
+    ],
+    [
+     320,
+     650
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Tutorial 01: storageclass chain",
+ "nodes": [
+  {
+   "id": "n_sc",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass my-pool\nparameters.pool",
+   "x": 248,
+   "y": 158
+  },
+  {
+   "id": "n_pool",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool my-pool\ndp2, shareSizeGB 100",
+   "x": 468,
+   "y": 158
+  },
+  {
+   "id": "n_sh",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nmy-pool-share-1\n100 GB, dp2, NFS mount\ntarget",
+   "x": 694,
+   "y": 158
+  },
+  {
+   "id": "n_pvc",
+   "icon": "KubernetesPVC",
+   "label": "PVC my-app-data\n10Gi RWX",
+   "x": 248,
+   "y": 342
+  },
+  {
+   "id": "n_sv",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume\n/pvcs/pvc-xxxx",
+   "x": 468,
+   "y": 342
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_sc",
+   "to": "n_pool",
+   "label": "references",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_pool",
+   "to": "n_sh",
+   "label": "manages",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_sc",
+   "to": "n_pvc",
+   "label": "PVC\u00a0request",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     384,
+     182
+    ],
+    [
+     384,
+     366
+    ]
+   ]
+  },
+  {
+   "from": "n_pool",
+   "to": "n_sv",
+   "label": "allocates",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     608,
+     182
+    ],
+    [
+     608,
+     366
+    ]
+   ]
+  },
+  {
+   "from": "n_pvc",
+   "to": "n_sv",
+   "label": "creates",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

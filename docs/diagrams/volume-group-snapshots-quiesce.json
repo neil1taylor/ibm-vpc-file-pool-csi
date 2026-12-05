@@ -1,0 +1,166 @@
+{
+ "width": 1448,
+ "height": 724,
+ "title": "Volume group snapshots quiesce",
+ "frames": [
+  {
+   "id": "band_la",
+   "type": "generic",
+   "label": "App",
+   "x": 105,
+   "y": 100,
+   "w": 1177,
+   "h": 152
+  },
+  {
+   "id": "band_lc",
+   "type": "generic",
+   "label": "Copies",
+   "x": 334,
+   "y": 364,
+   "w": 719,
+   "h": 320
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_w1",
+   "icon": "KubernetesPod",
+   "label": "App writes",
+   "x": 154,
+   "y": 158
+  },
+  {
+   "id": "n_fr",
+   "icon": "Microservices",
+   "label": "FREEZE",
+   "x": 404,
+   "y": 158
+  },
+  {
+   "id": "n_th",
+   "icon": "Microservices",
+   "label": "THAW",
+   "x": 935,
+   "y": 158
+  },
+  {
+   "id": "n_w2",
+   "icon": "KubernetesPod",
+   "label": "App writes",
+   "x": 1185,
+   "y": 158
+  },
+  {
+   "id": "n_c1",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume A\nWAL",
+   "x": 404,
+   "y": 422
+  },
+  {
+   "id": "n_c2",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume B\ndata",
+   "x": 670,
+   "y": 422
+  },
+  {
+   "id": "n_c3",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume C\nconfig",
+   "x": 935,
+   "y": 422
+  },
+  {
+   "id": "n_res",
+   "icon": "KubernetesPod",
+   "label": "All copies consistent\nthe app was frozen",
+   "x": 670,
+   "y": 574
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_w1",
+   "to": "n_fr",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_fr",
+   "to": "n_th",
+   "label": "app\u00a0frozen",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_th",
+   "to": "n_w2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_fr",
+   "to": "n_c1",
+   "label": "then",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     526,
+     182
+    ],
+    [
+     526,
+     446
+    ]
+   ]
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c2",
+   "to": "n_c3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c3",
+   "to": "n_th",
+   "label": "copies\u00a0done",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     1057,
+     446
+    ],
+    [
+     1057,
+     182
+    ]
+   ]
+  },
+  {
+   "from": "n_c2",
+   "to": "n_res",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     810,
+     446
+    ],
+    [
+     810,
+     598
+    ]
+   ]
+  }
+ ]
+}

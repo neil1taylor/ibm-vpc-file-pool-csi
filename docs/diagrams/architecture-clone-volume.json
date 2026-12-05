@@ -1,0 +1,134 @@
+{
+ "width": 1064,
+ "height": 532,
+ "title": "Architecture clone volume",
+ "nodes": [
+  {
+   "id": "n_a",
+   "icon": "KubernetesPVC",
+   "label": "PVC\nwith dataSource",
+   "x": 190,
+   "y": 100
+  },
+  {
+   "id": "n_b",
+   "icon": "KubernetesDeployment",
+   "label": "csi-provisioner",
+   "x": 380,
+   "y": 100
+  },
+  {
+   "id": "n_c",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller",
+   "x": 570,
+   "y": 100
+  },
+  {
+   "id": "n_d",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager",
+   "x": 760,
+   "y": 100
+  },
+  {
+   "id": "n_sv",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\ncloneStatus",
+   "x": 760,
+   "y": 252
+  },
+  {
+   "id": "n_cw",
+   "icon": "KubernetesJob",
+   "label": "Clone Worker\nbackground",
+   "x": 570,
+   "y": 252
+  },
+  {
+   "id": "n_job",
+   "icon": "KubernetesJob",
+   "label": "Job\ncp -a",
+   "x": 380,
+   "y": 252
+  },
+  {
+   "id": "n_na",
+   "icon": "KubernetesDaemonSet",
+   "label": "CSI Node Agent\nNodePublishVolume",
+   "x": 760,
+   "y": 404
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_a",
+   "to": "n_b",
+   "label": "dataSource",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b",
+   "to": "n_c",
+   "label": "CreateVolume",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c",
+   "to": "n_d",
+   "label": "CloneVolume()",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_d",
+   "to": "n_sv",
+   "label": "creates,\u00a0Pending",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     868,
+     124
+    ],
+    [
+     868,
+     276
+    ]
+   ]
+  },
+  {
+   "from": "n_cw",
+   "to": "n_sv",
+   "label": "updates\u00a0status",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_cw",
+   "to": "n_job",
+   "label": "runs",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "n_na",
+   "to": "n_sv",
+   "label": "checks\u00a0status",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     886,
+     428
+    ],
+    [
+     886,
+     276
+    ]
+   ]
+  }
+ ]
+}

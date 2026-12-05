@@ -1,0 +1,73 @@
+{
+ "width": 1056,
+ "height": 792,
+ "title": "VM disk formats CDI import",
+ "frames": [
+  {
+   "id": "g_d",
+   "type": "generic",
+   "label": "PVC on the NFS share",
+   "x": 543,
+   "y": 359,
+   "w": 240,
+   "h": 168
+  },
+  {
+   "id": "g_s",
+   "type": "generic",
+   "label": "Source image (any format)",
+   "x": 213,
+   "y": 159,
+   "w": 280,
+   "h": 568
+  },
+  {
+   "id": "band_dd",
+   "type": "generic",
+   "label": "/pvcs/pvc-vm-001/",
+   "x": 187,
+   "y": 103,
+   "w": 622,
+   "h": 646
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_f1",
+   "icon": "NFSStorage",
+   "label": "my-vm.qcow2",
+   "x": 329,
+   "y": 217
+  },
+  {
+   "id": "n_f2",
+   "icon": "KubeVirtVM",
+   "label": "my-vm.vmdk",
+   "x": 329,
+   "y": 417
+  },
+  {
+   "id": "n_f3",
+   "icon": "KubeVirtVM",
+   "label": "my-vm.iso",
+   "x": 329,
+   "y": 633
+  },
+  {
+   "id": "n_o",
+   "icon": "NFSStorage",
+   "label": "disk.img\nraw format",
+   "x": 639,
+   "y": 417
+  }
+ ],
+ "edges": [
+  {
+   "from": "g_s",
+   "to": "g_d",
+   "label": "CDI\u00a0converts",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

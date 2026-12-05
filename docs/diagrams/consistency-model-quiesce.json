@@ -1,0 +1,156 @@
+{
+ "width": 1472,
+ "height": 736,
+ "title": "Consistency model quiesce",
+ "frames": [
+  {
+   "id": "band_lc",
+   "type": "generic",
+   "label": "cp -a",
+   "x": 289,
+   "y": 378,
+   "w": 585,
+   "h": 304
+  },
+  {
+   "id": "band_la",
+   "type": "generic",
+   "label": "App",
+   "x": 41,
+   "y": 114,
+   "w": 1329,
+   "h": 152
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_w1",
+   "icon": "KubernetesPod",
+   "label": "App writes",
+   "x": 90,
+   "y": 172
+  },
+  {
+   "id": "n_fr",
+   "icon": "Microservices",
+   "label": "FREEZE",
+   "x": 338,
+   "y": 172
+  },
+  {
+   "id": "n_th",
+   "icon": "Microservices",
+   "label": "THAW",
+   "x": 1085,
+   "y": 172
+  },
+  {
+   "id": "n_w2",
+   "icon": "KubernetesPod",
+   "label": "App writes",
+   "x": 1273,
+   "y": 172
+  },
+  {
+   "id": "n_r1",
+   "icon": "Microservices",
+   "label": "read file1",
+   "x": 338,
+   "y": 436
+  },
+  {
+   "id": "n_r2",
+   "icon": "Microservices",
+   "label": "read file2",
+   "x": 587,
+   "y": 436
+  },
+  {
+   "id": "n_r3",
+   "icon": "Microservices",
+   "label": "read file3",
+   "x": 777,
+   "y": 436
+  },
+  {
+   "id": "n_res",
+   "icon": "Microservices",
+   "label": "All files from the same\nstate",
+   "x": 587,
+   "y": 572
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_w1",
+   "to": "n_fr",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_fr",
+   "to": "n_th",
+   "label": "app\u00a0frozen",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_th",
+   "to": "n_w2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_fr",
+   "to": "n_r1",
+   "label": "then",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     439,
+     196
+    ],
+    [
+     439,
+     460
+    ]
+   ]
+  },
+  {
+   "from": "n_r1",
+   "to": "n_r2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_r2",
+   "to": "n_r3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_r3",
+   "to": "n_th",
+   "label": "copies\u00a0done",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "n_r2",
+   "to": "n_res",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     734,
+     460
+    ],
+    [
+     734,
+     596
+    ]
+   ]
+  }
+ ]
+}

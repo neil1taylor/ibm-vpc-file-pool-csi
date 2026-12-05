@@ -1,0 +1,85 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Tutorial 03: sync hooks",
+ "nodes": [
+  {
+   "id": "pre",
+   "icon": "KubernetesPod",
+   "label": "preSyncHooks\nfreeze-app, exec",
+   "x": 126,
+   "y": 176
+  },
+  {
+   "id": "sync",
+   "icon": "Code",
+   "label": "Replication sync",
+   "x": 504,
+   "y": 176
+  },
+  {
+   "id": "post",
+   "icon": "KubernetesPod",
+   "label": "postSyncHooks\nthaw-app, exec",
+   "x": 882,
+   "y": 176
+  },
+  {
+   "id": "pod",
+   "icon": "KubernetesPod",
+   "label": "Application pod\nfirst pod that matches",
+   "x": 504,
+   "y": 376
+  }
+ ],
+ "edges": [
+  {
+   "from": "pre",
+   "to": "sync",
+   "exit": "right",
+   "entry": "left",
+   "label": "then"
+  },
+  {
+   "from": "sync",
+   "to": "post",
+   "exit": "right",
+   "entry": "left",
+   "label": "then"
+  },
+  {
+   "from": "pre",
+   "to": "pod",
+   "exit": "left",
+   "entry": "left",
+   "label": "freeze",
+   "waypoints": [
+    [
+     70,
+     200
+    ],
+    [
+     70,
+     400
+    ]
+   ]
+  },
+  {
+   "from": "post",
+   "to": "pod",
+   "exit": "right",
+   "entry": "right",
+   "label": "thaw",
+   "waypoints": [
+    [
+     990,
+     200
+    ],
+    [
+     990,
+     400
+    ]
+   ]
+  }
+ ]
+}

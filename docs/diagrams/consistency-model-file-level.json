@@ -1,0 +1,161 @@
+{
+ "width": 1520,
+ "height": 760,
+ "title": "Consistency model file level",
+ "frames": [
+  {
+   "id": "band_lw",
+   "type": "generic",
+   "label": "Writer",
+   "x": 43,
+   "y": 126,
+   "w": 939,
+   "h": 152
+  },
+  {
+   "id": "band_lc",
+   "type": "generic",
+   "label": "cp -a",
+   "x": 854,
+   "y": 390,
+   "w": 563,
+   "h": 304
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_w0",
+   "icon": "Microservices",
+   "label": "OPEN",
+   "x": 83,
+   "y": 184
+  },
+  {
+   "id": "n_w1",
+   "icon": "Microservices",
+   "label": "write(A)",
+   "x": 271,
+   "y": 184
+  },
+  {
+   "id": "n_w2",
+   "icon": "Microservices",
+   "label": "write(B)",
+   "x": 459,
+   "y": 184
+  },
+  {
+   "id": "n_w3",
+   "icon": "Microservices",
+   "label": "write(C)",
+   "x": 647,
+   "y": 184
+  },
+  {
+   "id": "n_w4",
+   "icon": "Microservices",
+   "label": "CLOSE",
+   "x": 894,
+   "y": 184
+  },
+  {
+   "id": "n_c0",
+   "icon": "Microservices",
+   "label": "OPEN",
+   "x": 894,
+   "y": 448
+  },
+  {
+   "id": "n_c1",
+   "icon": "Microservices",
+   "label": "READ",
+   "x": 1141,
+   "y": 448
+  },
+  {
+   "id": "n_c2",
+   "icon": "Microservices",
+   "label": "CLOSE",
+   "x": 1329,
+   "y": 448
+  },
+  {
+   "id": "n_r",
+   "icon": "Microservices",
+   "label": "Sees A + B + C\ncomplete",
+   "x": 1141,
+   "y": 584
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_w0",
+   "to": "n_w1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_w1",
+   "to": "n_w2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_w2",
+   "to": "n_w3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_w3",
+   "to": "n_w4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c0",
+   "to": "n_c1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_w4",
+   "to": "n_c0",
+   "label": "after\u00a0close",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     986,
+     208
+    ],
+    [
+     986,
+     472
+    ]
+   ]
+  },
+  {
+   "from": "n_c1",
+   "to": "n_r",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     1256,
+     472
+    ],
+    [
+     1256,
+     608
+    ]
+   ]
+  }
+ ]
+}

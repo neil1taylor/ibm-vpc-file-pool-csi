@@ -1,0 +1,127 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Monitoring: user workload",
+ "frames": [
+  {
+   "id": "a1",
+   "type": "generic",
+   "label": "kube-system",
+   "x": 60,
+   "y": 110,
+   "w": 300,
+   "h": 520
+  },
+  {
+   "id": "a2",
+   "type": "generic",
+   "label": "ibm-vpc-file-pool-csi-monitoring",
+   "x": 480,
+   "y": 110,
+   "w": 360,
+   "h": 520
+  },
+  {
+   "id": "a3",
+   "type": "generic",
+   "label": "openshift-user-workload-monitoring",
+   "x": 1000,
+   "y": 330,
+   "w": 380,
+   "h": 230
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ctl",
+   "icon": "KubernetesDeployment",
+   "label": "Controller",
+   "x": 186,
+   "y": 206
+  },
+  {
+   "id": "nod",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agents\nhost network",
+   "x": 186,
+   "y": 496
+  },
+  {
+   "id": "svc",
+   "icon": "KubernetesService",
+   "label": "Services\nno selector, Endpoints",
+   "x": 636,
+   "y": 206
+  },
+  {
+   "id": "sm",
+   "icon": "Monitoring",
+   "label": "ServiceMonitors\nand PrometheusRule",
+   "x": 636,
+   "y": 496
+  },
+  {
+   "id": "pr",
+   "icon": "Monitoring",
+   "label": "Prometheus\nThanos ruler",
+   "x": 1166,
+   "y": 426
+  }
+ ],
+ "edges": [
+  {
+   "from": "svc",
+   "to": "ctl",
+   "exit": "left",
+   "entry": "right",
+   "label": "endpoints"
+  },
+  {
+   "from": "svc",
+   "to": "nod",
+   "exit": "left",
+   "entry": "right",
+   "label": "endpoints",
+   "waypoints": [
+    [
+     420,
+     230
+    ],
+    [
+     420,
+     520
+    ]
+   ]
+  },
+  {
+   "from": "pr",
+   "to": "svc",
+   "exit": "top",
+   "entry": "right",
+   "label": "scrapes",
+   "waypoints": [
+    [
+     1190,
+     230
+    ]
+   ]
+  },
+  {
+   "from": "pr",
+   "to": "sm",
+   "exit": "left",
+   "entry": "right",
+   "label": "reads\u00a0rules",
+   "waypoints": [
+    [
+     920,
+     450
+    ],
+    [
+     920,
+     520
+    ]
+   ]
+  }
+ ]
+}
