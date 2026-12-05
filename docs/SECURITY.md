@@ -114,6 +114,8 @@ The image runs as user 65532 by default (`USER` in the Dockerfile). The chart se
 | Hook Jobs (sidecar gate, console plugin register) | 65534 | already hardened, read-only root | Unchanged |
 | Jobs the controller creates (clone, copy, replication, backup, export, restore, Kopia, rsync) | root or the QEMU user (107), set in the Job | none | They read and write the NFS share under `root_squash` and `sec=sys`, which needs root or UID 107, and the OpenShift `anyuid` SCC. Locking them down is not safe without a lab test |
 
+Table 2. Security context of each workload
+
 `readOnlyRootFilesystem` is not set on the controller, node agent, console plugin or receiver: it has not been tested that they write nowhere else.
 
 The default image tag is `v` plus the chart `appVersion`, not `latest`.

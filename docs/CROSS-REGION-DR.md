@@ -50,6 +50,8 @@ This section documents what the IBM VPC platform does and does not provide. Thes
 | **Change tracking / changelog** | Not available | No journal, delta stream, or inotify-equivalent at the share level. Change detection requires full directory traversal. |
 | **Cross-region share access** | Not available | A file share in `us-south` cannot have mount targets in `us-east`. Shares are region-local. |
 
+Table 1. Capabilities that IBM VPC file shares do not provide
+
 ### What IBM VPC File Shares DO Provide
 
 | Capability | Details |
@@ -58,6 +60,8 @@ This section documents what the IBM VPC platform does and does not provide. Thes
 | **Cross-zone mount targets** | Shares in `us-south-1` can have mount targets in `us-south-2` and `us-south-3` (same region, already implemented in Phase 3d) |
 | **Encryption at rest** | Provider-managed or customer-managed keys |
 | **Encryption in transit** | NFS over Kerberos (`sec=krb5p`) |
+
+Table 2. Capabilities that IBM VPC file shares provide
 
 ### Network Connectivity Between Regions
 
@@ -113,6 +117,8 @@ Result on destination:
 | Crash consistency | NO | No journal, no atomic capture |
 | Application consistency | ONLY with quiesce hooks | Application must freeze I/O before rsync |
 | Point-in-time recovery | NO | Each rsync cycle produces a "fuzzy" copy |
+
+Table 3. Consistency guarantees of replication
 
 ---
 
@@ -729,6 +735,8 @@ Or with delta:
 | **inotify + stream** | File-level | Seconds | High | NO (broken on NFS) |
 | **Snapshot + ship** | File-level (not atomic) | Minutes | Medium | Yes |
 
+Table 4. Comparison of the replication approaches
+
 rsync wins on simplicity, reliability, and compatibility. It is the approach the driver uses.
 
 ---
@@ -744,6 +752,8 @@ rsync wins on simplicity, reliability, and compatibility. It is the approach the
 | **Security group rules** allowing NFS across regions | Cluster operator | Source cluster nodes must be able to mount destination shares via Transit Gateway IPs. |
 | **IBM Cloud credentials** for destination region | Cluster operator | If the replication controller needs to discover destination shares via VPC API, it needs credentials for the destination region's account. |
 
+Table 5. Dependencies required before implementation
+
 ### Required from Earlier Phases
 
 | Dependency | Phase | Notes |
@@ -752,6 +762,8 @@ rsync wins on simplicity, reliability, and compatibility. It is the approach the
 | Cross-zone mount targets | Phase 3d (done) | Same pattern extends to cross-region (different NFS IPs per region) |
 | Phase 4a Snapshots | Phase 4a (planned) | Not strictly required for rsync approach, but snapshot+ship becomes viable if 4a is completed |
 
+Table 6. Dependencies on earlier phases
+
 ### Nice to Have
 
 | Dependency | Notes |
@@ -759,6 +771,8 @@ rsync wins on simplicity, reliability, and compatibility. It is the approach the
 | **Prometheus + Alertmanager** | For RPO breach alerting |
 | **Grafana** | For replication dashboards |
 | **VPC Flow Logs** | For auditing cross-region NFS traffic |
+
+Table 7. Optional dependencies
 
 ---
 
@@ -773,6 +787,8 @@ The replication controller exports the following metrics:
 | `pool_csi_replication_sync_total` | Counter | `policy`, `source_pool`, `result` | Total replication sync attempts (`result` label) |
 | `pool_csi_replication_subvolume_count` | Gauge | `policy`, `source_pool` | Number of SubVolumes being replicated |
 | `pool_csi_replication_consecutive_failures` | Gauge | `policy`, `source_pool` | Current consecutive failure count |
+
+Table 8. Prometheus metrics of the replication controller
 
 ### Alerting Rules
 
@@ -912,6 +928,8 @@ With rsync and no snapshots, each file is consistent, but cross-file consistency
 | Full directory scan every cycle | Snapshot delta tracking (changed blocks only) |
 | rsync CPU overhead | Block-level delta eliminates checksum computation |
 | A running VM disk needs a QEMU copy | A storage-layer snapshot would not need QEMU (the QEMU copy is built today) |
+
+Table 9. Improvements that native share snapshots would enable
 
 ### What Would Change in the CRD
 
@@ -1087,3 +1105,5 @@ kubectl failover status --namespace production
 | `storage.ibmcloud.io/failover-source` | Source cluster name | Distinguishes DR SubVolumes from local ones |
 | `storage.ibmcloud.io/failover-time` | RFC 3339 timestamp | Records when the failover was executed |
 | `storage.ibmcloud.io/original-pool` | Source pool name | Tracks which source pool the data came from |
+
+Table 10. Labels that failover applies

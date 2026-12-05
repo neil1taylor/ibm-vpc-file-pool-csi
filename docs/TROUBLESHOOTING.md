@@ -120,7 +120,7 @@ kubectl logs -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.
 
 Common sub-causes for prolonged expansion:
 - VPC API rate limiting (429 responses) — the controller retries automatically
-- VPC file share quota exceeded (300 shares per account) — see [VPC API Issues](#vpc-api-issues)
+- VPC file share quota exceeded (300 shares per account) — see [VPC API Issues](#problems-with-the-vpc-api)
 - Invalid profile or zone in the pool spec
 
 ### Why is my PVC pending with "tier not found"?
