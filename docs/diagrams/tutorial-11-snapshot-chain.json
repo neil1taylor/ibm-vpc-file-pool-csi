@@ -1,0 +1,35 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial 11: instant snapshots turn a VM disk into a chain of files",
+ "frames": [
+  {"id": "cluster", "type": "cloud", "label": "OpenShift cluster, ROKS eu-de", "x": 40, "y": 200, "w": 1360, "h": 440}
+ ],
+ "nodes": [
+  {"id": "vm", "icon": "KubeVirtVM", "label": "VM my-vm\n(running)", "x": 120, "y": 300},
+  {"id": "newest", "icon": "FileStorage", "label": "snap-50edf7f051e750e9.qcow2\nnewest: the VM writes here", "x": 520, "y": 300, "new": true, "callout": 1},
+  {"id": "older", "icon": "FileStorage", "label": "snap-6d00c53ed10caf34.qcow2\nread-only", "x": 880, "y": 300, "new": true, "callout": 2},
+  {"id": "base", "icon": "FileStorage", "label": "disk.img\nread-only base", "x": 1220, "y": 300, "new": true, "callout": 3},
+  {"id": "snapobj", "icon": "Snapshot", "label": "VirtualMachineSnapshot\nmy-vm-snap2", "x": 520, "y": 500, "new": true, "callout": 4},
+  {"id": "restore", "icon": "Backup", "label": "VirtualMachineRestore\nmy-vm-restore", "x": 880, "y": 500, "new": true, "callout": 5},
+  {"id": "copyvm", "icon": "KubeVirtVM", "label": "VM my-vm-copy\n(new, own PVC)", "x": 1220, "y": 500, "new": true, "callout": 6}
+ ],
+ "edges": [
+  {"from": "vm", "to": "newest", "label": "writes to", "exit": "right", "entry": "left"},
+  {"from": "newest", "to": "older", "label": "backed by", "exit": "right", "entry": "left"},
+  {"from": "older", "to": "base", "label": "backed by", "exit": "right", "entry": "left"},
+  {"from": "snapobj", "to": "newest", "label": "freezes and adds", "exit": "top", "entry": "bottom"},
+  {"from": "restore", "to": "snapobj", "label": "restores", "exit": "left", "entry": "right"},
+  {"from": "restore", "to": "copyvm", "label": "makes", "exit": "right", "entry": "left"}
+ ],
+ "legend": [
+  "Bold: created in this tutorial.",
+  "1  The file the VM writes to after the second snapshot",
+  "2  The file frozen by the first snapshot",
+  "3  The original disk file, now the base",
+  "4  The snapshot object that adds a file in seconds",
+  "5  The restore that copies a snapshot to new PVCs",
+  "6  The new VM that holds the restored disk"
+ ],
+ "legend_width": 470
+}

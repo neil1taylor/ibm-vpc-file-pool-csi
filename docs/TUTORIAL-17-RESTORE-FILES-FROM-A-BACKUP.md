@@ -1,17 +1,36 @@
-# Part 17: Get Back One File from a Backup
+# Restore single files from a File Pool CSI backup
+
+Browse a File Pool CSI backup, read one file and restore chosen files to a new PVC or folder, then do the same inside a VM disk without starting the VM.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 10: Backup and Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | **Part 17**
 
-Look inside a backup, read one file, and get back a file that you deleted. You do this without restoring the whole volume. At the end, do the same inside the disk of a VM, without starting the VM. The words restore point and snapshot pool are defined in [CONTEXT.md](CONTEXT.md).
+You look inside a backup, read one file, and get back a file that you deleted, without restoring the whole volume. The page takes about 20 minutes after Part 10 has two restore points. The VM part adds about 15 minutes. File restore is Experimental. See [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#browse-a-backup-and-restore-files-in-development) for the full reference.
 
-**Time:** about 20 minutes, after Part 10 has two restore points. The VM part adds about 15 minutes.
-**Status:** file restore is Experimental. See [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#browse-a-backup-and-restore-files-in-development) for the full reference.
+![Diagram: a browse session reads one backup, and a file restore copies chosen files into a new PVC or a new folder of a PVC](images/tutorial-17-restore-files.drawio.svg)
 
-![A browse session reads one backup, and a file restore copies chosen files into a new PVC or a new folder of a PVC](images/tutorial-17-restore-files.drawio.svg)
+[Download the diagram](images/tutorial-17-restore-files.drawio.svg) to open and edit it in draw.io.
+
+By the end of this tutorial you will have:
+
+- Listed the restore points of a volume and looked inside a backup.
+- Downloaded a file that no longer exists on the volume.
+- Restored files into a new PVC and into a new folder of an existing PVC.
+- Browsed and restored files inside the disk of a VM.
+
+## Terms used in this tutorial
+
+- **Restore point**: one backup of a volume, at one time. [CONTEXT.md](CONTEXT.md) defines it.
+- **Snapshot pool**: the pool that holds backups. [CONTEXT.md](CONTEXT.md) defines it.
+- **Browse session**: a read-only helper pod that the driver starts to read one backup. It ends after 15 minutes without use.
+- **Backup gateway**: the driver component that serves file listings and downloads from backups to `kubectl backup`.
+- **Bearer token**: a login token that a client sends with each request. The gateway needs one; a client certificate does not work.
+- **PVC**: PersistentVolumeClaim, a request for a volume that the driver serves from a pool.
 
 ---
 
-## Prerequisites
+## Before you begin
+
+You need:
 
 - You finished Steps 1 to 6 of [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md). The policy has backed up the volume `files` twice, so it has two restore points, and the pod `files-writer` still runs. Do not do the clean up of Part 10 yet.
 - The backup gateway is on (the chart default: `backupGateway.enabled` and `backupBrowse.enabled`). Check it:
@@ -21,7 +40,7 @@ oc get configmap backup-gateway-info -n kube-system
 ```
 
 - The `kubectl-backup` plugin is on your path, as in Part 10.
-- **Your kubeconfig sends a bearer token.** The commands that look inside a backup (`ls`, `get`, `restore-files`) send your token to the gateway. A kubeconfig that logs in with a client certificate (the usual cluster-admin file) fails with `send your Kubernetes token as a bearer token`. Log in with a token (for example `oc login --token=...` from the console's **Copy login command**), or use a ServiceAccount, which the next step makes.
+- A kubeconfig that sends a bearer token. The commands that look inside a backup (`ls`, `get`, `restore-files`) send your token to the gateway. A kubeconfig that logs in with a client certificate (the usual cluster-admin file) fails with `send your Kubernetes token as a bearer token`. Log in with a token (for example `oc login --token=...` from the console's **Copy login command**), or use a ServiceAccount, which the next step makes.
 - You are an admin of the namespace `pool-tutorial-backup`. The built-in `admin` role may browse and restore files with no setup. A user with only `view` or `edit` may not.
 
 ---
@@ -49,14 +68,14 @@ The built-in `admin` role of the namespace is all the rights the gateway needs. 
 kubectl backup ls --policy ${POLICY} --pvc ${NS}/files --restore-points
 ```
 
-**Expected:** the restore points, **oldest first**, one a line:
+The command prints the restore points, oldest first, one a line:
 
 ```
 2026-11-04T18:11:43Z
 2026-11-04T18:17:04Z
 ```
 
-The first call opens a session and took 7 to 18 seconds in the lab. Take the first line as the first restore point:
+The first call opens a session and took 7 to 18 seconds. Take the first line as the first restore point:
 
 ```bash
 export FIRST=$(kubectl backup ls --policy ${POLICY} --pvc ${NS}/files --restore-points | head -1)
@@ -76,7 +95,7 @@ kubectl backup ls --policy ${POLICY} --pvc ${NS}/files
 kubectl backup ls --policy ${POLICY} --pvc ${NS}/files /a
 ```
 
-**Expected:**
+The output lists the files of the latest backup:
 
 ```
 -rw-r--r--  99:99  944   2026-11-04 18:17  .subvolume-metadata.json
@@ -93,7 +112,7 @@ Now look at the oldest restore point:
 kubectl backup ls --policy ${POLICY} --pvc ${NS}/files --restore-point ${FIRST}
 ```
 
-**Expected:** `a`, `keep` and `written` (and `.subvolume-metadata.json`). The file `b` is not there yet. This is the volume as it was at the first restore point. Use the restore point exactly as `--restore-points` prints it. Each different restore point text can open its own session, and a namespace may have 2 open at once (see Clean up).
+The output shows `a`, `keep` and `written` (and `.subvolume-metadata.json`). The file `b` is not there yet. This is the volume as it was at the first restore point. Use the restore point exactly as `--restore-points` prints it. Each different restore point text can open its own session, and a namespace may have 2 open at once (see Clean up).
 
 ---
 
@@ -105,7 +124,7 @@ kubectl backup get --policy ${POLICY} --pvc ${NS}/files --restore-point ${FIRST}
 cat /tmp/restored/keep
 ```
 
-**Expected:** `first`. You got back a file that no longer exists on the volume. A file is saved under its own name. A file that exists is never replaced.
+The output is `first`. You got back a file that no longer exists on the volume. A file is saved under its own name. A file that exists is never replaced.
 
 To read a file on the screen, use `--out -`:
 
@@ -113,7 +132,7 @@ To read a file on the screen, use `--out -`:
 kubectl backup get --policy ${POLICY} --pvc ${NS}/files /a/1 --out -
 ```
 
-**Expected:** `second`. With no `--restore-point`, you read the latest copy. A folder is saved as a `.tar` file, or unpacked with `--extract DIRECTORY`.
+The output is `second`. With no `--restore-point`, you read the latest copy. A folder is saved as a `.tar` file, or unpacked with `--extract DIRECTORY`.
 
 ---
 
@@ -126,7 +145,7 @@ kubectl backup restore-files --policy ${POLICY} --pvc ${NS}/files --restore-poin
   --path /keep --path /a --to ${NS}/files-back --wait
 ```
 
-**Expected:**
+The command prints the progress of the restore:
 
 ```
 Restore bfr-f78b61bed75c1689-0 asked: 2 paths from pool-tutorial-backup/files (policy tut-nightly, the backup at or before 2026-11-04T18:11:43Z) into a new claim pool-tutorial-backup/files-back
@@ -168,7 +187,7 @@ oc wait -n ${NS} --for=condition=Ready pod/files-back-check --timeout=300s
 oc logs -n ${NS} files-back-check
 ```
 
-**Expected:** `/data/a/1` and `/data/keep`, then `first` twice. The file `a/1` has the old content (`first`), not the content now on the volume (`second`).
+The output shows `/data/a/1` and `/data/keep`, then `first` twice. The file `a/1` has the old content (`first`), not the content now on the volume (`second`).
 
 A restore never writes over a file that exists. A claim name that exists is refused.
 
@@ -183,7 +202,7 @@ kubectl backup restore-files --policy ${POLICY} --pvc ${NS}/files --restore-poin
   --path /keep --to ${NS}/files --existing --wait
 ```
 
-**Expected:** `Done`, and a line such as `The files are in the folder restored-tut-nightly-20261104T181143Z of the claim pool-tutorial-backup/files.` The folder name holds the policy and the restore point that was restored, with the time written without dashes and colons. Check it in the running pod:
+The output shows `Done`, and a line such as `The files are in the folder restored-tut-nightly-20261104T181143Z of the claim pool-tutorial-backup/files.` The folder name holds the policy and the restore point that was restored, with the time written without dashes and colons. Check it in the running pod:
 
 ```bash
 D=$(oc exec -n ${NS} files-writer -- ls /data | grep '^restored-')
@@ -191,7 +210,7 @@ echo ${D}
 oc exec -n ${NS} files-writer -- cat /data/${D}/keep
 ```
 
-**Expected:** the folder name, then `first`. The listing of `/data` has the new folder next to `a`, `b` and `written`.
+The output shows the folder name, then `first`. The listing of `/data` has the new folder next to `a`, `b` and `written`.
 
 Your own `/data/a/1` and `/data/b` did not change. To put a file back in its old place, copy it from the restored folder yourself. The driver never does that for you.
 
@@ -201,11 +220,11 @@ Your own `/data/a/1` and `/data/b` did not change. To put a file back in its old
 
 1. Open **Storage**, then **IBM VPC File Pools**, then the **Backups** tab.
 2. Open the policy `tut-nightly`. In the menu of the volume `files`, choose **Browse files**.
-3. The page shows "Starting the reader", then the folders. The picker above the table offers **Latest copy** and every restore point. Choose the first restore point.
+3. The page shows "Starting the reader", then the folders. The picker over the table offers **Latest copy** and every restore point. Choose the first restore point.
 4. Open `a`. Tick `1` and press **Download**, or tick files and folders and press **Restore selected**.
 5. In the dialog, choose **A new claim**, type the name `files-console`, and confirm. The dialog shows the phase (Measuring, Copying the files) and then Done, with a link to the claim.
 
-**Expected:** `oc get pvc -n pool-tutorial-backup files-console` shows `Bound`. Console restore asks the same questions as `restore-files`, with the same rights. Part 16 shows the rest of the Backups tab: [Part 16](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md).
+The command `oc get pvc -n pool-tutorial-backup files-console` shows `Bound`. Console restore asks the same questions as `restore-files`, with the same rights. Part 16 shows the rest of the Backups tab: [Part 16](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md).
 
 ---
 
@@ -234,7 +253,7 @@ export DISK=my-vm-rootdisk
 kubectl backup ls --policy ${POLICY} --pvc ${VMNS}/${DISK}
 ```
 
-**Expected:** one folder for each partition of the guest, with its type and label. The first listing took 16 to 20 seconds in the lab. Here is the list for a CentOS Stream 9 disk. A volume that cannot be read (BitLocker, LUKS, swap) is listed with the reason and cannot be opened.
+The output lists one folder for each partition of the guest, with its type and label. The first listing took 16 to 20 seconds. Here is the list for a CentOS Stream 9 disk. A volume that cannot be read (BitLocker, LUKS, swap) is listed with the reason and cannot be opened.
 
 ```
 dr-xr-xr-x  0:0  1048576      0001-01-01 00:00  sda1/ (not readable)  # No file system that the reader knows was found on this volume.
@@ -243,7 +262,7 @@ dr-xr-xr-x  0:0  1006632960   0001-01-01 00:00  sda3/  # xfs boot
 dr-xr-xr-x  0:0  20122152960  0001-01-01 00:00  sda4/  # xfs root
 ```
 
-The folder name is the one to give to `--fs` below. Use the name from your list: a disk with other partitions has other names.
+The folder name is the one to give to `--fs` in the next command. Use the name from your list: a disk with other partitions has other names.
 
 Open a folder inside one file system, download a file, and restore a folder. `--fs` puts the file system name in front of the path:
 
@@ -254,7 +273,7 @@ kubectl backup restore-files --policy ${POLICY} --pvc ${VMNS}/${DISK} --fs sda4 
   --path /etc/hosts --to ${VMNS}/vm-files --wait
 ```
 
-**Expected:** the folder list (one line each, as in `ls -l`), then the file `/tmp/restored/hosts`, then the restore progress:
+The output shows the folder list (one line each, as in `ls -l`), then the file `/tmp/restored/hosts`, then the restore progress:
 
 ```
 Restore bfr-8c79aeb7900de297-0 asked: 1 paths from tutf-vms/my-vm-rootdisk (policy tutf-nightly, the latest copy) into a new claim tutf-vms/vm-files
