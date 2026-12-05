@@ -2,6 +2,18 @@
 
 Lists what the IBM VPC File Pool CSI driver does not support, why, and the workaround for each. For the meaning of project words, see [CONTEXT.md](CONTEXT.md).
 
+![Diagram: pods in a cluster reach a VPC file share through the node agent over unencrypted NFS. The share holds many PVC folders. Snapshots and clones are full copies on the same share. Replication copies the share asynchronously to a destination share in another region. The VPC account quota of 300 file shares applies to all shares.](images/known-limitations.drawio.svg)
+
+[Download the diagram](images/known-limitations.drawio.svg) to open and edit it in draw.io.
+
+Bold labels are where a limitation applies. Grey labels have no limitation of their own.
+
+1. Quota Enforcement: PVC sizes are advisory.
+2. Snapshots and Clones: they are full copies, not instant.
+3. Cross-Region Replication and Disaster Recovery: copies are asynchronous.
+4. NFS Encryption in Transit: not available on bare metal servers or RHCOS nodes.
+5. VPC Account Quota: every share counts against the account limit.
+
 ## Quota Enforcement
 
 **What:** Per-PVC quotas are advisory only. The driver records a requested size in the SubVolume CR and reports it via `NodeGetVolumeStats`, but does not enforce a hard capacity limit per subdirectory.
