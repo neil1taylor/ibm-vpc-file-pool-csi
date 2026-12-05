@@ -1,0 +1,26 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial 13: fail over a replicated VM on the DR cluster",
+ "frames": [
+  {"id": "dr", "type": "cloud", "label": "Destination (DR) cluster", "x": 40, "y": 200, "w": 1360, "h": 440}
+ ],
+ "nodes": [
+  {"id": "share", "icon": "FileStorage", "label": "Receiver volume repl-destination-data\npool dr-vm-pool, folders repl/pvcs", "x": 120, "y": 300},
+  {"id": "tool", "icon": "Code", "label": "failover tool\nplan, rewind, execute", "x": 560, "y": 300, "new": true, "callout": 1},
+  {"id": "vols", "icon": "KubernetesPVC", "label": "SubVolume, PV and PVC\nfor each disk", "x": 920, "y": 300, "new": true, "callout": 2},
+  {"id": "vm", "icon": "KubeVirtVM", "label": "VM my-vm\n(you apply and start it)", "x": 1260, "y": 300, "new": true, "callout": 3}
+ ],
+ "edges": [
+  {"from": "tool", "to": "share", "label": "reads replicated folders", "exit": "left", "entry": "right"},
+  {"from": "tool", "to": "vols", "label": "creates", "exit": "right", "entry": "left"},
+  {"from": "vm", "to": "vols", "label": "uses", "exit": "left", "entry": "right"}
+ ],
+ "legend": [
+  "Grey: exists before the tutorial. Bold: created in it.",
+  "1  The tool that plans the failover and rewinds disks",
+  "2  The volumes that point at the replicated folders",
+  "3  The VM that starts on those volumes"
+ ],
+ "legend_width": 470
+}

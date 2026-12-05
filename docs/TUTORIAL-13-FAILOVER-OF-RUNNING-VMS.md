@@ -1,30 +1,53 @@
-# Part 13: Failover of Running VMs
+# Fail over running VMs to a DR cluster with File Pool CSI
+
+Start a replicated VM on the destination cluster from its newest restore point or from an earlier one, using the failover tool or the Failover resource.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | **Part 13**
 
-Start a replicated VM on the destination (DR) cluster. Choose the restore point it starts from: the newest one, or an earlier restore point. The words failover, rewind and restore point are defined in [CONTEXT.md](CONTEXT.md).
-
 **Time:** about 30 minutes, plus the time to copy a disk if you rewind.
-**Before you start:** finish [Part 12](TUTORIAL-12-REPLICATING-RUNNING-VMS.md), so the destination holds copies of a VM with at least one good copy of every disk.
-
-What the failover tool does and does not do:
-
-- It reads the metadata that replication left on the destination share. It creates a SubVolume, a PersistentVolume and a PVC for each volume on the DR cluster.
-- For a running VM, it picks the newest restore point that all disks of the VM can show, so the disks fit each other. It rolls back a copy that stopped half way.
-- It does **not** make the VM, start the workload or change DNS. You apply the VM definition yourself.
 
 ![The failover tool reads the replicated folders on the destination share and makes a SubVolume, PV and PVC for each volume; you apply the VM](images/tutorial-13-failover.drawio.svg)
 
+[Download the diagram](images/tutorial-13-failover.drawio.svg) to open and edit it in draw.io.
+
+Grey labels exist before the tutorial. Bold labels are created in this tutorial.
+
+1. The failover tool reads the folders that replication left on the destination share.
+2. It makes a SubVolume, a PV and a PVC on the DR cluster for each volume.
+3. You apply the VM definition, and the VM starts on those PVCs.
+
+By the end of this tutorial you will have:
+
+- Planned a failover and read the RPO and the restore point each VM will show.
+- Chosen the newest restore point or rewound the disks to an earlier one.
+- Made the SubVolumes, PVs and PVCs on the DR cluster.
+- Started the VM on the DR cluster and checked its data.
+
+## Terms used in this tutorial
+
+- **Failover**: starting a replicated workload on the destination cluster after the source stops or is paused.
+- **Restore point**: the time of one consistent copy of all the disks of a VM. The words are defined in [CONTEXT.md](CONTEXT.md).
+- **Rewind**: copying a disk back to an earlier restore point into a new folder. The latest disk is not changed.
+- **RPO**: recovery point objective, the amount of recent data you accept losing. The plan shows the age of the oldest last copy.
+- **SubVolume, PV, PVC**: the driver's record of a volume, the Kubernetes PersistentVolume that points at its NFS folder, and the claim that a VM uses.
+- **Failover resource**: a `Failover` object that plans or runs a failover without a shell. The console Recovery page uses it.
+- **Receiver volume**: `repl-destination-data`, the volume on the destination share that holds the replicated folders.
+
+## What the failover tool does
+
+
+- It reads the metadata that replication left on the destination share. It creates a SubVolume, a PersistentVolume and a PVC for each volume on the DR cluster.
+- For a running VM, it picks the newest restore point that all disks of the VM can show, so the disks fit each other. It rolls back a copy that stopped half way.
+- It does not make the VM, start the workload or change DNS. You apply the VM definition yourself.
+
 > **Rewind before you start the VM.** A VM that runs on the latest disk writes to it. After that, the disk no longer matches its restore points, and the tool refuses to rewind it. If you may want an earlier restore point, rewind first.
 
----
+## Before you begin
 
-## Prerequisites
-
-- The destination cluster from Part 12: the receiver, the pool `dr-vm-pool`, and the volume `repl-destination-data` in `kube-system`.
+- Finish [Part 12](TUTORIAL-12-REPLICATING-RUNNING-VMS.md), so the destination holds copies of a VM with at least one good copy of every disk. You need the destination cluster from Part 12: the receiver, the pool `dr-vm-pool`, and the volume `repl-destination-data` in `kube-system`.
 - A place to run the failover tool where the destination share is mounted. The tool reads the replicated folders from a mounted share. There are two ways:
   - **A host** that can reach the destination share over NFS and the DR cluster's API. A VSI in the destination VPC works. A host in another VPC usually cannot reach the share (the NFS port times out).
-  - **A pod next to the share.** The receiver pod cannot do this: it has no rights on the Kubernetes API. Make a pod that mounts the receiver volume (`repl-destination-data`, at `/data`) and runs under a service account that may create SubVolumes, PersistentVolumes and PersistentVolumeClaims and read FileSharePools. This is the way used in the steps below.
+  - **A pod next to the share.** The receiver pod cannot do this: it has no rights on the Kubernetes API. Make a pod that mounts the receiver volume (`repl-destination-data`, at `/data`) and runs under a service account that may create SubVolumes, PersistentVolumes and PersistentVolumeClaims and read FileSharePools. This is the way used in the steps in this tutorial.
 - The failover tool, built for Linux x86 (the failover pod and most hosts):
 
 ```bash
@@ -33,7 +56,7 @@ make build-failover        # makes bin/kubectl-failover; set GOOS=linux GOARCH=a
 
 For a host, copy it to `/usr/local/bin/` and check `kubectl failover version`.
 
-**The failover pod.** Make a service account with these rights and a pod that mounts the receiver volume. Any image with a shell works; the driver image does:
+The failover pod needs a service account with these rights and a pod that mounts the receiver volume. Any image with a shell works; the driver image does:
 
 ```bash
 cat <<EOF | dr apply -f -
@@ -80,7 +103,7 @@ failover version
 
 **Expected:** `pod/failover-tool condition met`, then a version line such as `kubectl-failover v0.19.4` (a binary made with `make build-failover`; a plain `go build` prints `kubectl-failover dev`). Making the ClusterRole and the binding needs a cluster admin.
 
-Below, `failover <args>` is the pod way. On a host, read `kubectl failover <args>` instead, and add `--kubeconfig ${DR_KUBECONFIG}` to `execute` and `status`. Delete the pod, the ClusterRole and the binding when the failover is done.
+In the rest of this page, `failover <args>` is the pod way. On a host, read `kubectl failover <args>` instead, and add `--kubeconfig ${DR_KUBECONFIG}` to `execute` and `status`. Delete the pod, the ClusterRole and the binding when the failover is done.
 
 Set the names from Part 12:
 
@@ -89,8 +112,6 @@ export DR_KUBECONFIG=~/.kube/dr-config
 export DR_POOL=dr-vm-pool
 dr() { oc --kubeconfig "${DR_KUBECONFIG}" "$@"; }
 ```
-
----
 
 ## Step 1: Stop replication (only if the source still runs)
 
@@ -101,8 +122,6 @@ oc --kubeconfig ${SRC_KUBECONFIG:-~/.kube/source-config} annotate replicationpol
 ```
 
 If the source cluster is lost, skip this step.
-
----
 
 ## Step 2: Find the destination share
 
@@ -116,7 +135,7 @@ export RECV_SUB=$(dr get subvolume ${RECV_PV} -o jsonpath='{.spec.subPath}')
 echo "${DR_IP} export='${DR_EXPORT}' receiver folder=${RECV_SUB}"
 ```
 
-**Expected** from the first `echo` above, for example: `10.251.0.18 export='/87ed0356_0c3e_4d81_bf77_fa644b6a49d5' receiver folder=/pvcs/pvc-44f85e63-d860-4157-9edf-65268a2a5f2d`.
+The first `echo` prints, for example: `10.251.0.18 export='/87ed0356_0c3e_4d81_bf77_fa644b6a49d5' receiver folder=/pvcs/pvc-44f85e63-d860-4157-9edf-65268a2a5f2d`.
 
 **In the failover pod,** the receiver volume is mounted at `/data`, so the replicated folders are in `/data/repl/pvcs`:
 
@@ -134,9 +153,7 @@ ls /mnt/dr${RECV_SUB}/repl/pvcs
 export FAILOVER_PATH=/mnt/dr${RECV_SUB}/repl
 ```
 
-**Expected:** one folder `pvc-<uuid>` for each replicated volume (two in the lab). In Part 12 the policy used `destinationBasePath: /repl`, so the failover path is the receiver folder plus `/repl`.
-
----
+**Expected:** one folder `pvc-<uuid>` for each replicated volume (two for the VM in this tutorial). In Part 12 the policy used `destinationBasePath: /repl`, so the failover path is the receiver folder plus `/repl`.
 
 ## Step 3: Plan the failover
 
@@ -158,7 +175,7 @@ pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708  my-vm-rootdisk  tutf-vms   20         
 pvc-becf191e-0669-45da-b29f-c08d8708ad8b  my-vm-datadisk  tutf-vms   2           21m11s ago  tutf-vm-to-dr
 
 Running VM disks
-  VM tutf-vms/my-vm shows the restore point 2026-11-05T11:21:45Z
+  VM tutf-vms/my-vm shows the restore point <date>T11:21:45Z
     pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708: in place
     pvc-becf191e-0669-45da-b29f-c08d8708ad8b: in place
 
@@ -174,22 +191,22 @@ To use an earlier restore point, list the restore points that all disks of each 
 failover plan --nfs-mount-path ${FAILOVER_PATH} --list-restore-points
 ```
 
-**Expected:**
+The output shows the restore points that all disks of the VM can show:
 
 ```
 VM tutf-vms/my-vm
-  2026-11-05T11:21:45Z
-  2026-11-05T11:06:15Z
+  <date>T11:21:45Z
+  <date>T11:06:15Z
 ```
 
 The list reaches back as far as `restorePointKeepHours` of the policy (24 hours by default). Choose one:
 
 ```bash
-export RESTORE_POINT=2026-11-05T11:06:15Z
+export RESTORE_POINT=<one of the listed restore points>
 failover plan --nfs-mount-path ${FAILOVER_PATH} --rewind-to ${RESTORE_POINT}
 ```
 
-**Expected:** the plan now says `VM tutf-vms/my-vm shows the restore point 2026-11-05T11:06:15Z` and, for each disk, `rewind (copies the whole disk into a new folder)`. The RPO grows to the age of that restore point. The tool uses the newest restore point at or before `--rewind-to`.
+**Expected:** the plan now says `VM tutf-vms/my-vm shows the restore point` followed by that restore point and, for each disk, `rewind (copies the whole disk into a new folder)`. The RPO grows to the age of that restore point. The tool uses the newest restore point at or before `--rewind-to`.
 
 ### Or use the Failover resource and the console
 
@@ -221,15 +238,15 @@ status:
       subVolume: pvc-65968d12-062b-4b51-9590-269905b09e51
     - rewind: false
       subVolume: pvc-fbe4c104-cd1e-48a7-b465-0a77466d979b
-    restorePoint: "2026-11-05T08:32:15Z"
+    restorePoint: "<date>T08:32:15Z"
     restorePoints:
-    - "2026-11-05T08:32:15Z"
-    - "2026-11-05T08:17:15Z"
+    - "<date>T08:32:15Z"
+    - "<date>T08:17:15Z"
     name: tutf-vms/my-vm
   volumes: [one entry for each disk, with its PVC name, namespace, size and subPath]
 ```
 
-To plan an earlier restore point, add `rewindTo: "2026-11-05T08:17:15Z"` to the spec. The plan then says `rewind: true` for each disk and `rpo: 17m4s`.
+To plan an earlier restore point, add `rewindTo: "<a listed restore point>"` to the spec. The plan then says `rewind: true` for each disk and `rpo: 17m4s`.
 
 The status of a Failover may also show the old fields `moment` and `moments` next to `restorePoint` and `restorePoints`. They hold the same values. They are kept for one release and will go, so use `restorePoint` and `restorePoints`.
 
@@ -246,17 +263,15 @@ spec:
   action: Execute
   basePath: /repl
   drPool: ${DR_POOL}
-  rewindTo: "2026-11-05T08:17:15Z"
+  rewindTo: "<a listed restore point>"
 YAML
 dr get failover exec-1 -o jsonpath='{.status.phase}{"\n"}'
 dr get pvc -n vms
 ```
 
-Replace `${DR_POOL}` with the pool name (the heredoc is quoted, so the shell does not do it). **Expected:** `Done` after 5 minutes for a rewind of a 20 GiB and a 2 GiB disk (without `rewindTo` it is much faster), and the PVCs `Bound` with PVs named `dr-pvc-<uuid>`. In the lab, the VM definition from Step 6 then started on the rewound disks in 20 seconds, the guest agent connected, the file written after the chosen restore point was not there, and the kernel log held no file-system errors.
+Replace `${DR_POOL}` with the pool name (the heredoc is quoted, so the shell does not do it). **Expected:** `Done` after 5 minutes for a rewind of a 20 GiB and a 2 GiB disk (without `rewindTo` it is much faster), and the PVCs `Bound` with PVs named `dr-pvc-<uuid>`. The VM definition from Step 6 then started on the rewound disks in 20 seconds, the guest agent connected, the file written after the chosen restore point was not there, and the kernel log held no file-system errors.
 
-If `basePath` is wrong, the Plan fails and says which folder it looked for; if it finds copies in another folder it names the `basePath` to use. An Execute needs a Plan with the same `basePath` and a `drPool`. The Recovery page does not set `basePath`: with a `destinationBasePath` other than `/`, make the Plan and the Execute with `kubectl` as above, or use `destinationBasePath: /` for the policy.
-
----
+If `basePath` is wrong, the Plan fails and says which folder it looked for; if it finds copies in another folder it names the `basePath` to use. An Execute needs a Plan with the same `basePath` and a `drPool`. The Recovery page does not set `basePath`: with a `destinationBasePath` other than `/`, make the Plan and the Execute with `kubectl`, or use `destinationBasePath: /` for the policy.
 
 ## Step 4: Rewind the disks (optional)
 
@@ -266,7 +281,7 @@ Skip this step if the plan says `in place` for every disk and you want the newes
 failover execute --nfs-mount-path ${FAILOVER_PATH} --prepare-only --rewind-to ${RESTORE_POINT}
 ```
 
-`--prepare-only` rolls back unfinished copies and rewinds the disks, then stops. It needs no cluster and no pool name. Each rewound disk goes into a new folder next to the original, named `<volume>.rewind-<epoch>`. The latest disk is not changed. A rewind copies the whole disk, so it can take minutes (about 6 minutes for a 20 GiB and a 2 GiB disk in the lab, and about 2.5 minutes for a 12 GiB and a 3 GiB disk).
+`--prepare-only` rolls back unfinished copies and rewinds the disks, then stops. It needs no cluster and no pool name. Each rewound disk goes into a new folder next to the original, named `<volume>.rewind-<epoch>`. The latest disk is not changed. A rewind copies the whole disk, so it can take minutes (about 6 minutes for a 20 GiB and a 2 GiB disk, and about 2.5 minutes for a 12 GiB and a 3 GiB disk).
 
 **Expected:** the line `Preparing running VM disks ...`, then one line for each rewound disk. The tool does not print the plan again. The tool prints `Warning: skipping ...rewind-...: metadata file not found` for these folders in later commands. This is harmless.
 
@@ -275,8 +290,6 @@ Preparing running VM disks (rolling back unfinished copies, rewinding where need
   pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708 rewound into /pvcs/pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708.rewind-1793876775
   pvc-becf191e-0669-45da-b29f-c08d8708ad8b rewound into /pvcs/pvc-becf191e-0669-45da-b29f-c08d8708ad8b.rewind-1793876775
 ```
-
----
 
 ## Step 5: Make the volumes on the DR cluster
 
@@ -337,11 +350,9 @@ failover execute --nfs-mount-path ${FAILOVER_PATH} \
 
 Apply the current SubVolume CRD (`config/crd`) first: older ones refuse the `.rewind-<epoch>` folder.
 
----
-
 ## Step 6: Start the VM
 
-Apply the VM definition on the DR cluster. Keep these in version control, or export them from the source cluster while it is alive. Remove `status`, `metadata.uid`, `metadata.resourceVersion` and the `macAddress` of the interface, and set `spec.runStrategy` to `Halted`, so the VM does not start before you say so. Every volume must name the PVC that you made above.
+Apply the VM definition on the DR cluster. Keep these in version control, or export them from the source cluster while it is alive. Remove `status`, `metadata.uid`, `metadata.resourceVersion` and the `macAddress` of the interface, and set `spec.runStrategy` to `Halted`, so the VM does not start before you say so. Every volume must name the PVC that you made in Step 5.
 
 ```bash
 dr apply -n vms -f my-vm.yaml
@@ -349,13 +360,17 @@ virtctl start my-vm -n vms --kubeconfig ${DR_KUBECONFIG}
 dr get vmi -n vms -w
 ```
 
-**Expected:** `VM my-vm was scheduled to start`. In the lab the VM was `Running` with the guest agent connected between 17 and 65 seconds later. The guest agent connects. The kernel log shows no file-system errors if the copy was `FileSystemConsistent`.
+**Expected:** `VM my-vm was scheduled to start`. The VM is `Running` with the guest agent connected between 17 and 65 seconds later. The kernel log shows no file-system errors if the copy was `FileSystemConsistent`.
 
-Check your data. For a VM that logs files, count the files and compare their checksums to the log. In a lab test with a VM that wrote a file and logged its checksum every 2 seconds, a VM started from the rewound disk had exactly the files up to the chosen restore point (and not the file written later), and a VM started from the newest restore point had all the files up to the last copy. All checksums matched. In one run the rewound disk held 307 log entries, the same as the source had up to that restore point; the file written after it was missing, and the VM then wrote 138 new entries. In a second lab test, the VM started from the newest restore point had the 50 MB file `/var/tmp/big` that was written before the last copy and the kernel log held no file-system errors.
+Check your data. For a VM that logs files, count the files and compare their checksums to the log. A VM that wrote a file and logged its checksum every 2 seconds, started from the rewound disk, had exactly the files up to the chosen restore point and not the file written later. Started from the newest restore point, it had all the files up to the last copy. All checksums matched. The rewound disk held 307 log entries, the same as the source had up to that restore point, and the VM then wrote 138 new entries. A VM started from the newest restore point had the 50 MB file `/var/tmp/big` that was written before the last copy, and its kernel log held no file-system errors.
 
-> **After the VM runs, the disk no longer fits its restore points.** `failover execute --prepare-only --rewind-to ...` and `failover execute --rewind-to ...` now refuse with `Error: pvc-... has changed since its last copy (a VM has probably run on it), so its restore points no longer fit it and it cannot be rewound`. To try another restore point, fail over again from copies that no VM has used.
+> **After the VM runs, the disk no longer fits its restore points.** `failover execute --prepare-only --rewind-to ...` and `failover execute --rewind-to ...` now refuse with this error:
 
----
+```
+Error: pvc-... has changed since its last copy (a VM has probably run on it), so its restore points no longer fit it and it cannot be rewound
+```
+
+To try another restore point, fail over again from copies that no VM has used.
 
 ## Clean up
 
@@ -367,16 +382,16 @@ sudo umount /mnt/dr      # only if you mounted the share on a host
 
 The PVs that failover made have names that start with `dr-`. Their SubVolumes have the label `storage.ibmcloud.io/failover-source`. Both have the reclaim policy `Retain`, so deleting a PVC keeps the data on the share. Delete the PVs and SubVolumes last, when you no longer need the data. The data of the rewound disks is in the `.rewind-<epoch>` folders of the receiver volume. They are deleted with the receiver volume.
 
----
-
-## What you learned
+## Summary
 
 - `kubectl failover plan` shows the RPO and the restore point each VM will show.
 - `--list-restore-points` and `--rewind-to` choose an earlier restore point.
 - `--prepare-only` rewinds the disks before any VM runs on them.
 - `execute` makes the PVCs. You apply the VM definition and start the VM.
 
-## See also
+## Next steps
+
+To remove what this tutorial made, follow [Clean up](#clean-up). Then read:
 
 - [Part 6: Replication and Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) for plain volumes.
 - [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks".
