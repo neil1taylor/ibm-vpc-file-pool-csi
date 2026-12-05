@@ -448,7 +448,7 @@ Then open the form. On the source cluster, open **Storage**, **IBM VPC File Pool
 | **Token and certificate** | **Make new Secrets from what I paste**. The other choice, **Use Secrets that already exist**, asks for the names of Secrets in `kube-system` (**Auth Secret Name** with the key `token`, **CA Cert Secret Name (optional)** with the key `ca.crt`). |
 | **Token** | Paste the token. |
 | **CA certificate (optional)** | Paste the certificate in PEM form. Leave it empty when a public authority signed the receiver's certificate. |
-| **SubVolume Selector** | Add the label `tutorial` = `receiver-setup`, with **Add**. See the note below. |
+| **SubVolume Selector** | Add the label `tutorial` = `receiver-setup`, with **Add**. See the note after the table. |
 
 **Note:** **Create** makes a real policy. Without labels in the **SubVolume Selector**, every SubVolume in the pool is replicated. A label that no volume has replicates none. Use this to test the receiver without copying data.
 
