@@ -416,7 +416,7 @@ oc logs -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.kuber
 oc delete datavolume -n ${NS} catalog-vm-rootdisk
 ```
 
-The full steps are in [TROUBLESHOOTING.md](TROUBLESHOOTING.md#cdi-copy-pod-oomkilled-when-a-vm-disk-is-copied-onto-a-pool).
+The full steps are in [TROUBLESHOOTING.md](TROUBLESHOOTING.md#why-is-the-cdi-copy-pod-oomkilled-when-a-vm-disk-is-copied-onto-a-pool).
 
 **The VM says "No bootable device".** The disk is not in raw format. CDI converts the catalog image, so check the DataVolume with `oc describe datavolume -n ${NS} catalog-vm-rootdisk`. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 

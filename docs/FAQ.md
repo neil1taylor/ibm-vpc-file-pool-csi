@@ -49,7 +49,7 @@ Quotas are advisory (soft enforcement). The driver tracks requested vs. actual u
 
 ### What happens when a pool is full?
 
-New PVC requests fail with "pool has no available capacity." Options: increase `maxShares`, increase `shareSizeGB`, or delete unused PVCs. If `autoExpand` is enabled and `maxShares` is not reached, the pool creates new shares automatically. See [TROUBLESHOOTING.md — Pool Full](TROUBLESHOOTING.md#pool-full--maxshares-reached).
+New PVC requests fail with "pool has no available capacity." Options: increase `maxShares`, increase `shareSizeGB`, or delete unused PVCs. If `autoExpand` is enabled and `maxShares` is not reached, the pool creates new shares automatically. See [TROUBLESHOOTING.md — Pool Full](TROUBLESHOOTING.md#why-is-my-pvc-pending-with-pool-has-no-available-capacity).
 
 ### Can I shrink a PVC?
 
@@ -85,7 +85,7 @@ Configure the pool with `defaultUID: 107`, `defaultGID: 107`, and `defaultPermis
 
 ### My VM shows "No bootable device" — what's wrong?
 
-The boot disk is in qcow2 format instead of raw. KubeVirt requires raw format for filesystem-mode PVCs. Convert with `qemu-img convert -f qcow2 -O raw`. See [TROUBLESHOOTING.md — No bootable device](TROUBLESHOOTING.md#vm-shows-no-bootable-device).
+The boot disk is in qcow2 format instead of raw. KubeVirt requires raw format for filesystem-mode PVCs. Convert with `qemu-img convert -f qcow2 -O raw`. See [TROUBLESHOOTING.md — No bootable device](TROUBLESHOOTING.md#why-does-my-vm-show-no-bootable-device).
 
 ### Why doesn't CDI work with this driver?
 
@@ -97,7 +97,7 @@ It does. CDI registry import onto a pool StorageClass works, and the pool's gold
 
 ### Can one PVC access another PVC's data on the same share?
 
-Under normal operation, no. Each PVC is bind-mounted at its own subdirectory, and the kernel enforces bind-mount boundaries. However, a privileged pod with host filesystem access could theoretically access the staging mount. Use `PodSecurityAdmission` or `SecurityContextConstraints` to prevent privileged pods in tenant namespaces, and use separate pools for different trust levels. See [TROUBLESHOOTING.md — Cross-PVC data visibility](TROUBLESHOOTING.md#cross-pvc-data-visibility).
+Under normal operation, no. Each PVC is bind-mounted at its own subdirectory, and the kernel enforces bind-mount boundaries. However, a privileged pod with host filesystem access could theoretically access the staging mount. Use `PodSecurityAdmission` or `SecurityContextConstraints` to prevent privileged pods in tenant namespaces, and use separate pools for different trust levels. See [TROUBLESHOOTING.md — Cross-PVC data visibility](TROUBLESHOOTING.md#can-a-pod-read-data-from-other-pvcs-on-the-same-share).
 
 ### Is NFS traffic encrypted?
 
@@ -113,7 +113,7 @@ A snapshot of a plain volume is a full directory copy (`cp -a`). Speed is propor
 
 ### What's the best backup strategy?
 
-It depends on your workload. For application data, use scheduled snapshots + cross-region replication. For databases, use application-level backup (pg_dump, etc.) with pool snapshots as a secondary layer. For VMs, use a snapshot of the running VM (all its disks show one restore point) or a `BackupPolicy`. You do not need to stop the VM. See [BACKUP-RECOVERY.md — Strategy Recommendations](BACKUP-RECOVERY.md#strategy-recommendations-by-workload-type).
+It depends on your workload. For application data, use scheduled snapshots + cross-region replication. For databases, use application-level backup (pg_dump, etc.) with pool snapshots as a secondary layer. For VMs, use a snapshot of the running VM (all its disks show one restore point) or a `BackupPolicy`. You do not need to stop the VM. See [BACKUP-RECOVERY.md — Strategy Recommendations](BACKUP-RECOVERY.md#backup-strategy-by-workload-type).
 
 ---
 
@@ -121,11 +121,11 @@ It depends on your workload. For application data, use scheduled snapshots + cro
 
 ### My PVC is stuck in Pending
 
-Check the PVC events (`kubectl describe pvc <name>`) for the specific error message: "pool not found" (StorageClass misconfigured), "no available capacity" (pool full), or "expanding, retry shortly" (normal — wait 2-3 minutes). See [TROUBLESHOOTING.md — PVC Issues](TROUBLESHOOTING.md#pvc-issues) for all cases.
+Check the PVC events (`kubectl describe pvc <name>`) for the specific error message: "pool not found" (StorageClass misconfigured), "no available capacity" (pool full), or "expanding, retry shortly" (normal — wait 2-3 minutes). See [TROUBLESHOOTING.md — PVC Issues](TROUBLESHOOTING.md#problems-with-pvcs) for all cases.
 
 ### I'm getting "permission denied" errors
 
-UID/GID mismatch between the pod's `securityContext` and the StorageClass's `uid`/`gid` parameters. Set `runAsUser`/`runAsGroup` to match, or use `fsGroup`. See [TROUBLESHOOTING.md — Permission denied](TROUBLESHOOTING.md#permission-denied-on-mount).
+UID/GID mismatch between the pod's `securityContext` and the StorageClass's `uid`/`gid` parameters. Set `runAsUser`/`runAsGroup` to match, or use `fsGroup`. See [TROUBLESHOOTING.md — Permission denied](TROUBLESHOOTING.md#why-does-my-pod-get-permission-denied-when-it-writes-to-the-volume).
 
 ### How do I upgrade the driver?
 

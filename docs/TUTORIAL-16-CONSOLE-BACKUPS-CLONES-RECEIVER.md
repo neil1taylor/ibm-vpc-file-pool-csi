@@ -326,7 +326,7 @@ The tab shows:
 
 For a policy with an export, the tab also shows **Export settings** and **Export state of each volume**.
 
-Make the bucket by hand with [Part 9](TUTORIAL-09-COS-BACKUP-BUCKET.md). The commands and the full export are in [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-to-cos-built-proved-in-stage-18-except-the-emergency-key-and-dr-cluster-restores).
+Make the bucket by hand with [Part 9](TUTORIAL-09-COS-BACKUP-BUCKET.md). The commands and the full export are in [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-backups-to-ibm-cloud-object-storage).
 
 ---
 

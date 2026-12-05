@@ -4,7 +4,7 @@ Create an IBM Cloud Object Storage bucket for File Pool CSI backup export: versi
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | **Part 9**
 
-Run these steps in the account that holds your cluster, in the cluster's region (`eu-de` in the examples). Each step is the manual form of what `kubectl backup cos-setup` does. Use `--dry-run` first when you run that command (see [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-to-cos-built-proved-in-stage-18-except-the-emergency-key-and-dr-cluster-restores)). The command also makes the backup key and wraps it with Key Protect. These manual steps do not.
+Run these steps in the account that holds your cluster, in the cluster's region (`eu-de` in the examples). Each step is the manual form of what `kubectl backup cos-setup` does. Use `--dry-run` first when you run that command (see [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-backups-to-ibm-cloud-object-storage)). The command also makes the backup key and wraps it with Key Protect. These manual steps do not.
 
 ![A CBR rule lets only the cluster VPC and the admin addresses reach the bucket; the export Job uses a writer-role key](images/tutorial-09-cos-bucket.drawio.svg)
 
@@ -240,4 +240,4 @@ Delete the key file `~/.config/pool-csi/cos-key.json` too.
 
 ## Next steps
 
-To remove everything made here, follow [Clean up](#clean-up). The backup export itself (the `spec.export` block, `kubectl backup cos-setup`, `kubectl backup restore --from-cos`) is described in [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-to-cos-built-proved-in-stage-18-except-the-emergency-key-and-dr-cluster-restores) and in `docs/specs/2026-10-21-backup-cos-export.md`. [Part 6: Replication and Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) covers replication between sites.
+To remove everything made here, follow [Clean up](#clean-up). The backup export itself (the `spec.export` block, `kubectl backup cos-setup`, `kubectl backup restore --from-cos`) is described in [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-backups-to-ibm-cloud-object-storage) and in `docs/specs/2026-10-21-backup-cos-export.md`. [Part 6: Replication and Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) covers replication between sites.

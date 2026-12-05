@@ -201,12 +201,12 @@ kubectl exec -n <namespace> ${LAUNCHER} -c compute -- \
 If the image came from CDI or from the pool's golden images, check the DataVolume with `kubectl describe dv`. If you wrote the image yourself, stop the VM, re-run your downloader pod with qcow2→raw conversion, then restart:
 ```bash
 virtctl stop <vm-name> -n <namespace>
-# Run a pod with qemu-img to convert (see TUTORIAL-01-POOL-CREATION.md, Step 8b):
+# Run a pod with qemu-img to convert (see TUTORIAL-01-POOL-CREATION.md, Step 6):
 # qemu-img convert -f qcow2 -O raw /boot/disk.qcow2 /boot/disk.img
 virtctl start <vm-name> -n <namespace>
 ```
 
-See [TUTORIAL-01-POOL-CREATION.md](TUTORIAL-01-POOL-CREATION.md#step-8b-download-the-os-image-to-the-boot-pvc) and [VM-DISK-FORMATS.md](VM-DISK-FORMATS.md) for details.
+See [TUTORIAL-01-POOL-CREATION.md](TUTORIAL-01-POOL-CREATION.md#download-the-os-image-to-the-boot-pvc) and [VM-DISK-FORMATS.md](VM-DISK-FORMATS.md) for details.
 
 ### Why does a VM with instant snapshots not start?
 

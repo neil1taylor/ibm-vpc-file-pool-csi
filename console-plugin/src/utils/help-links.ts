@@ -18,11 +18,11 @@ export const RESTORE_FILES_GUIDE = `${GUIDE_BASE}BACKUP-RECOVERY.md#restore-file
 
 /** Troubleshooting sections for the banners. */
 export const TROUBLESHOOTING = {
-  pvc: `${GUIDE_BASE}TROUBLESHOOTING.md#pvc-issues`,
-  mount: `${GUIDE_BASE}TROUBLESHOOTING.md#mount-issues`,
-  controller: `${GUIDE_BASE}TROUBLESHOOTING.md#controller-issues`,
-  metrics: `${GUIDE_BASE}TROUBLESHOOTING.md#metrics-issues`,
-  replication: `${GUIDE_BASE}TROUBLESHOOTING.md#replication-is-late-or-failing`,
+  pvc: `${GUIDE_BASE}TROUBLESHOOTING.md#problems-with-pvcs`,
+  mount: `${GUIDE_BASE}TROUBLESHOOTING.md#problems-with-nfs-mounts`,
+  controller: `${GUIDE_BASE}TROUBLESHOOTING.md#problems-with-the-controller`,
+  metrics: `${GUIDE_BASE}TROUBLESHOOTING.md#problems-with-metrics`,
+  replication: `${GUIDE_BASE}TROUBLESHOOTING.md#why-is-replication-late-or-failing`,
 } as const;
 
 /** The guide for each area of the console, by the start of the path. */

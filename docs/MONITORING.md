@@ -402,7 +402,7 @@ spec:
           annotations:
             summary: "Pool {{ $labels.pool }} is over 95% allocated"
             description: "Pool {{ $labels.pool }} has less than 5% capacity remaining. New PVC requests will fail if the pool cannot expand. Check maxShares and VPC quota."
-            runbook_url: "TROUBLESHOOTING.md#pool-full--maxshares-reached"
+            runbook_url: "TROUBLESHOOTING.md#why-is-my-pvc-pending-with-pool-has-no-available-capacity"
 
         - alert: PoolAtMaxShares
           expr: vpc_file_pool_share_count >= 300
@@ -422,7 +422,7 @@ spec:
           annotations:
             summary: "High allocation failure rate in pool {{ $labels.pool }}"
             description: "More than 0.1 allocation failures per second sustained for 5 minutes. PVC creation is failing."
-            runbook_url: "TROUBLESHOOTING.md#pvc-issues"
+            runbook_url: "TROUBLESHOOTING.md#problems-with-pvcs"
 
         - alert: ControllerDown
           expr: absent(up{job="ibm-vpc-file-pool-csi-metrics"} == 1)

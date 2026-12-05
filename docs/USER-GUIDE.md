@@ -391,7 +391,7 @@ Use the standard OpenShift Virtualization catalog. The driver needs no special i
 
 CDI copies the catalog image onto the pool, then the VM starts. [Part 15 of the tutorial series](TUTORIAL-15-VM-FROM-THE-CATALOG.md) walks through it. In a lab run, a RHEL 9 VM had its guest agent about 103 seconds after it was created.
 
-The controller keeps the memory limit of CDI's copy pods at least 8Gi. Without it, the copy pod is killed for lack of memory. On ROVS, IBM manages the virtualization settings; see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#cdi-containerized-data-importer-compatibility). If a copy fails, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md#cdi-copy-pod-oomkilled-when-a-vm-disk-is-copied-onto-a-pool).
+The controller keeps the memory limit of CDI's copy pods at least 8Gi. Without it, the copy pod is killed for lack of memory. On ROVS, IBM manages the virtualization settings; see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#cdi-containerized-data-importer-compatibility). If a copy fails, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md#why-is-the-cdi-copy-pod-oomkilled-when-a-vm-disk-is-copied-onto-a-pool).
 
 Golden images (`spec.goldenImages`) are hidden and kept for possible later use. See [GOLDEN-IMAGE-WORKFLOW.md](GOLDEN-IMAGE-WORKFLOW.md).
 
@@ -649,11 +649,11 @@ kubectl get storageclass <sc-name> -o jsonpath='{.parameters.pool}'
 
 ### NFS mount failed
 
-TCP port 2049 is blocked between worker nodes and NFS mount targets. Check security group rules. See [TROUBLESHOOTING.md — Mount Issues](TROUBLESHOOTING.md#nfs-mount-failed) for detailed steps.
+TCP port 2049 is blocked between worker nodes and NFS mount targets. Check security group rules. See [TROUBLESHOOTING.md — Mount Issues](TROUBLESHOOTING.md#why-does-the-nfs-mount-fail-with-exit-status-32) for detailed steps.
 
 ### Permission denied
 
-UID/GID mismatch between the pod's `securityContext` and the StorageClass's `uid`/`gid` parameters. See [TROUBLESHOOTING.md — Permission denied](TROUBLESHOOTING.md#permission-denied-on-mount) for details.
+UID/GID mismatch between the pod's `securityContext` and the StorageClass's `uid`/`gid` parameters. See [TROUBLESHOOTING.md — Permission denied](TROUBLESHOOTING.md#why-does-my-pod-get-permission-denied-when-it-writes-to-the-volume) for details.
 
 ---
 

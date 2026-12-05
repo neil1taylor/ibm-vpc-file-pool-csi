@@ -4,7 +4,7 @@ Browse a File Pool CSI backup, read one file and restore chosen files to a new P
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 10: Backup and Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | **Part 17**
 
-You look inside a backup, read one file, and get back a file that you deleted, without restoring the whole volume. The page takes about 20 minutes after Part 10 has two restore points. The VM part adds about 15 minutes. File restore is Experimental. See [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#browse-a-backup-and-restore-files-in-development) for the full reference.
+You look inside a backup, read one file, and get back a file that you deleted, without restoring the whole volume. The page takes about 20 minutes after Part 10 has two restore points. The VM part adds about 15 minutes. File restore is Experimental. See [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#browse-a-backup-and-restore-files) for the full reference.
 
 ![Diagram: a browse session reads one backup, and a file restore copies chosen files into a new PVC or a new folder of a PVC](images/tutorial-17-restore-files.drawio.svg)
 

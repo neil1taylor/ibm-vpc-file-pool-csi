@@ -91,6 +91,6 @@ describe('RestoreProgressBanner help link', () => {
       SubVolume: { metadata: { name: 'pvc-x' }, status: { cloneStatus: 'Failed', cloneProgress: { bytesCopied: 0, totalBytes: 20, error: 'rsync failed' } } },
     });
     render(<RestoreProgressBanner namespace="apps" name="data-restored" />);
-    expect(screen.getByTestId('banner-help').getAttribute('href')).toContain('TROUBLESHOOTING.md#pvc-issues');
+    expect(screen.getByTestId('banner-help').getAttribute('href')).toContain('TROUBLESHOOTING.md#problems-with-pvcs');
   });
 });
