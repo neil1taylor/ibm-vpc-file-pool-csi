@@ -1,0 +1,64 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Volume cloning cross share",
+ "frames": [
+  {
+   "id": "g_s1",
+   "type": "generic",
+   "label": "VPC file share pool-1-a",
+   "x": 211,
+   "y": 142,
+   "w": 264,
+   "h": 304
+  },
+  {
+   "id": "g_s2",
+   "type": "generic",
+   "label": "VPC file share pool-1-b",
+   "x": 521,
+   "y": 142,
+   "w": 264,
+   "h": 304
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_a",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaaa\nsource",
+   "x": 319,
+   "y": 200
+  },
+  {
+   "id": "n_c",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-cccc",
+   "x": 319,
+   "y": 352
+  },
+  {
+   "id": "n_b",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-bbbb\nclone",
+   "x": 629,
+   "y": 200
+  },
+  {
+   "id": "n_e",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-eeee",
+   "x": 629,
+   "y": 352
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_a",
+   "to": "n_b",
+   "label": "copied\u00a0by\u00a0a\u00a0Job",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

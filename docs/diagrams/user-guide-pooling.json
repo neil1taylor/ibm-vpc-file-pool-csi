@@ -1,0 +1,303 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "User guide: pooling",
+ "frames": [
+  {
+   "id": "l",
+   "type": "generic",
+   "label": "Traditional: 5 shares, 50 GB billed",
+   "x": 40,
+   "y": 90,
+   "w": 640,
+   "h": 590
+  },
+  {
+   "id": "r",
+   "type": "generic",
+   "label": "Pool-based: 1 to 2 shares, capacity shared",
+   "x": 720,
+   "y": 90,
+   "w": 680,
+   "h": 590
+  },
+  {
+   "id": "s1",
+   "type": "generic",
+   "label": "Share-1 (2 TB)",
+   "x": 1060,
+   "y": 140,
+   "w": 300,
+   "h": 330
+  }
+ ],
+ "nodes": [
+  {
+   "id": "lp0",
+   "icon": "KubernetesPVC",
+   "label": "PVC-1",
+   "x": 166,
+   "y": 166
+  },
+  {
+   "id": "ls0",
+   "icon": "NFSStorage",
+   "label": "Share-1 (10 GB)",
+   "x": 496,
+   "y": 166
+  },
+  {
+   "id": "lp1",
+   "icon": "KubernetesPVC",
+   "label": "PVC-2",
+   "x": 166,
+   "y": 266
+  },
+  {
+   "id": "ls1",
+   "icon": "NFSStorage",
+   "label": "Share-2 (10 GB)",
+   "x": 496,
+   "y": 266
+  },
+  {
+   "id": "lp2",
+   "icon": "KubernetesPVC",
+   "label": "PVC-3",
+   "x": 166,
+   "y": 366
+  },
+  {
+   "id": "ls2",
+   "icon": "NFSStorage",
+   "label": "Share-3 (10 GB)",
+   "x": 496,
+   "y": 366
+  },
+  {
+   "id": "lp3",
+   "icon": "KubernetesPVC",
+   "label": "PVC-4",
+   "x": 166,
+   "y": 466
+  },
+  {
+   "id": "ls3",
+   "icon": "NFSStorage",
+   "label": "Share-4 (10 GB)",
+   "x": 496,
+   "y": 466
+  },
+  {
+   "id": "lp4",
+   "icon": "KubernetesPVC",
+   "label": "PVC-5",
+   "x": 166,
+   "y": 566
+  },
+  {
+   "id": "ls4",
+   "icon": "NFSStorage",
+   "label": "Share-5 (10 GB)",
+   "x": 496,
+   "y": 566
+  },
+  {
+   "id": "dirs",
+   "icon": "NFSStorage",
+   "label": "/pvcs/pvc-1/\n\u2026\n/pvcs/pvc-5/",
+   "x": 1186,
+   "y": 276
+  },
+  {
+   "id": "s2",
+   "icon": "NFSStorage",
+   "label": "Share-2 (2 TB)",
+   "x": 1186,
+   "y": 551
+  },
+  {
+   "id": "rp0",
+   "icon": "KubernetesPVC",
+   "label": "PVC-1",
+   "x": 816,
+   "y": 136
+  },
+  {
+   "id": "rp1",
+   "icon": "KubernetesPVC",
+   "label": "PVC-2",
+   "x": 816,
+   "y": 206
+  },
+  {
+   "id": "rp2",
+   "icon": "KubernetesPVC",
+   "label": "PVC-3",
+   "x": 816,
+   "y": 276
+  },
+  {
+   "id": "rp3",
+   "icon": "KubernetesPVC",
+   "label": "PVC-4",
+   "x": 816,
+   "y": 346
+  },
+  {
+   "id": "rp4",
+   "icon": "KubernetesPVC",
+   "label": "PVC-5",
+   "x": 816,
+   "y": 416
+  },
+  {
+   "id": "rp5",
+   "icon": "KubernetesPVC",
+   "label": "PVC-6",
+   "x": 816,
+   "y": 516
+  },
+  {
+   "id": "rp6",
+   "icon": "KubernetesPVC",
+   "label": "PVC-7",
+   "x": 816,
+   "y": 586
+  }
+ ],
+ "edges": [
+  {
+   "from": "lp0",
+   "to": "ls0",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "lp1",
+   "to": "ls1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "lp2",
+   "to": "ls2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "lp3",
+   "to": "ls3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "lp4",
+   "to": "ls4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "rp0",
+   "to": "dirs",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     980,
+     160
+    ],
+    [
+     980,
+     300
+    ]
+   ]
+  },
+  {
+   "from": "rp1",
+   "to": "dirs",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     980,
+     230
+    ],
+    [
+     980,
+     300
+    ]
+   ]
+  },
+  {
+   "from": "rp2",
+   "to": "dirs",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "rp3",
+   "to": "dirs",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     980,
+     370
+    ],
+    [
+     980,
+     300
+    ]
+   ]
+  },
+  {
+   "from": "rp4",
+   "to": "dirs",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     980,
+     440
+    ],
+    [
+     980,
+     300
+    ]
+   ]
+  },
+  {
+   "from": "rp5",
+   "to": "s2",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     980,
+     540
+    ],
+    [
+     980,
+     575
+    ]
+   ]
+  },
+  {
+   "from": "rp6",
+   "to": "s2",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     980,
+     610
+    ],
+    [
+     980,
+     575
+    ]
+   ]
+  }
+ ]
+}

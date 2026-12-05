@@ -1,0 +1,112 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Cross-region DR: overview",
+ "frames": [
+  {
+   "id": "R1",
+   "type": "region",
+   "label": "Region: us-south",
+   "x": 40,
+   "y": 90,
+   "w": 560,
+   "h": 500
+  },
+  {
+   "id": "c1",
+   "type": "cloud",
+   "label": "ROKS Cluster (Primary)",
+   "x": 70,
+   "y": 140,
+   "w": 500,
+   "h": 420
+  },
+  {
+   "id": "s1",
+   "type": "generic",
+   "label": "FileSharePool production\nShare pool-prod-1",
+   "x": 100,
+   "y": 190,
+   "w": 440,
+   "h": 190
+  },
+  {
+   "id": "R2",
+   "type": "region",
+   "label": "Region: us-east",
+   "x": 840,
+   "y": 90,
+   "w": 560,
+   "h": 500
+  },
+  {
+   "id": "c2",
+   "type": "cloud",
+   "label": "ROKS Cluster (DR)",
+   "x": 870,
+   "y": 140,
+   "w": 500,
+   "h": 420
+  },
+  {
+   "id": "s2",
+   "type": "generic",
+   "label": "FileSharePool dr-production\nShare pool-dr-1",
+   "x": 900,
+   "y": 190,
+   "w": 440,
+   "h": 190
+  }
+ ],
+ "nodes": [
+  {
+   "id": "f1",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/\n/pvcs/pvc-bbb/\n/pvcs/pvc-ccc/",
+   "x": 296,
+   "y": 256
+  },
+  {
+   "id": "rp",
+   "icon": "KubernetesDeployment",
+   "label": "ReplicationPolicy CR\ncontroller runs here",
+   "x": 296,
+   "y": 436
+  },
+  {
+   "id": "f2",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/\n/pvcs/pvc-bbb/\n/pvcs/pvc-ccc/",
+   "x": 1096,
+   "y": 256
+  },
+  {
+   "id": "tgw",
+   "icon": "TransitGateway",
+   "label": "IBM Cloud Transit Gateway\ncross-region private connectivity",
+   "x": 696,
+   "y": 476
+  }
+ ],
+ "edges": [
+  {
+   "from": "f1",
+   "to": "f2",
+   "exit": "right",
+   "entry": "left",
+   "label": "rsync"
+  },
+  {
+   "from": "c1",
+   "to": "tgw",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c2",
+   "to": "tgw",
+   "exit": "left",
+   "entry": "right"
+  }
+ ]
+}

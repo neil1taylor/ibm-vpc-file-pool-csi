@@ -1,0 +1,192 @@
+{
+ "width": 1200,
+ "height": 900,
+ "title": "Volume cloning worker",
+ "frames": [
+  {
+   "id": "g_ctl",
+   "type": "generic",
+   "label": "CSI Controller",
+   "x": 254,
+   "y": 104,
+   "w": 634,
+   "h": 168
+  },
+  {
+   "id": "g_wk",
+   "type": "generic",
+   "label": "Clone Worker (background loop, every 10 s)",
+   "x": 260,
+   "y": 384,
+   "w": 627,
+   "h": 472
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_cv",
+   "icon": "NFSStorage",
+   "label": "CreateVolume\nVolumeContentSource",
+   "x": 334,
+   "y": 162
+  },
+  {
+   "id": "n_sv",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nPending",
+   "x": 543,
+   "y": 162
+  },
+  {
+   "id": "n_rs",
+   "icon": "NFSStorage",
+   "label": "CreateVolumeResponse",
+   "x": 756,
+   "y": 162
+  },
+  {
+   "id": "n_w1",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nPending found",
+   "x": 543,
+   "y": 442
+  },
+  {
+   "id": "n_w2",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nInProgress",
+   "x": 756,
+   "y": 442
+  },
+  {
+   "id": "n_w3",
+   "icon": "KubernetesPVC",
+   "label": "Temp PV and temp PVC\nshare root",
+   "x": 756,
+   "y": 594
+  },
+  {
+   "id": "n_w4",
+   "icon": "KubernetesJob",
+   "label": "Clone Job\ncp -a, chown, chmod",
+   "x": 543,
+   "y": 594
+  },
+  {
+   "id": "n_ok",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nComplete, Bound",
+   "x": 543,
+   "y": 746
+  },
+  {
+   "id": "n_fa",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nFailed",
+   "x": 756,
+   "y": 746
+  },
+  {
+   "id": "n_cl",
+   "icon": "KubernetesPVC",
+   "label": "Cleanup\ntemp PV, PVC, Job",
+   "x": 334,
+   "y": 746
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_cv",
+   "to": "n_sv",
+   "label": "creates",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_sv",
+   "to": "n_rs",
+   "label": "returns\u00a0at\u00a0once",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_sv",
+   "to": "n_w1",
+   "label": "seen\u00a0by\u00a0worker",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     654,
+     186
+    ],
+    [
+     654,
+     466
+    ]
+   ]
+  },
+  {
+   "from": "n_w1",
+   "to": "n_w2",
+   "label": "sets",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_w2",
+   "to": "n_w3",
+   "label": "creates",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     892,
+     466
+    ],
+    [
+     892,
+     618
+    ]
+   ]
+  },
+  {
+   "from": "n_w3",
+   "to": "n_w4",
+   "label": "runs",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "n_w4",
+   "to": "n_ok",
+   "label": "succeeds",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     676,
+     618
+    ],
+    [
+     676,
+     770
+    ]
+   ]
+  },
+  {
+   "from": "n_w4",
+   "to": "n_fa",
+   "label": "fails",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "n_ok",
+   "to": "n_cl",
+   "label": "then",
+   "exit": "left",
+   "entry": "right"
+  }
+ ]
+}

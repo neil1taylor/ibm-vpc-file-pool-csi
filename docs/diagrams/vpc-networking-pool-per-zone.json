@@ -1,0 +1,109 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "VPC networking: pool per zone",
+ "frames": [
+  {
+   "id": "z0",
+   "type": "zone",
+   "label": "Zone 1 (us-south-1)",
+   "x": 40,
+   "y": 90,
+   "w": 650,
+   "h": 540
+  },
+  {
+   "id": "p0",
+   "type": "generic",
+   "label": "Pool: db-storage-z1",
+   "x": 80,
+   "y": 150,
+   "w": 570,
+   "h": 450
+  },
+  {
+   "id": "z1",
+   "type": "zone",
+   "label": "Zone 2 (us-south-2)",
+   "x": 750,
+   "y": 90,
+   "w": 650,
+   "h": 540
+  },
+  {
+   "id": "p1",
+   "type": "generic",
+   "label": "Pool: db-storage-z2",
+   "x": 790,
+   "y": 150,
+   "w": 570,
+   "h": 450
+  }
+ ],
+ "nodes": [
+  {
+   "id": "w0",
+   "icon": "KubernetesNode",
+   "label": "Worker node\nDB pod, /data",
+   "x": 266,
+   "y": 226
+  },
+  {
+   "id": "s0",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nzone-local NFS",
+   "x": 266,
+   "y": 466
+  },
+  {
+   "id": "w1",
+   "icon": "KubernetesNode",
+   "label": "Worker node\nDB pod, /data",
+   "x": 976,
+   "y": 226
+  },
+  {
+   "id": "s1",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nzone-local NFS",
+   "x": 976,
+   "y": 466
+  }
+ ],
+ "edges": [
+  {
+   "from": "w0",
+   "to": "s0",
+   "exit": "right",
+   "entry": "right",
+   "label": "NFS,\u00a0~0.2\u00a0ms",
+   "waypoints": [
+    [
+     380,
+     250
+    ],
+    [
+     380,
+     490
+    ]
+   ]
+  },
+  {
+   "from": "w1",
+   "to": "s1",
+   "exit": "right",
+   "entry": "right",
+   "label": "NFS,\u00a0~0.2\u00a0ms",
+   "waypoints": [
+    [
+     1090,
+     250
+    ],
+    [
+     1090,
+     490
+    ]
+   ]
+  }
+ ]
+}

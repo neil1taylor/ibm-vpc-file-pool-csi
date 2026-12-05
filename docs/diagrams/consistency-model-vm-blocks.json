@@ -1,0 +1,242 @@
+{
+ "width": 1056,
+ "height": 792,
+ "title": "Consistency model VM blocks",
+ "frames": [
+  {
+   "id": "band_l1",
+   "type": "generic",
+   "label": "Source disk.img 40 GB raw VM writing",
+   "x": 124,
+   "y": 289,
+   "w": 732,
+   "h": 152
+  },
+  {
+   "id": "band_l2",
+   "type": "generic",
+   "label": "Destination disk.img after the copy",
+   "x": 98,
+   "y": 553,
+   "w": 801,
+   "h": 168
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_n0",
+   "icon": "Microservices",
+   "label": "cp reads\nT=0s",
+   "x": 164,
+   "y": 131
+  },
+  {
+   "id": "n_a0",
+   "icon": "Microservices",
+   "label": "0-10 GB",
+   "x": 164,
+   "y": 347
+  },
+  {
+   "id": "n_d0",
+   "icon": "Microservices",
+   "label": "Blocks from T=0",
+   "x": 164,
+   "y": 611
+  },
+  {
+   "id": "n_n1",
+   "icon": "KubeVirtVM",
+   "label": "VM writes\nT=1s",
+   "x": 356,
+   "y": 131
+  },
+  {
+   "id": "n_a1",
+   "icon": "Microservices",
+   "label": "10-20 GB",
+   "x": 356,
+   "y": 347
+  },
+  {
+   "id": "n_d1",
+   "icon": "KubeVirtVM",
+   "label": "Blocks from T=1\nsome updated by VM",
+   "x": 356,
+   "y": 611
+  },
+  {
+   "id": "n_n2",
+   "icon": "Microservices",
+   "label": "cp reads\nT=5s",
+   "x": 558,
+   "y": 131
+  },
+  {
+   "id": "n_a2",
+   "icon": "Microservices",
+   "label": "20-30 GB",
+   "x": 558,
+   "y": 347
+  },
+  {
+   "id": "n_d2",
+   "icon": "KubeVirtVM",
+   "label": "Blocks from T=5\nsome updated by VM",
+   "x": 558,
+   "y": 611
+  },
+  {
+   "id": "n_n3",
+   "icon": "KubeVirtVM",
+   "label": "VM writes\nT=6s",
+   "x": 766,
+   "y": 131
+  },
+  {
+   "id": "n_a3",
+   "icon": "Microservices",
+   "label": "30-40 GB",
+   "x": 766,
+   "y": 347
+  },
+  {
+   "id": "n_d3",
+   "icon": "Microservices",
+   "label": "Blocks from T=6\nsome NOT yet updated",
+   "x": 766,
+   "y": 611
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_n0",
+   "to": "n_a0",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     258,
+     155
+    ],
+    [
+     258,
+     371
+    ]
+   ]
+  },
+  {
+   "from": "n_a0",
+   "to": "n_d0",
+   "label": "copied",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     282,
+     371
+    ],
+    [
+     282,
+     635
+    ]
+   ]
+  },
+  {
+   "from": "n_n1",
+   "to": "n_a1",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     454,
+     155
+    ],
+    [
+     454,
+     371
+    ]
+   ]
+  },
+  {
+   "from": "n_a1",
+   "to": "n_d1",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     485,
+     371
+    ],
+    [
+     485,
+     635
+    ]
+   ]
+  },
+  {
+   "from": "n_n2",
+   "to": "n_a2",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     652,
+     155
+    ],
+    [
+     652,
+     371
+    ]
+   ]
+  },
+  {
+   "from": "n_a2",
+   "to": "n_d2",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     687,
+     371
+    ],
+    [
+     687,
+     635
+    ]
+   ]
+  },
+  {
+   "from": "n_n3",
+   "to": "n_a3",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     864,
+     155
+    ],
+    [
+     864,
+     371
+    ]
+   ]
+  },
+  {
+   "from": "n_a3",
+   "to": "n_d3",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     902,
+     371
+    ],
+    [
+     902,
+     635
+    ]
+   ]
+  }
+ ]
+}

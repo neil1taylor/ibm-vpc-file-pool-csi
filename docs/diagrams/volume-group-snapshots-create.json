@@ -1,0 +1,156 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Volume group snapshots: create",
+ "nodes": [
+  {
+   "id": "c0",
+   "icon": "KubernetesCRD",
+   "label": "VolumeGroupSnapshot CR\ncreated",
+   "x": 126,
+   "y": 226
+  },
+  {
+   "id": "c1",
+   "icon": "Snapshot",
+   "label": "csi-group-snapshotter",
+   "x": 426,
+   "y": 226
+  },
+  {
+   "id": "c2",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller\nchecks all volumes share one pool",
+   "x": 726,
+   "y": 226
+  },
+  {
+   "id": "c3",
+   "icon": "Code",
+   "label": "Pre-snapshot hooks\nfreeze",
+   "x": 1026,
+   "y": 226
+  },
+  {
+   "id": "c4",
+   "icon": "Snapshot",
+   "label": "Create snapshots\none per volume, in order",
+   "x": 1026,
+   "y": 496
+  },
+  {
+   "id": "c5",
+   "icon": "Code",
+   "label": "Post-snapshot hooks\nthaw",
+   "x": 726,
+   "y": 496
+  },
+  {
+   "id": "c6",
+   "icon": "KubernetesCRD",
+   "label": "Update status\nmembers, ReadyToUse, consistency level",
+   "x": 426,
+   "y": 496
+  },
+  {
+   "id": "c7",
+   "icon": "Microservices",
+   "label": "CreateVolumeGroupSnapshotResponse\ngroup_snapshot_id, snapshots[]",
+   "x": 126,
+   "y": 496
+  },
+  {
+   "id": "f1",
+   "icon": "Logging",
+   "label": "Thaw quiesced targets\nreturn error, no snapshots",
+   "x": 856,
+   "y": 66
+  },
+  {
+   "id": "f2",
+   "icon": "Logging",
+   "label": "Thaw hooks, even on failure\nmark PartialFailure",
+   "x": 1226,
+   "y": 626
+  }
+ ],
+ "edges": [
+  {
+   "from": "c0",
+   "to": "c1",
+   "exit": "right",
+   "entry": "left",
+   "label": "resolves\u00a0volume\u00a0IDs"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "exit": "right",
+   "entry": "left",
+   "label": "CreateVolumeGroupSnapshot"
+  },
+  {
+   "from": "c2",
+   "to": "c3",
+   "exit": "right",
+   "entry": "left",
+   "label": "if\u00a0configured"
+  },
+  {
+   "from": "c3",
+   "to": "c4",
+   "exit": "right",
+   "entry": "top",
+   "label": "then",
+   "waypoints": [
+    [
+     1330,
+     250
+    ],
+    [
+     1330,
+     400
+    ],
+    [
+     1050,
+     400
+    ]
+   ]
+  },
+  {
+   "from": "c4",
+   "to": "c5",
+   "exit": "left",
+   "entry": "right",
+   "label": "if\u00a0configured"
+  },
+  {
+   "from": "c5",
+   "to": "c6",
+   "exit": "left",
+   "entry": "right",
+   "label": "then"
+  },
+  {
+   "from": "c6",
+   "to": "c7",
+   "exit": "left",
+   "entry": "right",
+   "label": "returns"
+  },
+  {
+   "from": "c3",
+   "to": "f1",
+   "exit": "top",
+   "entry": "right",
+   "label": "a\u00a0hook\u00a0fails"
+  },
+  {
+   "from": "c4",
+   "to": "f2",
+   "exit": "right",
+   "entry": "top",
+   "label": "a\u00a0snapshot\u00a0fails"
+  }
+ ]
+}

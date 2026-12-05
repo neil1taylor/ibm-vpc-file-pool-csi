@@ -1,0 +1,159 @@
+{
+ "width": 1440,
+ "height": 1080,
+ "title": "VPC networking: topology",
+ "frames": [
+  {
+   "id": "rg",
+   "type": "generic",
+   "label": "Resource group (billing and IAM boundary)",
+   "x": 30,
+   "y": 80,
+   "w": 1380,
+   "h": 960
+  },
+  {
+   "id": "vpc",
+   "type": "vpc",
+   "label": "VPC",
+   "x": 60,
+   "y": 130,
+   "w": 1320,
+   "h": 880
+  },
+  {
+   "id": "sh",
+   "type": "generic",
+   "label": "File share (NFS backend), created in the pool's home zone",
+   "x": 300,
+   "y": 180,
+   "w": 840,
+   "h": 210
+  },
+  {
+   "id": "z0",
+   "type": "zone",
+   "label": "Zone: us-south-1 (home)",
+   "x": 100,
+   "y": 470,
+   "w": 380,
+   "h": 500
+  },
+  {
+   "id": "z1",
+   "type": "zone",
+   "label": "Zone: us-south-2 (accessor)",
+   "x": 520,
+   "y": 470,
+   "w": 380,
+   "h": 500
+  },
+  {
+   "id": "z2",
+   "type": "zone",
+   "label": "Zone: us-south-3 (accessor)",
+   "x": 940,
+   "y": 470,
+   "w": 380,
+   "h": 500
+  }
+ ],
+ "nodes": [
+  {
+   "id": "mt",
+   "icon": "NetworkInterface",
+   "label": "Mount target\none per share, security group mode\nVNI IP in the home-zone worker subnet",
+   "x": 696,
+   "y": 266
+  },
+  {
+   "id": "w0",
+   "icon": "KubernetesNode",
+   "label": "Worker nodes",
+   "x": 266,
+   "y": 586
+  },
+  {
+   "id": "n0",
+   "icon": "ibm2/vpc/Subnet",
+   "label": "Subnet 0717-aaaa...\nmount target IP, for example 10.240.1.20",
+   "x": 266,
+   "y": 796
+  },
+  {
+   "id": "w1",
+   "icon": "KubernetesNode",
+   "label": "Worker nodes",
+   "x": 686,
+   "y": 586
+  },
+  {
+   "id": "n1",
+   "icon": "ibm2/vpc/Subnet",
+   "label": "Subnet 0717-bbbb...\nno mount target",
+   "x": 686,
+   "y": 796
+  },
+  {
+   "id": "w2",
+   "icon": "KubernetesNode",
+   "label": "Worker nodes",
+   "x": 1106,
+   "y": 586
+  },
+  {
+   "id": "n2",
+   "icon": "ibm2/vpc/Subnet",
+   "label": "Subnet 0717-cccc...\nno mount target",
+   "x": 1106,
+   "y": 796
+  }
+ ],
+ "edges": [
+  {
+   "from": "w0",
+   "to": "mt",
+   "exit": "top",
+   "entry": "left",
+   "label": "NFS\u00a0mount"
+  },
+  {
+   "from": "w1",
+   "to": "mt",
+   "exit": "right",
+   "entry": "right",
+   "label": "same\u00a0IP,\u00a0across\u00a0zones",
+   "waypoints": [
+    [
+     860,
+     610
+    ],
+    [
+     860,
+     290
+    ]
+   ]
+  },
+  {
+   "from": "w2",
+   "to": "mt",
+   "exit": "top",
+   "entry": "right",
+   "label": "same\u00a0IP,\u00a0across\u00a0zones",
+   "waypoints": [
+    [
+     1130,
+     240
+    ],
+    [
+     900,
+     240
+    ],
+    [
+     900,
+     290
+    ]
+   ]
+  }
+ ]
+}

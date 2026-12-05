@@ -1,0 +1,123 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Volume group snapshots: pre-snapshot hook",
+ "nodes": [
+  {
+   "id": "a",
+   "icon": "Code",
+   "label": "Execute hook\nexec or webhook",
+   "x": 106,
+   "y": 336
+  },
+  {
+   "id": "b",
+   "icon": "KubernetesJob",
+   "label": "Wait up to\ntimeoutSeconds",
+   "x": 396,
+   "y": 336
+  },
+  {
+   "id": "ok1",
+   "icon": "Microservices",
+   "label": "Success\nrecord result, next hook",
+   "x": 816,
+   "y": 136
+  },
+  {
+   "id": "fl",
+   "icon": "Logging",
+   "label": "Failure or timeout",
+   "x": 816,
+   "y": 376
+  },
+  {
+   "id": "fg",
+   "icon": "Logging",
+   "label": "onFailure: FailGroup\nrun all postSnapshotHooks\nreturn error, no snapshots",
+   "x": 1176,
+   "y": 276
+  },
+  {
+   "id": "co",
+   "icon": "Logging",
+   "label": "onFailure: Continue\nrecord failure, BestEffort\nnext hook",
+   "x": 1176,
+   "y": 496
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b",
+   "to": "ok1",
+   "exit": "right",
+   "entry": "left",
+   "label": "succeeds",
+   "waypoints": [
+    [
+     640,
+     360
+    ],
+    [
+     640,
+     160
+    ]
+   ]
+  },
+  {
+   "from": "b",
+   "to": "fl",
+   "exit": "right",
+   "entry": "left",
+   "label": "fails",
+   "waypoints": [
+    [
+     640,
+     360
+    ],
+    [
+     640,
+     400
+    ]
+   ]
+  },
+  {
+   "from": "fl",
+   "to": "fg",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     1020,
+     400
+    ],
+    [
+     1020,
+     300
+    ]
+   ]
+  },
+  {
+   "from": "fl",
+   "to": "co",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     1020,
+     400
+    ],
+    [
+     1020,
+     520
+    ]
+   ]
+  }
+ ]
+}

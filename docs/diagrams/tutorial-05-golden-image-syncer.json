@@ -1,0 +1,92 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Tutorial 05: golden image syncer",
+ "nodes": [
+  {
+   "id": "n_dic",
+   "icon": "Microservices",
+   "label": "DataImportCron\nCDI",
+   "x": 272,
+   "y": 174
+  },
+  {
+   "id": "n_sy",
+   "icon": "NFSStorage",
+   "label": "Golden image syncer\nin the CSI driver",
+   "x": 464,
+   "y": 174
+  },
+  {
+   "id": "n_dv",
+   "icon": "NFSStorage",
+   "label": "CDI DataVolume\npool StorageClass",
+   "x": 666,
+   "y": 174
+  },
+  {
+   "id": "n_tpl",
+   "icon": "Microservices",
+   "label": "OpenShift Template",
+   "x": 464,
+   "y": 326
+  },
+  {
+   "id": "n_pvc",
+   "icon": "KubernetesPVC",
+   "label": "Golden PVC\nready to clone",
+   "x": 666,
+   "y": 326
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_sy",
+   "to": "n_dic",
+   "label": "discovers",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "n_sy",
+   "to": "n_dv",
+   "label": "creates",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_dv",
+   "to": "n_pvc",
+   "label": "imports",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     792,
+     198
+    ],
+    [
+     792,
+     350
+    ]
+   ]
+  },
+  {
+   "from": "n_sy",
+   "to": "n_tpl",
+   "label": "creates",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     596,
+     198
+    ],
+    [
+     596,
+     350
+    ]
+   ]
+  }
+ ]
+}

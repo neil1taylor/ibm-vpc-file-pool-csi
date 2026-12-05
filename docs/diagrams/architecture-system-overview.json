@@ -1,0 +1,203 @@
+{
+ "width": 1440,
+ "height": 1080,
+ "title": "Architecture: system overview",
+ "frames": [
+  {
+   "id": "k",
+   "type": "cloud",
+   "label": "Kubernetes cluster",
+   "x": 50,
+   "y": 90,
+   "w": 1010,
+   "h": 620
+  },
+  {
+   "id": "cp",
+   "type": "generic",
+   "label": "CSI Controller Pod",
+   "x": 500,
+   "y": 150,
+   "w": 380,
+   "h": 530
+  },
+  {
+   "id": "sh",
+   "type": "generic",
+   "label": "VPC file shares",
+   "x": 250,
+   "y": 790,
+   "w": 940,
+   "h": 250
+  },
+  {
+   "id": "a",
+   "type": "generic",
+   "label": "Share pool-1-a",
+   "x": 290,
+   "y": 850,
+   "w": 420,
+   "h": 170
+  },
+  {
+   "id": "b",
+   "type": "generic",
+   "label": "Share pool-1-b",
+   "x": 740,
+   "y": 850,
+   "w": 420,
+   "h": 170
+  }
+ ],
+ "nodes": [
+  {
+   "id": "wl",
+   "icon": "KubernetesPod",
+   "label": "Workload pod\n/data",
+   "x": 176,
+   "y": 236
+  },
+  {
+   "id": "na",
+   "icon": "KubernetesDaemonSet",
+   "label": "CSI Node Agent\nDaemonSet",
+   "x": 176,
+   "y": 536
+  },
+  {
+   "id": "cc",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller\ngRPC server",
+   "x": 666,
+   "y": 246
+  },
+  {
+   "id": "pm",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager",
+   "x": 666,
+   "y": 396
+  },
+  {
+   "id": "vc",
+   "icon": "APIManagement",
+   "label": "IBM VPC Client\nshare create / delete",
+   "x": 666,
+   "y": 546
+  },
+  {
+   "id": "api",
+   "icon": "APIManagement",
+   "label": "IBM Cloud VPC API\nFile Share Service",
+   "x": 1226,
+   "y": 546
+  },
+  {
+   "id": "a1",
+   "icon": "NFSStorage",
+   "label": "/pvcs/pvc-aaa\n/pvcs/pvc-bbb\n/pvcs/pvc-ccc",
+   "x": 476,
+   "y": 896
+  },
+  {
+   "id": "b1",
+   "icon": "NFSStorage",
+   "label": "/pvcs/pvc-ddd\n/pvcs/pvc-eee",
+   "x": 926,
+   "y": 896
+  }
+ ],
+ "edges": [
+  {
+   "from": "wl",
+   "to": "cc",
+   "exit": "right",
+   "entry": "left",
+   "label": "PVC\u00a0created"
+  },
+  {
+   "from": "cc",
+   "to": "pm",
+   "exit": "right",
+   "entry": "right",
+   "label": "Allocate()",
+   "waypoints": [
+    [
+     820,
+     270
+    ],
+    [
+     820,
+     420
+    ]
+   ]
+  },
+  {
+   "from": "pm",
+   "to": "vc",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     820,
+     420
+    ],
+    [
+     820,
+     570
+    ]
+   ]
+  },
+  {
+   "from": "vc",
+   "to": "api",
+   "exit": "right",
+   "entry": "left",
+   "label": "HTTPS"
+  },
+  {
+   "from": "api",
+   "to": "sh",
+   "exit": "bottom",
+   "entry": "top"
+  },
+  {
+   "from": "na",
+   "to": "sh",
+   "exit": "left",
+   "entry": "top",
+   "label": "NFS\u00a0mount",
+   "waypoints": [
+    [
+     110,
+     560
+    ],
+    [
+     110,
+     750
+    ],
+    [
+     720,
+     750
+    ]
+   ]
+  },
+  {
+   "from": "na",
+   "to": "wl",
+   "exit": "right",
+   "entry": "right",
+   "label": "bind\u2011mount",
+   "waypoints": [
+    [
+     330,
+     560
+    ],
+    [
+     330,
+     260
+    ]
+   ]
+  }
+ ]
+}

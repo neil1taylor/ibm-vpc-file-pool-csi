@@ -1,0 +1,116 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "IBM VPC API authentication",
+ "nodes": [
+  {
+   "id": "ctl",
+   "icon": "KubernetesDeployment",
+   "label": "Pool CSI controller",
+   "x": 146,
+   "y": 346
+  },
+  {
+   "id": "lib",
+   "icon": "KubernetesSecret",
+   "label": "secret-common-lib",
+   "x": 536,
+   "y": 346
+  },
+  {
+   "id": "s1",
+   "icon": "KubernetesSecret",
+   "label": "Secret ibm-cloud-credentials\nkey ibm-credentials.env\npreferred",
+   "x": 1036,
+   "y": 126
+  },
+  {
+   "id": "s2",
+   "icon": "KubernetesSecret",
+   "label": "Secret storage-secret-store\nkey slclient.toml\nlegacy fallback",
+   "x": 1036,
+   "y": 346
+  },
+  {
+   "id": "iam",
+   "icon": "IdentityAccessManagement",
+   "label": "IBM Cloud IAM",
+   "x": 1036,
+   "y": 566
+  },
+  {
+   "id": "api",
+   "icon": "APIManagement",
+   "label": "IBM VPC API",
+   "x": 146,
+   "y": 566
+  }
+ ],
+ "edges": [
+  {
+   "from": "ctl",
+   "to": "lib",
+   "exit": "right",
+   "entry": "left",
+   "label": "asks\u00a0for\u00a0client"
+  },
+  {
+   "from": "lib",
+   "to": "s1",
+   "exit": "right",
+   "entry": "left",
+   "label": "reads\u00a0first",
+   "waypoints": [
+    [
+     690,
+     370
+    ],
+    [
+     690,
+     150
+    ]
+   ]
+  },
+  {
+   "from": "lib",
+   "to": "s2",
+   "exit": "right",
+   "entry": "left",
+   "label": "reads\u00a0if\u00a0absent"
+  },
+  {
+   "from": "lib",
+   "to": "iam",
+   "exit": "right",
+   "entry": "left",
+   "label": "gets\u00a0token",
+   "waypoints": [
+    [
+     690,
+     370
+    ],
+    [
+     690,
+     590
+    ]
+   ]
+  },
+  {
+   "from": "ctl",
+   "to": "api",
+   "exit": "left",
+   "entry": "left",
+   "label": "calls\u00a0with\u00a0token",
+   "waypoints": [
+    [
+     70,
+     370
+    ],
+    [
+     70,
+     590
+    ]
+   ]
+  }
+ ]
+}

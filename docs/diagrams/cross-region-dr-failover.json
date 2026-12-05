@@ -1,0 +1,124 @@
+{
+ "width": 1480,
+ "height": 740,
+ "title": "Cross region DR failover",
+ "nodes": [
+  {
+   "id": "n_c0",
+   "icon": "KubernetesPod",
+   "label": "Stop source workloads\nor confirm the source\nregion is down",
+   "x": 98,
+   "y": 264
+  },
+  {
+   "id": "n_c1",
+   "icon": "Microservices",
+   "label": "Check the last replication\ntime\nlastSyncTime",
+   "x": 306,
+   "y": 264
+  },
+  {
+   "id": "n_c2",
+   "icon": "Microservices",
+   "label": "RPO acceptable?",
+   "x": 517,
+   "y": 264
+  },
+  {
+   "id": "n_c3",
+   "icon": "KubernetesCRD",
+   "label": "Create SubVolume CRs\non the DR cluster",
+   "x": 709,
+   "y": 264
+  },
+  {
+   "id": "n_c4",
+   "icon": "KubernetesPVC",
+   "label": "Create PVs and PVCs\non the DR pool",
+   "x": 893,
+   "y": 264
+  },
+  {
+   "id": "n_c5",
+   "icon": "KubernetesPod",
+   "label": "Deploy workloads\non the DR cluster",
+   "x": 1067,
+   "y": 264
+  },
+  {
+   "id": "n_c6",
+   "icon": "KubernetesPod",
+   "label": "Verify application health",
+   "x": 1260,
+   "y": 264
+  },
+  {
+   "id": "n_loss",
+   "icon": "Microservices",
+   "label": "RPO too large\nconsider the data loss\nfirst",
+   "x": 517,
+   "y": 432
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_c0",
+   "to": "n_c1",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c2",
+   "to": "n_c3",
+   "label": "yes",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c3",
+   "to": "n_c4",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c4",
+   "to": "n_c5",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c5",
+   "to": "n_c6",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c2",
+   "to": "n_loss",
+   "label": "no",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     660,
+     288
+    ],
+    [
+     660,
+     456
+    ]
+   ]
+  }
+ ]
+}

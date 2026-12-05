@@ -1,0 +1,80 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "VM instant snapshots chain",
+ "frames": [
+  {
+   "id": "g_d",
+   "type": "generic",
+   "label": "/pvcs/pvc-aaa/",
+   "x": 202,
+   "y": 281,
+   "w": 590,
+   "h": 168
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_q",
+   "icon": "KubeVirtVM",
+   "label": "VM (QEMU)",
+   "x": 689,
+   "y": 139
+  },
+  {
+   "id": "n_f0",
+   "icon": "NFSStorage",
+   "label": "disk.img\nsnapshot 1, read-only",
+   "x": 290,
+   "y": 339
+  },
+  {
+   "id": "n_f1",
+   "icon": "NFSStorage",
+   "label": "snap-1.qcow2\nfrozen, read-only",
+   "x": 499,
+   "y": 339
+  },
+  {
+   "id": "n_f2",
+   "icon": "NFSStorage",
+   "label": "snap-2.qcow2\nnewest, live",
+   "x": 689,
+   "y": 339
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_q",
+   "to": "n_f2",
+   "label": "reads,\u00a0writes",
+   "arrow": "both",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     797,
+     163
+    ],
+    [
+     797,
+     363
+    ]
+   ]
+  },
+  {
+   "from": "n_f2",
+   "to": "n_f1",
+   "label": "backing",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "n_f1",
+   "to": "n_f0",
+   "label": "backing",
+   "exit": "left",
+   "entry": "right"
+  }
+ ]
+}

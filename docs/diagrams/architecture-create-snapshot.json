@@ -1,0 +1,130 @@
+{
+ "width": 1056,
+ "height": 792,
+ "title": "Architecture create snapshot",
+ "nodes": [
+  {
+   "id": "n_a",
+   "icon": "KubernetesCRD",
+   "label": "VolumeSnapshot",
+   "x": 180,
+   "y": 170
+  },
+  {
+   "id": "n_b",
+   "icon": "Snapshot",
+   "label": "csi-snapshotter",
+   "x": 370,
+   "y": 170
+  },
+  {
+   "id": "n_c",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller",
+   "x": 560,
+   "y": 170
+  },
+  {
+   "id": "n_d",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager",
+   "x": 752,
+   "y": 170
+  },
+  {
+   "id": "n_s0",
+   "icon": "KubernetesCRD",
+   "label": "Source SubVolume CR",
+   "x": 752,
+   "y": 306
+  },
+  {
+   "id": "n_s1",
+   "icon": "Snapshot",
+   "label": "Snapshot folder\n/pvcs/.snapshots/\n{snap-name}/",
+   "x": 752,
+   "y": 442
+  },
+  {
+   "id": "n_s2",
+   "icon": "KubernetesCRD",
+   "label": "Snapshot CR",
+   "x": 752,
+   "y": 610
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_a",
+   "to": "n_b",
+   "label": "created",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b",
+   "to": "n_c",
+   "label": "gRPC\u00a0call",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c",
+   "to": "n_d",
+   "label": "CreateSnapshot()",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s0",
+   "to": "n_s1",
+   "label": "copied\u00a0by\u00a0a\u00a0Job",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     884,
+     330
+    ],
+    [
+     884,
+     466
+    ]
+   ]
+  },
+  {
+   "from": "n_s1",
+   "to": "n_s2",
+   "label": "marked\u00a0ready",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     878,
+     466
+    ],
+    [
+     878,
+     634
+    ]
+   ]
+  },
+  {
+   "from": "n_d",
+   "to": "n_s0",
+   "label": "reads",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     884,
+     194
+    ],
+    [
+     884,
+     330
+    ]
+   ]
+  }
+ ]
+}

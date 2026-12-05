@@ -1,0 +1,88 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Tutorial 06: direct NFS",
+ "frames": [
+  {
+   "id": "g_da",
+   "type": "cloud",
+   "label": "Destination cluster",
+   "x": 628,
+   "y": 110,
+   "w": 232,
+   "h": 152
+  },
+  {
+   "id": "g_sa",
+   "type": "cloud",
+   "label": "Source cluster",
+   "x": 136,
+   "y": 110,
+   "w": 192,
+   "h": 368
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_job",
+   "icon": "KubernetesJob",
+   "label": "rsync Job",
+   "x": 208,
+   "y": 168
+  },
+  {
+   "id": "n_snfs",
+   "icon": "NFSStorage",
+   "label": "Source NFS share",
+   "x": 208,
+   "y": 384
+  },
+  {
+   "id": "n_dnfs",
+   "icon": "NFSStorage",
+   "label": "Destination NFS share",
+   "x": 720,
+   "y": 168
+  },
+  {
+   "id": "n_tgw",
+   "icon": "Microservices",
+   "label": "Transit Gateway\nor VPN",
+   "x": 458,
+   "y": 168
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_job",
+   "to": "n_snfs",
+   "label": "reads",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     330,
+     192
+    ],
+    [
+     330,
+     408
+    ]
+   ]
+  },
+  {
+   "from": "n_job",
+   "to": "n_tgw",
+   "label": "rsync",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_tgw",
+   "to": "n_dnfs",
+   "label": "NFS",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

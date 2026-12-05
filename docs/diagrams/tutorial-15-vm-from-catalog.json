@@ -1,0 +1,88 @@
+{
+ "width": 1160,
+ "height": 580,
+ "title": "Tutorial 15: VM from catalog",
+ "frames": [
+  {
+   "id": "g_pool",
+   "type": "generic",
+   "label": "Pool share",
+   "x": 674,
+   "y": 156,
+   "w": 167,
+   "h": 168
+  },
+  {
+   "id": "g_area",
+   "type": "cloud",
+   "label": "Cluster with OpenShift Virtualization",
+   "x": 232,
+   "y": 100,
+   "w": 634,
+   "h": 440
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_ds",
+   "icon": "NFSStorage",
+   "label": "DataSource\ncatalog image",
+   "x": 292,
+   "y": 214
+  },
+  {
+   "id": "n_cdi",
+   "icon": "KubernetesPod",
+   "label": "CDI copy pod\nmemory limit 8Gi",
+   "x": 482,
+   "y": 214
+  },
+  {
+   "id": "n_disk",
+   "icon": "NFSStorage",
+   "label": "disk.img\nraw boot disk",
+   "x": 734,
+   "y": 214
+  },
+  {
+   "id": "n_vm",
+   "icon": "KubeVirtVM",
+   "label": "VM\nvirt-launcher pod",
+   "x": 734,
+   "y": 430
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_ds",
+   "to": "n_cdi",
+   "label": "copies",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_cdi",
+   "to": "n_disk",
+   "label": "writes",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_vm",
+   "to": "n_disk",
+   "label": "boots\u00a0from",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     860,
+     454
+    ],
+    [
+     860,
+     238
+    ]
+   ]
+  }
+ ]
+}

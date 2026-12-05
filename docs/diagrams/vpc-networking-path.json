@@ -1,0 +1,57 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "VPC networking: path",
+ "nodes": [
+  {
+   "id": "pod",
+   "icon": "KubernetesPod",
+   "label": "Pod\n/data, bind-mount of the subdirectory",
+   "x": 146,
+   "y": 306
+  },
+  {
+   "id": "na",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node Agent (DaemonSet)\n/staging/{share-id}/pvcs/pvc-abc123/",
+   "x": 476,
+   "y": 306
+  },
+  {
+   "id": "mt",
+   "icon": "NetworkInterface",
+   "label": "Mount target\nVNI IP in the home-zone worker subnet\nmount_path 10.240.1.20:/<share export>",
+   "x": 826,
+   "y": 306
+  },
+  {
+   "id": "fs",
+   "icon": "NFSStorage",
+   "label": "VPC file share (NFS export)\n/<share export>/pvcs/\npvc-aaa 50 GB, pvc-bbb 100 GB, pvc-ccc 25 GB",
+   "x": 1206,
+   "y": 306
+  }
+ ],
+ "edges": [
+  {
+   "from": "pod",
+   "to": "na",
+   "exit": "right",
+   "entry": "left",
+   "label": "bind\u00a0mount"
+  },
+  {
+   "from": "na",
+   "to": "mt",
+   "exit": "right",
+   "entry": "left",
+   "label": "NFS\u00a04.1,\u00a0TCP\u00a02049"
+  },
+  {
+   "from": "mt",
+   "to": "fs",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

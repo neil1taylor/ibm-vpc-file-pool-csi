@@ -1,0 +1,155 @@
+{
+ "width": 1416,
+ "height": 1062,
+ "title": "Cross region DR native snapshots",
+ "frames": [
+  {
+   "id": "g_a1",
+   "type": "generic",
+   "label": "Source share",
+   "x": 363,
+   "y": 158,
+   "w": 176,
+   "h": 168
+  },
+  {
+   "id": "g_a2",
+   "type": "generic",
+   "label": "Destination share",
+   "x": 777,
+   "y": 158,
+   "w": 216,
+   "h": 168
+  },
+  {
+   "id": "g_b1",
+   "type": "generic",
+   "label": "Source share",
+   "x": 363,
+   "y": 694,
+   "w": 176,
+   "h": 304
+  },
+  {
+   "id": "g_b2",
+   "type": "generic",
+   "label": "Destination share",
+   "x": 777,
+   "y": 694,
+   "w": 216,
+   "h": 304
+  },
+  {
+   "id": "band_L1",
+   "type": "generic",
+   "label": "Current: rsync, no snapshots",
+   "x": 337,
+   "y": 102,
+   "w": 682,
+   "h": 246
+  },
+  {
+   "id": "band_L2",
+   "type": "generic",
+   "label": "Future: snapshot and ship",
+   "x": 337,
+   "y": 638,
+   "w": 682,
+   "h": 382
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_l1",
+   "icon": "Microservices",
+   "label": "Live data\nchanging",
+   "x": 427,
+   "y": 216
+  },
+  {
+   "id": "n_r1",
+   "icon": "Microservices",
+   "label": "Replica\nfuzzy",
+   "x": 861,
+   "y": 216
+  },
+  {
+   "id": "n_l2",
+   "icon": "Microservices",
+   "label": "Live data",
+   "x": 427,
+   "y": 752
+  },
+  {
+   "id": "n_r2",
+   "icon": "Microservices",
+   "label": "Replica",
+   "x": 861,
+   "y": 752
+  },
+  {
+   "id": "n_s1",
+   "icon": "Snapshot",
+   "label": "Snapshot\nfrozen",
+   "x": 427,
+   "y": 888
+  },
+  {
+   "id": "n_s2",
+   "icon": "Snapshot",
+   "label": "Snapshot\nfrozen",
+   "x": 861,
+   "y": 888
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_l1",
+   "to": "n_r1",
+   "label": "rsync\u00a0file\u00a0by\u00a0file",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_l2",
+   "to": "n_s1",
+   "label": "atomic\u00a0snapshot",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     524,
+     776
+    ],
+    [
+     524,
+     912
+    ]
+   ]
+  },
+  {
+   "from": "n_s1",
+   "to": "n_s2",
+   "label": "transfer\u00a0block\u00a0delta",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s2",
+   "to": "n_r2",
+   "label": "restore\u00a0from\u00a0snapshot",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     955,
+     912
+    ],
+    [
+     955,
+     776
+    ]
+   ]
+  }
+ ]
+}

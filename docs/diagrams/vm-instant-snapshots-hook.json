@@ -1,0 +1,134 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "VM instant snapshots: hook",
+ "frames": [
+  {
+   "id": "node",
+   "type": "generic",
+   "label": "Worker node",
+   "x": 40,
+   "y": 90,
+   "w": 1000,
+   "h": 270
+  },
+  {
+   "id": "pod",
+   "type": "generic",
+   "label": "virt-launcher pod (the VM)",
+   "x": 70,
+   "y": 140,
+   "w": 940,
+   "h": 200
+  },
+  {
+   "id": "share",
+   "type": "generic",
+   "label": "VPC file share",
+   "x": 40,
+   "y": 420,
+   "w": 1360,
+   "h": 270
+  },
+  {
+   "id": "dir",
+   "type": "generic",
+   "label": "/pvcs/pvc-aaa/",
+   "x": 70,
+   "y": 470,
+   "w": 1300,
+   "h": 200
+  }
+ ],
+ "nodes": [
+  {
+   "id": "qemu",
+   "icon": "KubernetesPod",
+   "label": "compute\nQEMU",
+   "x": 176,
+   "y": 216
+  },
+  {
+   "id": "hook",
+   "icon": "KubernetesPod",
+   "label": "hook sidecar",
+   "x": 776,
+   "y": 216
+  },
+  {
+   "id": "wh",
+   "icon": "KubernetesDeployment",
+   "label": "Pool CSI webhook",
+   "x": 1236,
+   "y": 216
+  },
+  {
+   "id": "f2",
+   "icon": "NFSStorage",
+   "label": "snap-2.qcow2\nlive",
+   "x": 176,
+   "y": 546
+  },
+  {
+   "id": "f1",
+   "icon": "NFSStorage",
+   "label": "snap-1.qcow2\nread-only",
+   "x": 676,
+   "y": 546
+  },
+  {
+   "id": "f0",
+   "icon": "NFSStorage",
+   "label": "disk.img\nread-only",
+   "x": 1176,
+   "y": 546
+  }
+ ],
+ "edges": [
+  {
+   "from": "wh",
+   "to": "hook",
+   "exit": "left",
+   "entry": "right",
+   "label": "adds\u00a0hook\u00a0at\u00a0start"
+  },
+  {
+   "from": "hook",
+   "to": "qemu",
+   "exit": "left",
+   "entry": "right",
+   "label": "opens\u00a0newest\u00a0file"
+  },
+  {
+   "from": "qemu",
+   "to": "f2",
+   "exit": "left",
+   "entry": "left",
+   "label": "read\u00a0/\u00a0write",
+   "waypoints": [
+    [
+     110,
+     240
+    ],
+    [
+     110,
+     570
+    ]
+   ]
+  },
+  {
+   "from": "f2",
+   "to": "f1",
+   "exit": "right",
+   "entry": "left",
+   "label": "backing"
+  },
+  {
+   "from": "f1",
+   "to": "f0",
+   "exit": "right",
+   "entry": "left",
+   "label": "backing"
+  }
+ ]
+}

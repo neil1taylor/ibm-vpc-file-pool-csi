@@ -1,0 +1,126 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Golden image workflow: syncer",
+ "nodes": [
+  {
+   "id": "dic",
+   "icon": "KubernetesCRD",
+   "label": "DataImportCron\nOS images",
+   "x": 146,
+   "y": 346
+  },
+  {
+   "id": "sy",
+   "icon": "KubernetesDeployment",
+   "label": "Golden image syncer\ncontroller, background",
+   "x": 496,
+   "y": 346
+  },
+  {
+   "id": "dv",
+   "icon": "NFSStorage",
+   "label": "DataVolume\ngolden-{imageName}",
+   "x": 976,
+   "y": 106
+  },
+  {
+   "id": "pvc",
+   "icon": "KubernetesPVC",
+   "label": "PVC\ngolden-{imageName}\nholds the raw disk image",
+   "x": 976,
+   "y": 286
+  },
+  {
+   "id": "ds",
+   "icon": "KubernetesCRD",
+   "label": "DataSource\n{imageName}-{namespace}-nfs-pool",
+   "x": 976,
+   "y": 476
+  },
+  {
+   "id": "tp",
+   "icon": "KubernetesCRD",
+   "label": "Template\n{imageName}-nfs-pool",
+   "x": 976,
+   "y": 616
+  }
+ ],
+ "edges": [
+  {
+   "from": "dic",
+   "to": "sy",
+   "exit": "right",
+   "entry": "left",
+   "label": "discovers"
+  },
+  {
+   "from": "sy",
+   "to": "dv",
+   "exit": "right",
+   "entry": "left",
+   "label": "creates",
+   "waypoints": [
+    [
+     760,
+     370
+    ],
+    [
+     760,
+     130
+    ]
+   ]
+  },
+  {
+   "from": "sy",
+   "to": "ds",
+   "exit": "right",
+   "entry": "left",
+   "label": "creates",
+   "waypoints": [
+    [
+     760,
+     370
+    ],
+    [
+     760,
+     500
+    ]
+   ]
+  },
+  {
+   "from": "sy",
+   "to": "tp",
+   "exit": "right",
+   "entry": "left",
+   "label": "creates",
+   "waypoints": [
+    [
+     760,
+     370
+    ],
+    [
+     760,
+     640
+    ]
+   ]
+  },
+  {
+   "from": "dv",
+   "to": "pvc",
+   "exit": "right",
+   "entry": "right",
+   "label": "CDI\u00a0creates",
+   "waypoints": [
+    [
+     1104,
+     130
+    ],
+    [
+     1104,
+     310
+    ]
+   ]
+  }
+ ]
+}

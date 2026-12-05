@@ -1,0 +1,98 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Tutorial 06: driver to driver",
+ "frames": [
+  {
+   "id": "g_sa",
+   "type": "cloud",
+   "label": "Source cluster",
+   "x": 215,
+   "y": 150,
+   "w": 202,
+   "h": 288
+  },
+  {
+   "id": "g_da",
+   "type": "cloud",
+   "label": "Destination cluster",
+   "x": 537,
+   "y": 150,
+   "w": 244,
+   "h": 288
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_job",
+   "icon": "KubernetesJob",
+   "label": "tar and upload Job",
+   "x": 292,
+   "y": 208
+  },
+  {
+   "id": "n_snfs",
+   "icon": "NFSStorage",
+   "label": "Source NFS share",
+   "x": 292,
+   "y": 344
+  },
+  {
+   "id": "n_rcv",
+   "icon": "KubernetesPod",
+   "label": "Replication receiver pod",
+   "x": 635,
+   "y": 208
+  },
+  {
+   "id": "n_dnfs",
+   "icon": "NFSStorage",
+   "label": "Destination NFS share",
+   "x": 635,
+   "y": 344
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_job",
+   "to": "n_snfs",
+   "label": "reads",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     421,
+     232
+    ],
+    [
+     421,
+     368
+    ]
+   ]
+  },
+  {
+   "from": "n_job",
+   "to": "n_rcv",
+   "label": "HTTPS\u00a0PUT",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_rcv",
+   "to": "n_dnfs",
+   "label": "extracts\u00a0tar",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     785,
+     232
+    ],
+    [
+     785,
+     368
+    ]
+   ]
+  }
+ ]
+}

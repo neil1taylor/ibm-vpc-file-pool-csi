@@ -1,0 +1,104 @@
+{
+ "width": 1544,
+ "height": 772,
+ "title": "Backup recovery COS VM disk",
+ "frames": [
+  {
+   "id": "g_ns1",
+   "type": "generic",
+   "label": "Browse namespace",
+   "x": 571,
+   "y": 306,
+   "w": 208,
+   "h": 184
+  },
+  {
+   "id": "g_ns2",
+   "type": "generic",
+   "label": "Driver namespace",
+   "x": 889,
+   "y": 306,
+   "w": 237,
+   "h": 184
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_user",
+   "icon": "Internet",
+   "label": "User or console",
+   "x": 211,
+   "y": 364
+  },
+  {
+   "id": "n_gw",
+   "icon": "Microservices",
+   "label": "Gateway",
+   "x": 401,
+   "y": 364
+  },
+  {
+   "id": "n_guest",
+   "icon": "KubernetesPod",
+   "label": "Guest helper pod\nappliance VM\nno Secrets",
+   "x": 651,
+   "y": 364
+  },
+  {
+   "id": "n_disk",
+   "icon": "KubernetesPod",
+   "label": "COS disk server pod\nKopia, cache, disk view\nbackup key",
+   "x": 984,
+   "y": 364
+  },
+  {
+   "id": "n_cos",
+   "icon": "CloudObjectStorage",
+   "label": "COS bucket",
+   "x": 1238,
+   "y": 100
+  },
+  {
+   "id": "n_kp",
+   "icon": "KeyProtect",
+   "label": "Key Protect",
+   "x": 1238,
+   "y": 660
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_user",
+   "to": "n_gw",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_gw",
+   "to": "n_guest",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_guest",
+   "to": "n_disk",
+   "label": "NBD,\u00a0TLS",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_disk",
+   "to": "n_cos",
+   "label": "ranged\u00a0reads",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "n_disk",
+   "to": "n_kp",
+   "label": "unwrap\u00a0key",
+   "exit": "right",
+   "entry": "top"
+  }
+ ]
+}

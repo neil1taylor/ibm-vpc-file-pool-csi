@@ -1,0 +1,58 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "IBM VPC API share lifecycle",
+ "nodes": [
+  {
+   "id": "n_p",
+   "icon": "Microservices",
+   "label": "pending",
+   "x": 272,
+   "y": 250
+  },
+  {
+   "id": "n_s",
+   "icon": "Microservices",
+   "label": "stable",
+   "x": 462,
+   "y": 114
+  },
+  {
+   "id": "n_f",
+   "icon": "Microservices",
+   "label": "failed",
+   "x": 462,
+   "y": 402
+  },
+  {
+   "id": "n_t",
+   "icon": "Microservices",
+   "label": "timed out\nerror returned",
+   "x": 652,
+   "y": 250
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_p",
+   "to": "n_s",
+   "label": "share\u00a0ready",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "n_p",
+   "to": "n_f",
+   "label": "share\u00a0failed",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "n_p",
+   "to": "n_t",
+   "label": "deadline\u00a0passed",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

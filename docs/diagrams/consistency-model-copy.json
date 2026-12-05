@@ -1,0 +1,113 @@
+{
+ "width": 1056,
+ "height": 792,
+ "title": "Consistency model copy",
+ "frames": [
+  {
+   "id": "g_s",
+   "type": "generic",
+   "label": "Source /pvcs/pvc-aaaa/",
+   "x": 165,
+   "y": 146,
+   "w": 256,
+   "h": 560
+  },
+  {
+   "id": "g_d",
+   "type": "generic",
+   "label": "Destination /pvcs/.snapshots/snap-001/pvc-aaaa/",
+   "x": 375,
+   "y": 146,
+   "w": 456,
+   "h": 560
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_s0",
+   "icon": "Microservices",
+   "label": "file1.dat",
+   "x": 269,
+   "y": 204
+  },
+  {
+   "id": "n_d0",
+   "icon": "Microservices",
+   "label": "file1.dat",
+   "x": 579,
+   "y": 204
+  },
+  {
+   "id": "n_s1",
+   "icon": "Microservices",
+   "label": "file2.dat",
+   "x": 269,
+   "y": 340
+  },
+  {
+   "id": "n_d1",
+   "icon": "Microservices",
+   "label": "file2.dat",
+   "x": 579,
+   "y": 340
+  },
+  {
+   "id": "n_s2",
+   "icon": "Microservices",
+   "label": "subdir/file3.dat",
+   "x": 269,
+   "y": 476
+  },
+  {
+   "id": "n_d2",
+   "icon": "Microservices",
+   "label": "subdir/file3.dat",
+   "x": 579,
+   "y": 476
+  },
+  {
+   "id": "n_s3",
+   "icon": "Microservices",
+   "label": "file4.dat",
+   "x": 269,
+   "y": 612
+  },
+  {
+   "id": "n_d3",
+   "icon": "Microservices",
+   "label": "file4.dat",
+   "x": 579,
+   "y": 612
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_s0",
+   "to": "n_d0",
+   "label": "cp",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s1",
+   "to": "n_d1",
+   "label": "cp",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s2",
+   "to": "n_d2",
+   "label": "cp",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s3",
+   "to": "n_d3",
+   "label": "cp",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

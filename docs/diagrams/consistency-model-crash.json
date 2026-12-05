@@ -1,0 +1,288 @@
+{
+ "width": 1356,
+ "height": 1017,
+ "title": "Consistency model crash",
+ "frames": [
+  {
+   "id": "band_t1",
+   "type": "generic",
+   "label": "Crash-consistent copy (not provided)",
+   "x": 109,
+   "y": 102,
+   "w": 1078,
+   "h": 304
+  },
+  {
+   "id": "band_t2",
+   "type": "generic",
+   "label": "What cp -a produces",
+   "x": 109,
+   "y": 518,
+   "w": 1078,
+   "h": 456
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_a0",
+   "icon": "Microservices",
+   "label": "S1",
+   "x": 149,
+   "y": 160
+  },
+  {
+   "id": "n_a1",
+   "icon": "Microservices",
+   "label": "S2",
+   "x": 339,
+   "y": 160
+  },
+  {
+   "id": "n_a2",
+   "icon": "CloudObjectStorage",
+   "label": "S3",
+   "x": 529,
+   "y": 160
+  },
+  {
+   "id": "n_a3",
+   "icon": "Microservices",
+   "label": "S4",
+   "x": 719,
+   "y": 160
+  },
+  {
+   "id": "n_a4",
+   "icon": "Microservices",
+   "label": "S5",
+   "x": 909,
+   "y": 160
+  },
+  {
+   "id": "n_a5",
+   "icon": "Microservices",
+   "label": "S6",
+   "x": 1099,
+   "y": 160
+  },
+  {
+   "id": "n_cr",
+   "icon": "CloudObjectStorage",
+   "label": "Crash here\nall files at S3",
+   "x": 529,
+   "y": 296
+  },
+  {
+   "id": "n_b0",
+   "icon": "Microservices",
+   "label": "S1",
+   "x": 149,
+   "y": 576
+  },
+  {
+   "id": "n_b1",
+   "icon": "Microservices",
+   "label": "S2",
+   "x": 339,
+   "y": 576
+  },
+  {
+   "id": "n_b2",
+   "icon": "CloudObjectStorage",
+   "label": "S3",
+   "x": 529,
+   "y": 576
+  },
+  {
+   "id": "n_b3",
+   "icon": "Microservices",
+   "label": "S4",
+   "x": 719,
+   "y": 576
+  },
+  {
+   "id": "n_b4",
+   "icon": "Microservices",
+   "label": "S5",
+   "x": 909,
+   "y": 576
+  },
+  {
+   "id": "n_b5",
+   "icon": "Microservices",
+   "label": "S6",
+   "x": 1099,
+   "y": 576
+  },
+  {
+   "id": "n_f0",
+   "icon": "Microservices",
+   "label": "file1\nS1",
+   "x": 149,
+   "y": 712
+  },
+  {
+   "id": "n_f2",
+   "icon": "CloudObjectStorage",
+   "label": "file2\nS3",
+   "x": 529,
+   "y": 712
+  },
+  {
+   "id": "n_f4",
+   "icon": "Microservices",
+   "label": "file3\nS5",
+   "x": 909,
+   "y": 712
+  },
+  {
+   "id": "n_rs",
+   "icon": "Microservices",
+   "label": "Mixed states: not one\npoint in time",
+   "x": 529,
+   "y": 864
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_a0",
+   "to": "n_a1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a1",
+   "to": "n_a2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a2",
+   "to": "n_a3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a3",
+   "to": "n_a4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a4",
+   "to": "n_a5",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a2",
+   "to": "n_cr",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     648,
+     184
+    ],
+    [
+     648,
+     320
+    ]
+   ]
+  },
+  {
+   "from": "n_b0",
+   "to": "n_b1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b1",
+   "to": "n_b2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b2",
+   "to": "n_b3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b3",
+   "to": "n_b4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b4",
+   "to": "n_b5",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b0",
+   "to": "n_f0",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     241,
+     600
+    ],
+    [
+     241,
+     736
+    ]
+   ]
+  },
+  {
+   "from": "n_b2",
+   "to": "n_f2",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     621,
+     600
+    ],
+    [
+     621,
+     736
+    ]
+   ]
+  },
+  {
+   "from": "n_b4",
+   "to": "n_f4",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     1001,
+     600
+    ],
+    [
+     1001,
+     736
+    ]
+   ]
+  },
+  {
+   "from": "n_f2",
+   "to": "n_rs",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     668,
+     736
+    ],
+    [
+     668,
+     888
+    ]
+   ]
+  }
+ ]
+}

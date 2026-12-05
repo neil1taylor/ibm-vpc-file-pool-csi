@@ -1,0 +1,106 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Volume cloning: node gate",
+ "nodes": [
+  {
+   "id": "st",
+   "icon": "KubernetesNode",
+   "label": "NodeStageVolume\nstandard NFS mount",
+   "x": 86,
+   "y": 146
+  },
+  {
+   "id": "pb",
+   "icon": "KubernetesNode",
+   "label": "NodePublishVolume",
+   "x": 346,
+   "y": 146
+  },
+  {
+   "id": "chk",
+   "icon": "KubernetesCRD",
+   "label": "Read SubVolume CR\ncloneStatus",
+   "x": 606,
+   "y": 146
+  },
+  {
+   "id": "y",
+   "icon": "KubernetesPod",
+   "label": "Complete\nbind-mount into pod",
+   "x": 886,
+   "y": 86
+  },
+  {
+   "id": "n",
+   "icon": "Logging",
+   "label": "Not Complete\ncodes.Unavailable",
+   "x": 886,
+   "y": 276
+  },
+  {
+   "id": "kb",
+   "icon": "KubernetesKubelet",
+   "label": "kubelet\nretries with backoff",
+   "x": 606,
+   "y": 376
+  }
+ ],
+ "edges": [
+  {
+   "from": "st",
+   "to": "pb",
+   "exit": "right",
+   "entry": "left",
+   "label": "then"
+  },
+  {
+   "from": "pb",
+   "to": "chk",
+   "exit": "right",
+   "entry": "left",
+   "label": "checks"
+  },
+  {
+   "from": "chk",
+   "to": "y",
+   "exit": "right",
+   "entry": "left",
+   "label": "Complete",
+   "waypoints": [
+    [
+     770,
+     170
+    ],
+    [
+     770,
+     110
+    ]
+   ]
+  },
+  {
+   "from": "chk",
+   "to": "n",
+   "exit": "right",
+   "entry": "left",
+   "label": "not\u00a0Complete",
+   "waypoints": [
+    [
+     770,
+     170
+    ],
+    [
+     770,
+     300
+    ]
+   ]
+  },
+  {
+   "from": "n",
+   "to": "kb",
+   "exit": "left",
+   "entry": "top",
+   "label": "retry"
+  }
+ ]
+}

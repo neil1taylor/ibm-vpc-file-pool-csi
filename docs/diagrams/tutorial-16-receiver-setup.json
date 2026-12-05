@@ -1,0 +1,94 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial 16: receiver setup",
+ "frames": [
+  {
+   "id": "src",
+   "type": "cloud",
+   "label": "Source cluster",
+   "x": 40,
+   "y": 90,
+   "w": 860,
+   "h": 560
+  },
+  {
+   "id": "sec",
+   "type": "generic",
+   "label": "Secrets in kube-system",
+   "x": 80,
+   "y": 400,
+   "w": 440,
+   "h": 200
+  },
+  {
+   "id": "dst",
+   "type": "cloud",
+   "label": "Destination cluster",
+   "x": 980,
+   "y": 90,
+   "w": 380,
+   "h": 560
+  }
+ ],
+ "nodes": [
+  {
+   "id": "form",
+   "icon": "KubernetesDeployment",
+   "label": "Replication form\nDriver-to-Driver",
+   "x": 176,
+   "y": 206
+  },
+  {
+   "id": "s1",
+   "icon": "KubernetesSecret",
+   "label": "NAME-receiver-token",
+   "x": 156,
+   "y": 466
+  },
+  {
+   "id": "s2",
+   "icon": "KubernetesSecret",
+   "label": "NAME-receiver-ca",
+   "x": 386,
+   "y": 466
+  },
+  {
+   "id": "job",
+   "icon": "KubernetesJob",
+   "label": "Check Job\nfrom the form",
+   "x": 706,
+   "y": 476
+  },
+  {
+   "id": "rcv",
+   "icon": "APIManagement",
+   "label": "Receiver\nHTTPS endpoint",
+   "x": 1146,
+   "y": 476
+  }
+ ],
+ "edges": [
+  {
+   "from": "form",
+   "to": "sec",
+   "exit": "right",
+   "entry": "top",
+   "label": "makes"
+  },
+  {
+   "from": "sec",
+   "to": "job",
+   "exit": "right",
+   "entry": "left",
+   "label": "used\u00a0by"
+  },
+  {
+   "from": "job",
+   "to": "rcv",
+   "exit": "right",
+   "entry": "left",
+   "label": "checks"
+  }
+ ]
+}

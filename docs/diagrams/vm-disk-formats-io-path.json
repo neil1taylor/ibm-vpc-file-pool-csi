@@ -1,0 +1,135 @@
+{
+ "width": 1224,
+ "height": 612,
+ "title": "VM disk formats io path",
+ "frames": [
+  {
+   "id": "band_L1",
+   "type": "generic",
+   "label": "qcow2 on NFS: double indirection",
+   "x": 42,
+   "y": 112,
+   "w": 1080,
+   "h": 168
+  },
+  {
+   "id": "band_L2",
+   "type": "generic",
+   "label": "raw on NFS: single indirection",
+   "x": 42,
+   "y": 392,
+   "w": 1080,
+   "h": 168
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_a0",
+   "icon": "KubeVirtVM",
+   "label": "VM I/O",
+   "x": 82,
+   "y": 170
+  },
+  {
+   "id": "n_a1",
+   "icon": "Microservices",
+   "label": "QEMU",
+   "x": 272,
+   "y": 170
+  },
+  {
+   "id": "n_a2",
+   "icon": "NFSStorage",
+   "label": "qcow2 mapping\nL1/L2 tables",
+   "x": 522,
+   "y": 170
+  },
+  {
+   "id": "n_a3",
+   "icon": "NFSStorage",
+   "label": "NFS client\nfile offset to RPC",
+   "x": 794,
+   "y": 170
+  },
+  {
+   "id": "n_a4",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nTCP 2049",
+   "x": 1010,
+   "y": 170
+  },
+  {
+   "id": "n_b0",
+   "icon": "KubeVirtVM",
+   "label": "VM I/O",
+   "x": 82,
+   "y": 450
+  },
+  {
+   "id": "n_b1",
+   "icon": "Microservices",
+   "label": "QEMU",
+   "x": 272,
+   "y": 450
+  },
+  {
+   "id": "n_b3",
+   "icon": "NFSStorage",
+   "label": "NFS client\nguest offset = file offset",
+   "x": 794,
+   "y": 450
+  },
+  {
+   "id": "n_b4",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nTCP 2049",
+   "x": 1010,
+   "y": 450
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_a0",
+   "to": "n_a1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a1",
+   "to": "n_a2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a2",
+   "to": "n_a3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_a3",
+   "to": "n_a4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b0",
+   "to": "n_b1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b1",
+   "to": "n_b3",
+   "label": "1:1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b3",
+   "to": "n_b4",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

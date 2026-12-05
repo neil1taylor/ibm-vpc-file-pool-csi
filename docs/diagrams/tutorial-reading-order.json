@@ -1,0 +1,344 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial reading order",
+ "nodes": [
+  {
+   "id": "p1",
+   "icon": "KubernetesPVC",
+   "label": "Part 1\nPool, PVCs, VMs",
+   "x": 696,
+   "y": 333
+  },
+  {
+   "id": "q2",
+   "icon": "Code",
+   "label": "Part 2\nSnapshots and clones",
+   "x": 406,
+   "y": 76
+  },
+  {
+   "id": "q4",
+   "icon": "Code",
+   "label": "Part 4\nPool configuration",
+   "x": 406,
+   "y": 174
+  },
+  {
+   "id": "q6",
+   "icon": "Code",
+   "label": "Part 6\nReplication and failover",
+   "x": 406,
+   "y": 272
+  },
+  {
+   "id": "q7",
+   "icon": "Code",
+   "label": "Part 7\nMonitoring",
+   "x": 406,
+   "y": 370
+  },
+  {
+   "id": "q8",
+   "icon": "Code",
+   "label": "Part 8\nMigration and console",
+   "x": 406,
+   "y": 468
+  },
+  {
+   "id": "q9",
+   "icon": "Code",
+   "label": "Part 9\nCOS bucket for backups",
+   "x": 406,
+   "y": 566
+  },
+  {
+   "id": "q10",
+   "icon": "Code",
+   "label": "Part 10\nBackup and restore",
+   "x": 986,
+   "y": 76
+  },
+  {
+   "id": "q11",
+   "icon": "Code",
+   "label": "Part 11\nInstant VM snapshots",
+   "x": 986,
+   "y": 174
+  },
+  {
+   "id": "q12",
+   "icon": "Code",
+   "label": "Part 12\nReplicating running VMs",
+   "x": 986,
+   "y": 272
+  },
+  {
+   "id": "q14",
+   "icon": "Code",
+   "label": "Part 14\nConsole restore",
+   "x": 986,
+   "y": 370
+  },
+  {
+   "id": "q15",
+   "icon": "Code",
+   "label": "Part 15\nVM from the catalog",
+   "x": 986,
+   "y": 468
+  },
+  {
+   "id": "q16",
+   "icon": "Code",
+   "label": "Part 16\nConsole backups, clones",
+   "x": 986,
+   "y": 566
+  },
+  {
+   "id": "q3",
+   "icon": "Code",
+   "label": "Part 3\nGroup snapshots, hooks",
+   "x": 116,
+   "y": 76
+  },
+  {
+   "id": "q5",
+   "icon": "Code",
+   "label": "Part 5\nGolden images",
+   "x": 116,
+   "y": 174
+  },
+  {
+   "id": "q17",
+   "icon": "Code",
+   "label": "Part 17\nRestore files from a backup",
+   "x": 1276,
+   "y": 76
+  },
+  {
+   "id": "q13",
+   "icon": "Code",
+   "label": "Part 13\nFailover of running VMs",
+   "x": 1276,
+   "y": 272
+  }
+ ],
+ "edges": [
+  {
+   "from": "p1",
+   "to": "q2",
+   "exit": "left",
+   "entry": "right",
+   "waypoints": [
+    [
+     580,
+     357
+    ],
+    [
+     580,
+     100
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q4",
+   "exit": "left",
+   "entry": "right",
+   "waypoints": [
+    [
+     580,
+     357
+    ],
+    [
+     580,
+     198
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q6",
+   "exit": "left",
+   "entry": "right",
+   "waypoints": [
+    [
+     580,
+     357
+    ],
+    [
+     580,
+     296
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q7",
+   "exit": "left",
+   "entry": "right",
+   "waypoints": [
+    [
+     580,
+     357
+    ],
+    [
+     580,
+     394
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q8",
+   "exit": "left",
+   "entry": "right",
+   "waypoints": [
+    [
+     580,
+     357
+    ],
+    [
+     580,
+     492
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q9",
+   "exit": "left",
+   "entry": "right",
+   "waypoints": [
+    [
+     580,
+     357
+    ],
+    [
+     580,
+     590
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q10",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     860,
+     357
+    ],
+    [
+     860,
+     100
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q11",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     860,
+     357
+    ],
+    [
+     860,
+     198
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q12",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     860,
+     357
+    ],
+    [
+     860,
+     296
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q14",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     860,
+     357
+    ],
+    [
+     860,
+     394
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q15",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     860,
+     357
+    ],
+    [
+     860,
+     492
+    ]
+   ]
+  },
+  {
+   "from": "p1",
+   "to": "q16",
+   "exit": "right",
+   "entry": "left",
+   "waypoints": [
+    [
+     860,
+     357
+    ],
+    [
+     860,
+     590
+    ]
+   ]
+  },
+  {
+   "from": "q2",
+   "to": "q3",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "q4",
+   "to": "q5",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "q10",
+   "to": "q17",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "q12",
+   "to": "q13",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}
