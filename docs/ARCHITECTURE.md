@@ -1,4 +1,6 @@
-# Architecture Reference
+# Review the IBM VPC File Pool CSI Driver Architecture
+
+Reference for the IBM VPC File Pool CSI Driver: the controller, node agent and Pool Manager, the data flow of each operation, security and failure modes.
 
 For the meaning of project words such as pool, share, SubVolume and restore point, see [CONTEXT.md](CONTEXT.md).
 
@@ -6,7 +8,7 @@ For the meaning of project words such as pool, share, SubVolume and restore poin
 
 ![The workload pod, the CSI Node Agent, the CSI Controller with its Pool Manager and IBM VPC Client, the VPC API and the VPC file shares](images/architecture-system-overview.drawio.svg)
 
-## Components
+## Request-path components
 
 ### 1. CSI Controller (Deployment)
 
@@ -38,7 +40,7 @@ Runs on every worker node. Implements CSI Node RPCs.
 - `NodeUnstageVolume`: Unmount the NFS mount at the volume's staging folder. Kubelet calls this when no pod on the node uses the volume any more.
 - `NodeGetVolumeStats`: Return capacity/usage stats for the subdirectory (via `du` or `statfs`).
 
-**Mount tracking (one NFS mount per staged volume):**
+#### Mount tracking (one NFS mount per staged volume)
 
 ```
 Node filesystem:
@@ -55,19 +57,21 @@ Node filesystem:
 
 The volume ID is `{pool}/{share-id}/{pv-name}`, so it includes the PV name. Kubelet therefore stages each volume in its own folder, and the node agent keeps an in-memory list of staged folders (not a reference count). A second pod on the same volume reuses the mount. A different volume on the same share is mounted again. Kubelet calls `NodeUnstageVolume` when the last pod on the node stops using the volume.
 
-**NFS mount via nsenter wrapper:**
+#### NFS mount through the nsenter wrapper
 
 The node agent container includes a `/usr/local/bin/mount` wrapper that routes NFS mounts through the host's mount namespace using `nsenter --mount=/proc/1/ns/mnt --root=/proc/1/root`. Bind mounts use the container's local `/usr/bin/mount`. This requires `hostPID: true` on the DaemonSet so `/proc/1` refers to the host's PID 1.
 
-**Cross-zone server selection:**
+#### Cross-zone server selection
 
 When volumeContext contains `server.<zone>` keys (from pools with accessor zones), the node agent selects the IP matching its own zone (`topology.kubernetes.io/zone` label). This ensures NFS traffic stays within the zone for lower latency. Falls back to the default `server` key if no zone match is found.
+
+## Pool management components
 
 ### 3. Pool Manager
 
 The core logic component. Runs within the controller pod but is architecturally distinct.
 
-**Two modes of operation:**
+#### Two modes of operation
 
 #### A. Synchronous allocation (called from CSI Controller)
 
@@ -170,6 +174,8 @@ Background component within the controller pod that handles every volume clone. 
 **Does NOT:**
 - Block `CreateVolume` — the CSI controller returns immediately after recording the clone.
 - Allow pod access before clone completes — the node agent gates `NodePublishVolume` on `cloneStatus=Complete`.
+
+## Replication, hook and admission components
 
 ### 6. Replication Controller
 
@@ -300,7 +306,7 @@ Every 60 seconds, or on a FileSharePool CR change:
 1. The reconciler reads the FileSharePool CR.
 2. For each share in `Status.Shares`, it calls the IBM VPC API to verify share health. If a share is "degraded" or "failed", it marks the share as draining in `Status`.
 3. It calculates the total pool utilization: the sum of all SubVolume allocations, compared with the total pool capacity.
-4. If utilization is above `expandThreshold`:
+4. If utilization exceeds `expandThreshold`:
    - If `shares.count < maxShares`: create a new VPC file share (IBM VPC Client) and add it to `Status.Shares` when it becomes "stable".
    - Otherwise: emit a Warning event ("pool at capacity").
 5. It updates `FileSharePool.Status` with the current metrics.
@@ -385,7 +391,7 @@ The controller ServiceAccount needs:
 
 ### Pod Isolation
 - Pods get a bind-mount of their specific subdirectory, NOT the whole share.
-- A pod cannot traverse above its subdirectory because the bind-mount is the filesystem root from the pod's perspective.
+- A pod cannot traverse out of its subdirectory because the bind-mount is the filesystem root from the pod's perspective.
 
 ## Failure Modes
 

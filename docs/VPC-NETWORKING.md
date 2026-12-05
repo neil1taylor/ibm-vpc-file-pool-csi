@@ -1,6 +1,6 @@
-# VPC Networking and NFS Connectivity
+# Plan VPC Networking for the IBM VPC File Pool CSI Driver
 
-This document explains how NFS traffic flows between Kubernetes worker nodes and IBM Cloud VPC file shares, what VPC resources are involved, and what prerequisites must be in place.
+How NFS traffic flows between worker nodes and VPC file shares, which VPC resources the IBM VPC File Pool CSI Driver uses, and the prerequisites to set up.
 
 ## VPC Resource Topology
 
@@ -175,7 +175,7 @@ This keeps cross-zone latency low and avoids metered cross-zone bandwidth charge
 
 ## File Share Lifecycle and VPC API Timing
 
-VPC file share operations are **slow** (30-90 seconds). The driver keeps them out of the CSI hot path, with one exception (auto-expand, below):
+VPC file share operations are **slow** (30-90 seconds). The driver keeps them out of the CSI hot path, with one exception (auto-expand, described after the table):
 
 | Operation | Typical Duration | Where It Runs |
 |-----------|-----------------|---------------|

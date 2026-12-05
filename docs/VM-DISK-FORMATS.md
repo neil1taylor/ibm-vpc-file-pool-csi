@@ -1,6 +1,6 @@
-# VM Disk Formats on NFS
+# Understand VM Disk Formats on File Pool CSI NFS Volumes
 
-This document explains why VM boot disks use raw format on NFS-backed storage, and how this applies to OpenShift Virtualization workloads using the pool CSI driver.
+Why VM boot disks on NFS-backed pool volumes use raw format instead of qcow2 in OpenShift Virtualization, and what that means for sizing and imports.
 
 ## Why Raw, Not qcow2
 
@@ -85,10 +85,10 @@ At runtime, QEMU opens `disk.img` with `format=raw` (via `"driver":"file"` block
 |----------|--------------|-------|
 | **KubeVirt / OpenShift Virt** | raw (`disk.img`) | CDI converts on import |
 | **VMware ESXi** | VMDK flat (thick/thin) | Essentially raw with a descriptor file |
-| **Proxmox** | raw recommended | qcow2 supported but slower on NFS |
+| **Proxmox** | raw | qcow2 supported but slower on NFS |
 | **libvirt / QEMU standalone** | Either | raw preferred for NFS performance |
 
-The common pattern: every major platform defaults to or recommends raw (or raw-equivalent) when the backing store is NFS.
+The common pattern: the platforms in the table use raw, or a raw-equivalent format, on NFS, and libvirt accepts either.
 
 ## Sizing Considerations for VM Pools
 

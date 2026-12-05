@@ -1,17 +1,43 @@
-# Part 4: Pool Configuration
+# Configure File Pool CSI pools with tiers and draining
+
+Create File Pool CSI pools with performance tiers, spread and binpack allocation, auto-expansion and share draining, and check each result with oc.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | **Part 4** | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md)
 
-Step-by-step guide to advanced pool configuration: multi-tier pools, allocation strategies, auto-expansion, and share draining. Each section creates a pool, demonstrates the behavior, and verifies the result.
+Run these steps on a ROKS cluster in eu-de with OpenShift Virtualization turned on. The examples use the zone `eu-de-1`.
 
-**Cluster:** ROKS eu-de (OpenShift Virtualization enabled)
-**Zone:** eu-de-1
+![Diagram: inside the OpenShift cluster, the PVCs standard-data and premium-data use the StorageClasses tiered-pool-standard and tiered-pool-premium. Each StorageClass routes to the VPC file share of its tier in the pool tiered-pool.](images/tutorial-04-pool-configuration.drawio.svg)
 
----
+[Download the diagram](images/tutorial-04-pool-configuration.drawio.svg) to open and edit it in draw.io.
 
-## Prerequisites
+Every label is bold because the tutorial creates every item in it. The diagram shows the first of four parts.
 
-Verify the CSI driver is running:
+1. The pool `tiered-pool` holds one VPC file share for each tier.
+2. The PVCs `standard-data` and `premium-data` request storage, one for each tier.
+3. The controller creates one StorageClass for each tier.
+
+By the end of this tutorial you will have:
+
+- Created a pool with a standard tier and a premium tier and checked that PVCs land on the share of their tier.
+- Compared the `spread` and `binpack` allocation strategies.
+- Triggered auto-expansion and watched the pool add a share.
+- Drained a share and read the drain status.
+
+## Terms used in this tutorial
+
+- **FileSharePool**: the custom resource that describes a pool of VPC file shares. The driver serves many PVCs from one pool.
+- **VPC file share**: an NFS file share in IBM Cloud VPC. A pool owns one or more of them.
+- **SubVolume**: the custom resource that records one PVC as a directory on a share.
+- **PVC**: a PersistentVolumeClaim, a request for storage that a pod or VM uses.
+- **StorageClass**: the object that tells Kubernetes which driver and which pool serve a PVC.
+- **Tier**: a named set of share settings (profile, size, IOPS, share count) inside one pool.
+- **IOPS**: input/output operations per second, the speed setting of a share.
+- **Allocation strategy**: the rule that picks the share for a new PVC: `spread` or `binpack`.
+- **Draining**: marking a share so that it takes no new PVCs while its existing ones are removed.
+
+## Before you begin
+
+You need the File Pool CSI driver installed (see [Install](INSTALL.md)). Check that the driver is running:
 
 ```bash
 # Controller pod (6/6 Running)
@@ -24,7 +50,7 @@ oc get pods -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.k
 oc get csidriver vpc-file-pool.csi.ibm.io
 ```
 
-Set shell variables used throughout this tutorial:
+Set the shell variable that names the tutorial namespace, then create the namespace:
 
 ```bash
 export TUTORIAL_NS=pool-tutorial-config
@@ -452,7 +478,7 @@ expand-pool   eu-de-1   dp2       1        20         0           0      Ready
 
 ### Step 3b: Allocate PVCs to Trigger Expansion
 
-First, allocate PVCs that stay below the 80% threshold:
+First, allocate PVCs that stay under the 80% threshold:
 
 ```bash
 for i in $(seq 1 3); do
@@ -473,7 +499,7 @@ EOF
 done
 ```
 
-Check the pool (15 GB allocated out of 20 GB = 75%, below the 80% threshold):
+Check the pool (15 GB allocated out of 20 GB = 75%, under the 80% threshold):
 
 ```bash
 oc get filesharepools expand-pool
@@ -524,7 +550,7 @@ expand-pool   eu-de-1   dp2       2        40         17          4      Ready
 ```
 
 **What happened:**
-1. The pool detected 85% utilization (above the 80% threshold)
+1. The pool detected 85% utilization (over the 80% threshold)
 2. The pool stayed `Ready` while the new VPC file share was being created. In a lab run the `Expanding` phase did not show. `SHARES` stayed at 1 and changed to 2 only when the share was ready, about a minute later
 3. The pool then showed 2 shares and 40 GB capacity
 
@@ -560,7 +586,7 @@ spec:
 EOF
 ```
 
-Because the pool uses `spread` strategy, the new PVC should land on the new (less-loaded) share:
+Because the pool uses `spread` strategy, the new PVC lands on the new, less-loaded share:
 
 ```bash
 oc get subvolumes -l storage.ibmcloud.io/pool=expand-pool -o custom-columns=\
@@ -651,7 +677,7 @@ Expected:
   - shareID: r010-xxxx...
     remainingSubVolumes: 4
     drained: false
-    drainStartedAt: "2026-02-25T..."
+    drainStartedAt: "<timestamp>"
 ```
 
 While a share drains, the pool phase is `Degraded`. This is by design: a draining share counts as not fully healthy. The phase returns to `Ready` after you remove the share from `spec.drainShares`.
@@ -690,7 +716,7 @@ oc get subvolumes -l storage.ibmcloud.io/pool=expand-pool -o custom-columns=\
 NAME:.metadata.name,SHARE:.spec.shareID,PVC:.spec.pvcName | grep drain-test-pvc
 ```
 
-The share ID should be the second share (not the draining one).
+The share ID is the second share, not the draining one.
 
 ### Step 4e: Delete PVCs on the Draining Share to Complete the Drain
 
@@ -723,7 +749,7 @@ Expected (once all PVCs are deleted):
   - shareID: r010-xxxx...
     remainingSubVolumes: 0
     drained: true
-    drainStartedAt: "2026-02-25T..."
+    drainStartedAt: "<timestamp>"
 ```
 
 **What happened:**
@@ -853,7 +879,7 @@ ibmcloud is shares
 
 ---
 
-## What's Next
+## Next steps
 
 Now that you understand pool configuration, explore the rest of the series. Golden images are optional:
 
