@@ -1,4 +1,16 @@
-# Authentication & Credentials Setup
+# Set up IBM Cloud credentials for the File Pool CSI driver
+
+Give the File Pool CSI driver the IBM Cloud credentials it needs to create VPC file shares: reuse a managed cluster's secret or set up a key or profile.
+
+## Terms used in this page
+
+- **IAM**: IBM Cloud Identity and Access Management, which decides what an identity may do.
+- **API key**: a long-lived secret that an identity uses to get IAM tokens.
+- **Service ID**: an IBM Cloud identity for software, not a person. It can hold its own API keys and policies.
+- **Trusted profile**: an IBM Cloud identity that a workload takes on without a stored key, because IAM trusts the workload itself, here a Kubernetes service account.
+- **IAM token**: a short-lived bearer token that the driver sends with each VPC API call.
+- **`secret-common-lib`**: the IBM library that reads the credentials and fetches IAM tokens. The stock IBM block and file CSI drivers use it too.
+- **Managed cluster**: a ROKS, ROVS or IKS cluster, where IBM Cloud runs the control plane and installs the storage add-on.
 
 ## Overview
 
@@ -31,7 +43,7 @@ kubectl get configmap ibm-cloud-provider-data -n kube-system
 kubectl get configmap ibm-cloud-cluster-info -n kube-system
 ```
 
-If `storage-secret-store` exists and holds an API key, the driver will work. That's it.
+If `storage-secret-store` exists and holds an API key, the driver works with no further setup.
 
 ### Clusters That Use a Trusted Profile (ROKS or ROVS)
 
@@ -118,23 +130,19 @@ kubectl create configmap ibm-cloud-provider-data \
 
 Trusted Profiles eliminate the need for a static API key. The driver authenticates using a Kubernetes service account token that IBM Cloud IAM validates.
 
+After step 1, link the profile to the Kubernetes service account `ibm-vpc-file-pool-csi-controller` in `kube-system`. The link format depends on how your cluster identifies itself to IAM; follow [Trusted profiles](https://cloud.ibm.com/docs/account?topic=account-create-trusted-profile) for your cluster type.
+
 ```bash
 # 1. Create a Trusted Profile in IBM Cloud
 ibmcloud iam tp-create vpc-file-pool-csi \
   --description "Trusted Profile for VPC File Pool CSI Driver"
 
-# 2. Create a claim rule linking it to the Kubernetes service account
-ibmcloud iam tp-rule-create vpc-file-pool-csi \
-  --type Profile-SAML \
-  --conditions <conditions-json>
-# (see IBM docs for the exact claim rule format for your cluster)
-
-# 3. Assign VPC Infrastructure Editor policy to the Trusted Profile
+# 2. Assign VPC Infrastructure Editor policy to the Trusted Profile
 ibmcloud iam tp-policy-create vpc-file-pool-csi \
   --roles Editor \
   --service-name is
 
-# 4. Create the Kubernetes secret with pod identity auth type
+# 3. Create the Kubernetes secret with pod identity auth type
 cat > /tmp/ibm-credentials.env << 'EOF'
 IBMCLOUD_AUTHTYPE=pod-identity
 IBMCLOUD_PROFILEID=<trusted-profile-id>
@@ -259,14 +267,14 @@ ibmcloud is shares
 
 `secret-common-lib` automatically uses private endpoints when configured in the credentials:
 
-**Via `storage-secret-store`** (TOML format — managed clusters):
+Managed clusters keep these values in `storage-secret-store`, in TOML format:
 ```toml
 [VPC]
 g2_riaas_endpoint_url = "https://us-south.private.iaas.cloud.ibm.com/v1"
 g2_token_exchange_endpoint_url = "https://private.iam.cloud.ibm.com"
 ```
 
-**Via `cloud-conf` configmap:**
+Other clusters keep them in the `cloud-conf` ConfigMap, in JSON format:
 ```json
 {
   "riaas_private_endpoint": "https://us-south.private.iaas.cloud.ibm.com",
@@ -290,7 +298,7 @@ The driver calls `secretProvider.GetPrivateRIAASEndpoint()` and uses it if avail
 
 5. **Never log credentials** — the controller MUST never log API keys or tokens. Log the secret name/namespace for debugging, never the contents.
 
-6. **Restrict secret RBAC** — only the controller's ServiceAccount should have `get` access to credential secrets.
+6. **Restrict secret RBAC** — give only the controller's ServiceAccount `get` access to credential secrets.
 
 ```yaml
 apiVersion: rbac.authorization.k8s.io/v1
