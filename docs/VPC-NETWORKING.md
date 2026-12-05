@@ -205,7 +205,7 @@ nfsvers=4.1,soft,timeo=600,retrans=3
 !!! danger "Never use `hard` mount option"
     Hard mounts cause pods to hang **indefinitely** when the NFS server is unreachable. With `soft`, pods receive an error after ~3 minutes (60s x 3 retries) and can fail gracefully.
 
-Optional encryption in transit adds `sec=krb5p` when `spec.encryptInTransit: true` is set on the pool.
+The driver does not encrypt NFS traffic in transit; see [Encryption in Transit](#encryption-in-transit).
 
 ## Mounts: One NFS Mount per Staged Volume
 
@@ -247,25 +247,7 @@ All shares in a pool belong to the same IBM Cloud resource group, set via `spec.
 
 ## Encryption in Transit
 
-When `spec.encryptInTransit: true` is set on the pool, the mount target is created with `TransitEncryption: "user_managed"`. This adds Kerberos encryption (`sec=krb5p`) to the NFS mount, encrypting all data on the wire between the worker node and the file share.
-
-![Without encryption NFS 4.1 runs in plaintext inside the VPC; with encryptInTransit it uses krb5p](images/vpc-networking-encryption.drawio.svg)
-
-With encryption, the mount options are `nfsvers=4.1,soft,timeo=600,retrans=3,sec=krb5p` and the mount target has `TransitEncryption: "user_managed"`. Traffic uses TCP 2049 within the VPC in both cases.
-
-```yaml
-apiVersion: storage.ibm.io/v1alpha1
-kind: FileSharePool
-metadata:
-  name: compliant-storage
-spec:
-  zone: us-south-1
-  encryptInTransit: true
-  # ...
-```
-
-!!! note
-    Encryption in transit adds CPU overhead on both the client (worker node) and server (file share backend). Use it when compliance requirements (HIPAA, PCI-DSS, etc.) mandate encrypted storage traffic. For workloads within a single VPC where the network is already trusted, the default plaintext NFS is sufficient.
+IBM documents two ways to encrypt NFS traffic between a compute host and a file share: IPsec for zonal shares and TLS through stunnel for regional shares ([IBM, Encryption in transit](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit)). The [Mount Helper utility](https://cloud.ibm.com/docs/vpc?topic=vpc-fs-mount-helper-utility) sets up either one on the compute host, and IBM lists RHCOS 4.1 and newer, and bare metal servers, among the hosts it supports. The driver does not run Mount Helper and mounts every share with `sec=sys`, so its NFS traffic is not encrypted in transit. Setting `spec.encryptionInTransit: true` on a pool creates the mount target with `transit_encryption` set to `user_managed`. It does not change the mount options, and the driver sets up no Kerberos, IPsec or TLS. Traffic uses TCP 2049 within the VPC.
 
 ## Summary: What Must Be in Place
 

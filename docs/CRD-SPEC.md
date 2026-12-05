@@ -129,8 +129,7 @@ type FileSharePoolSpec struct {
     // +kubebuilder:default=spread
     AllocationStrategy string `json:"allocationStrategy"`
 
-    // EncryptionInTransit enables NFS encryption in transit (NFSv4.1 + Kerberos).
-    // Reduces throughput by ~20-30%.
+    // EncryptionInTransit creates the mount target with transit_encryption set to user_managed. The driver sets up no encryption of its own.
     // +kubebuilder:default=false
     EncryptionInTransit bool `json:"encryptionInTransit"`
 

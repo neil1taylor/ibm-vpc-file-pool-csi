@@ -833,7 +833,7 @@ ibmcloud is shares
 | `spec.autoExpand` | bool | true | Auto-create shares when capacity is low |
 | `spec.expandThresholdPercent` | int32 | 80 | Allocation % that triggers expansion (50-95) |
 | `spec.allocationStrategy` | enum | spread | `spread` or `binpack` |
-| `spec.encryptionInTransit` | bool | false | NFSv4.1 + Kerberos encryption |
+| `spec.encryptionInTransit` | bool | false | Creates the mount target with `transit_encryption` set to `user_managed`; the driver mounts with `sec=sys` and sets up no encryption |
 | `spec.defaultPermissions` | string | "0755" | Unix permissions for subdirectories |
 | `spec.defaultUID` | *int64 | (optional) | Owner UID for subdirectories |
 | `spec.defaultGID` | *int64 | (optional) | Owner GID for subdirectories |

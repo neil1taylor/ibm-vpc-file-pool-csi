@@ -172,7 +172,7 @@ containers:
         name: vault-token
 ```
 
-Pod identity is the preferred approach for production because there are no static credentials to rotate or leak.
+Pod identity stores no static credential: the driver uses a service account token that expires after 600 seconds, so there is no API key to rotate or leak.
 
 ---
 
@@ -288,7 +288,7 @@ The driver calls `secretProvider.GetPrivateRIAASEndpoint()` and uses it if avail
 
 ## Security Best Practices
 
-1. **Use pod identity (Trusted Profiles) in production** — eliminates static API keys entirely. No rotation, no leakage risk.
+1. **Pod identity (Trusted Profiles)** uses no static API key, so no key needs rotation and none can leak.
 
 2. **On managed clusters, don't create a separate key** — reuse `storage-secret-store`. Fewer secrets = smaller attack surface.
 

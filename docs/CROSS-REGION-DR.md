@@ -59,7 +59,7 @@ Table 1. Capabilities that IBM VPC file shares do not provide
 | **NFS v4.1** | Standard protocol with close-to-open cache consistency |
 | **Cross-zone mount targets** | Shares in `us-south-1` can have mount targets in `us-south-2` and `us-south-3` (same region, already implemented in Phase 3d) |
 | **Encryption at rest** | Provider-managed or customer-managed keys |
-| **Encryption in transit** | NFS over Kerberos (`sec=krb5p`) |
+| **Encryption in transit** | IPsec for zonal shares and TLS for regional shares, set up on the compute host ([IBM](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit)). The driver does not set it up. |
 
 Table 2. Capabilities that IBM VPC file shares provide
 
