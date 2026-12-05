@@ -1,6 +1,27 @@
-# Security policy for the IBM VPC File Pool CSI driver
+# Secure the IBM VPC File Pool CSI driver and report flaws
 
-States which versions of the IBM VPC File Pool CSI driver get security fixes, how to report a vulnerability privately, and how the driver is built to be secure.
+Report a vulnerability in the IBM VPC File Pool CSI driver, see which versions get security fixes, and learn how the driver and its cluster are hardened.
+
+![Diagram: in the cluster, the storage-secret-sidecar injects the IBM Cloud API key into the controller, which runs non-root with least-privilege RBAC and calls the VPC API with that key. The node agent runs as root and mounts the VPC file share over unencrypted NFS on TCP port 2049, which a security group restricts. The replication receiver checks a bearer token.](images/security.drawio.svg)
+
+[Download the diagram](images/security.drawio.svg) to open and edit it in draw.io.
+
+Bold labels are security controls described in this page. The grey label is the VPC API that the controller calls.
+
+1. Secret isolation: the API key never reaches a ConfigMap or a PVC annotation (section "Security Design").
+2. The controller runs non-root with leader election, least-privilege RBAC and path validation (section "Security Design").
+3. The node agent needs root to mount NFS (section "Pod Security Standards").
+4. A security group limits the share's mount target to TCP 2049, and NFS is not encrypted in transit (sections "VPC Security Groups" and "NFS Encryption in Transit").
+5. The replication receiver checks a bearer token (section "Replication Receiver Transport").
+
+## Terms used in this page
+
+- **SCC**: SecurityContextConstraints, the OpenShift object that decides which security settings a pod may use.
+- **RBAC**: role-based access control, the Kubernetes rules that decide which objects a service account may read or change.
+- **root_squash**: an NFS setting that maps the client's root user to an unprivileged user on the server.
+- **Mount target**: the IP address in the VPC from which a node mounts a file share.
+- **Receiver**: the pod in a destination cluster that accepts replicated data from a source cluster.
+- **Feature gate**: a switch in KubeVirt that turns an optional feature on for the whole cluster.
 
 ## Supported Versions
 
@@ -9,7 +30,7 @@ Security fixes go into the next release, on the latest minor version only. Earli
 | Version | Supported |
 |---------|-----------|
 | Latest minor version (v0.19.x) | Yes |
-| Earlier versions (v0.18.x and below) | No |
+| Earlier versions (v0.18.x and earlier) | No |
 
 Table 1. Which versions receive security fixes.
 
@@ -36,9 +57,9 @@ The IBM VPC File Pool CSI Driver incorporates several security properties by des
 - **RBAC least-privilege** — the controller ServiceAccount has only the permissions required to watch/update FileSharePool and SubVolume CRs, read ConfigMaps for VPC config, and manage PV/PVC objects. The node agent ServiceAccount is further restricted to node-level operations.
 - **Secret isolation** — on managed ROKS/ROVS/IKS clusters, IBM Cloud API keys are injected by the `storage-secret-sidecar` and never stored in user-accessible ConfigMaps or PVC annotations.
 
-## Hardening Checklist
+## Hardening the network
 
-When deploying in production, consider the following hardening measures:
+Three measures protect NFS traffic between worker nodes and the file shares: the encryption status of the transport, a network policy and a security group.
 
 ### NFS Encryption in Transit
 
@@ -73,6 +94,10 @@ Lock down the security group attached to VPC file share mount targets:
 - Allow **TCP 2049** (NFS) inbound only from the worker node subnet CIDR
 - Deny all other inbound traffic to mount targets
 - Review security group rules after any subnet change
+
+## Hardening the workloads
+
+Three areas need a decision in production: the identity each workload runs as, the transport of the replication receiver and the KubeVirt feature gate for instant VM snapshots.
 
 ### Pod Security Standards
 
@@ -113,9 +138,9 @@ Instant VM snapshots need the KubeVirt `Sidecar` feature gate. The Helm value `v
 
 To limit hook sidecars to the driver's own hook, add a validating admission policy that rejects any VM whose `hooks.kubevirt.io/hookSidecars` annotation names a container other than the one the driver sets.
 
-### Browsing backups
+## Browsing backups securely
 
-Browsing a backup (issue #92) shows files of one namespace to a person who may be in another. The design keeps the trust small:
+Browsing a backup shows files of one namespace to a person who may be in another. The design keeps the trust small:
 
 - **One door.** People never reach helper pods, `BackupBrowse` objects or Secrets. The backup gateway takes their own token, checks it with a token review, and checks `get backupfiles` in the claim's namespace with a SubjectAccessReview on **every** call. A refusal looks the same whether the volume exists or not.
 - **A restore needs rights on both sides.** `kubectl backup restore-files` goes through the gateway, which checks, as the user and on every call, `get backupfiles` in the namespace of the backed-up claim, then `create` (and for an existing claim `update`, and `create` on pods, because writing into a claim is the same power as mounting it) on claims in the target namespace. The source right is checked first and nothing is looked up for a user without it. The gateway takes the existing claim's UID after both checks, so a claim deleted and made again is refused. A restore is shown only to the user who asked. The audit Event names the user and the paths.
@@ -128,6 +153,8 @@ Browsing a backup (issue #92) shows files of one namespace to a person who may b
 - **Limits.** 15 minutes idle, 2 hours at most, 5 open sessions (2 per namespace), 50 GiB for one download.
 
 A cluster administrator can read every backup. Do not give `backup-file-reader` to people who may not read a namespace's data.
+
+## Supply chain and keys
 
 ### Image Pinning
 

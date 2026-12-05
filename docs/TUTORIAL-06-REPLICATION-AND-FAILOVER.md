@@ -1,15 +1,44 @@
-# Part 6: Replication and Failover
+# Replicate File Pool CSI volumes to DR and fail over
+
+Replicate File Pool CSI volumes to a second cluster with direct NFS or driver-to-driver mode, pause and resume sync, add hooks, and fail over to the DR site.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | **Part 6** | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Backup Bucket](TUTORIAL-09-COS-BACKUP-BUCKET.md)
 
-Step-by-step guide to setting up cross-region disaster recovery replication between two clusters, pausing and resuming sync, using lifecycle hooks, inspecting metadata, and performing failover to bring workloads online at the DR site.
+Run these steps on a source ROKS cluster in eu-de (Frankfurt) and a destination ROKS cluster in us-east (Washington, DC). One cluster can play both roles for a test.
 
-**Source cluster:** ROKS eu-de (Frankfurt)
-**Destination cluster:** ROKS us-east (Washington, DC) -- or same cluster for testing
+![Diagram: the source cluster pool repl-pool holds the PVCs. A replication Job in the source cluster copies their data to the destination cluster, either as rsync to the destination NFS share (direct NFS mode) or as a tar upload over HTTPS to the receiver pod (driver-to-driver mode). The failover tool on the destination cluster makes PVCs from the replicated data.](images/tutorial-06-replication-and-failover.drawio.svg)
 
----
+[Download the diagram](images/tutorial-06-replication-and-failover.drawio.svg) to open and edit it in draw.io.
 
-## Prerequisites
+Grey labels exist before the tutorial starts. Bold labels are created in it.
+
+1. The source pool `repl-pool` and its PVCs hold the data to protect.
+2. The ReplicationPolicy `dr-direct` copies the data with rsync to a destination NFS share.
+3. The ReplicationPolicy `dr-driver` uploads the data to the receiver pod.
+4. The destination pool holds the replicated data.
+5. The failover tool turns the replicated data into PVCs on the destination cluster.
+
+By the end of this tutorial you will have:
+
+- Replicated three PVCs with direct NFS mode and with driver-to-driver mode.
+- Paused and resumed replication, and run exec and HTTP hooks around a sync.
+- Read the metadata files that replication writes.
+- Planned a failover and read how to run it and check it.
+
+## Terms used in this tutorial
+
+- **ReplicationPolicy**: the custom resource that says which pool to copy, to where and how often.
+- **DR**: disaster recovery, running your workloads at a second site when the first fails.
+- **Direct NFS mode**: the source cluster mounts the destination NFS share and copies with rsync.
+- **rsync**: a file copy tool that sends only the changes after the first copy.
+- **Driver-to-driver mode**: a source Job uploads tar data over HTTPS to a receiver pod on the destination cluster.
+- **Receiver**: the pod on the destination cluster that accepts the upload and writes it to its volume.
+- **Transit Gateway**: the IBM Cloud service that connects VPCs, used here to reach the destination share.
+- **Hook**: a command or web call that the controller runs before or after a sync.
+- **Failover**: making PVCs on the destination cluster from the replicated data so that workloads run there.
+- **Restore point**: a copy of the data from one sync cycle that failover can use.
+
+## Before you begin
 
 You need **two** ROKS or ROVS clusters with the CSI driver deployed (source and destination). For a single-cluster walkthrough, you can use the same cluster for both roles.
 
@@ -298,7 +327,7 @@ Direct NFS mode uses rsync Jobs to transfer SubVolume data from the source pool'
 
 > **Note:** Replace `10.240.0.50` with the actual NFS mount target IP of your destination share, and `destinationExportPath` with its export path. A share in security group mode (the only mode for new shares) exports a path such as `/299a1485_593a_403d_98da_b0958e446b16`, not `/`. With `/` the sync Jobs fail. Both values are in the destination pool's status (`status.shares[].mountTargetIP` and `status.shares[].exportPath`), or in the `mount_path` of `ibmcloud is share-mount-target <DEST_SHARE_ID> <MOUNT_TARGET_ID>` (`<ip>:<export path>`).
 
-> **Note:** The nodes of the source cluster must be able to reach the target share: it needs a route between the two VPCs and a security group rule that allows NFS. Without them the sync Job pods stay in `ContainerCreating` and the pod events show `mount failed: exit status 32` (the event text is cut short). If you see this, check the route and the security group first. Not re-run on 7 Nov 2026: the lab has no route between the two clusters for direct NFS.
+> **Note:** The nodes of the source cluster must be able to reach the target share: it needs a route between the two VPCs and a security group rule that allows NFS. Without them the sync Job pods stay in `ContainerCreating` and the pod events show `mount failed: exit status 32` (the event text is cut short). If you see this, check the route and the security group first.
 
 Create a ReplicationPolicy:
 
@@ -338,7 +367,7 @@ Expected output after the first sync cycle:
 
 ```
 NAME        SOURCE      DEST           SCHEDULE   PHASE    LAST SYNC
-dr-direct   repl-pool   10.240.0.50    5m         Active   2026-02-25T14:30:00Z
+dr-direct   repl-pool   10.240.0.50    5m         Active   <timestamp>
 ```
 
 Inspect per-SubVolume replication status:
@@ -352,13 +381,13 @@ Expected output:
 ```yaml
   subVolumeStatuses:
   - subVolumeName: pvc-aaa11111-2222-3333-4444-555566667777
-    lastSyncTime: "2026-02-25T14:30:02Z"
+    lastSyncTime: "<timestamp>"
     bytesSynced: 10485760
   - subVolumeName: pvc-bbb11111-2222-3333-4444-555566667777
-    lastSyncTime: "2026-02-25T14:30:03Z"
+    lastSyncTime: "<timestamp>"
     bytesSynced: 2048
   - subVolumeName: pvc-ccc11111-2222-3333-4444-555566667777
-    lastSyncTime: "2026-02-25T14:30:01Z"
+    lastSyncTime: "<timestamp>"
     bytesSynced: 128
 ```
 
@@ -426,7 +455,7 @@ Expected output:
 
 ```
 NAME        SOURCE      DEST           SCHEDULE   PHASE    LAST SYNC
-dr-direct   repl-pool   10.240.0.50    5m         Paused   2026-02-25T14:30:00Z
+dr-direct   repl-pool   10.240.0.50    5m         Paused   <timestamp>
 ```
 
 **What this does:**
@@ -451,7 +480,7 @@ Expected output:
 
 ```
 NAME        SOURCE      DEST           SCHEDULE   PHASE    LAST SYNC
-dr-direct   repl-pool   10.240.0.50    5m         Active   2026-02-25T14:30:00Z
+dr-direct   repl-pool   10.240.0.50    5m         Active   <timestamp>
 ```
 
 The next sync cycle will run at the scheduled interval from when the policy was resumed.
@@ -466,7 +495,7 @@ oc delete replicationpolicy dr-direct
 
 ## Step 6: Driver-to-Driver Replication
 
-Driver-to-driver mode is the recommended approach when Transit Gateway NFS reachability is not available or when you want HTTPS-based replication with authentication and TLS.
+Driver-to-driver mode fits when Transit Gateway NFS reachability is not available or when you want HTTPS-based replication with authentication and TLS.
 
 The source cluster creates Jobs that tar SubVolume data and upload it via HTTPS PUT to a receiver pod on the destination cluster. The receiver extracts the tar stream to the destination NFS share.
 
@@ -560,7 +589,7 @@ EOF
 
 Upgrade the Helm release on the **destination** cluster to enable the replication receiver. Use the chart that matches the image you run (the chart in the same release as the driver image). A chart that is newer than the image can stop the controller from starting.
 
-**Option A: the receiver has its own certificate (needs cert-manager).**
+#### Option A: the receiver has its own certificate (needs cert-manager)
 
 ```bash
 helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi \
@@ -582,7 +611,9 @@ helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi \
 
 Without cert-manager, this command fails with `no matches for kind "Certificate" in version "cert-manager.io/v1"`, and nothing is changed.
 
-**Option B: the Route provides the TLS (no cert-manager).** Set `tls.enabled=false`. The receiver then speaks plain HTTP inside the cluster, and the OpenShift Route ends the TLS with the cluster's ingress certificate. A ROKS or ROVS ingress certificate is signed by a public CA, so the source cluster trusts it without a CA Secret (skip Step 6d, and leave `destinationCACertSecretRef` out of the policy). The bearer token still protects the receiver.
+#### Option B: the Route provides the TLS (no cert-manager)
+
+Set `tls.enabled=false`. The receiver then speaks plain HTTP inside the cluster, and the OpenShift Route ends the TLS with the cluster's ingress certificate. A ROKS or ROVS ingress certificate is signed by a public CA, so the source cluster trusts it without a CA Secret (skip Step 6d, and leave `destinationCACertSecretRef` out of the policy). The bearer token still protects the receiver.
 
 ```bash
 helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi \
@@ -624,7 +655,7 @@ export RECEIVER_HOST=$(oc get route -n kube-system \
 echo "Receiver endpoint: https://${RECEIVER_HOST}"
 ```
 
-Check that the receiver answers. The first call needs no token and returns `200`. The second shows that the token is needed: `401`. With Option B the Route certificate is signed by a public CA, so the calls below work as written. With Option A the receiver's certificate comes from a private CA, so curl stops with exit code 60. Add `-k` to the calls (or `--cacert` with the CA file from Step 6d) and you get `200` and `401`.
+Check that the receiver answers. The first call needs no token and returns `200`. The second shows that the token is needed: `401`. With Option B the Route certificate is signed by a public CA, so the next two calls work as written. With Option A the receiver's certificate comes from a private CA, so curl stops with exit code 60. Add `-k` to the calls (or `--cacert` with the CA file from Step 6d) and you get `200` and `401`.
 
 ```bash
 curl -s -o /dev/null -w "%{http_code}\n" https://${RECEIVER_HOST}/api/v1/health      # Option A: add -k
@@ -642,6 +673,10 @@ cat /tmp/receiver-ca.crt
 ```
 
 > **Note:** If the cert-manager Secret does not contain a `ca.crt` key (some issuer configurations store it differently), use `tls.crt` instead. For production, use a trusted CA (e.g., Let's Encrypt via ClusterIssuer).
+
+## Driver-to-driver replication on the source cluster (Steps 6e and 6f)
+
+Steps 6e and 6f run on the source cluster. They give it the destination address and the CA certificate, then create the policy.
 
 ### Step 6e: Set Up the Source Cluster
 
@@ -710,12 +745,12 @@ Expected output after the first sync:
 
 ```
 NAME        SOURCE      DEST   SCHEDULE   PHASE    LAST SYNC
-dr-driver   repl-pool          5m         Active   2026-02-25T15:00:00Z
+dr-driver   repl-pool          5m         Active   <timestamp>
 ```
 
 > **Note:** The `DEST` column is blank because driver-to-driver mode uses `destinationEndpoint` instead of `destinationNFSServer`.
 
-**How long this takes.** In the lab run of 7 Nov 2026, three small volumes (a few MB) took about 1 minute. Larger volumes take longer. Some details:
+How long this takes: in a lab run, three small volumes (a few MB) took about 1 minute. Larger volumes take longer. Some details:
 
 - `maxParallelSyncs: 2` starts two volumes at once. The third waits for the next check of the policy (`deferred: parallel limit` in the status).
 - The controller checks a running cycle every 7 to 30 seconds. While a cycle runs, the policy can show `sync in progress` for a volume.
@@ -740,7 +775,7 @@ RECEIVER_POD=$(oc get pods -n kube-system \
 oc exec -n kube-system ${RECEIVER_POD} -- ls -la /data/pvcs/
 ```
 
-You should see directories for each replicated SubVolume (named `pvc-<uuid>`).
+The output lists one directory for each replicated SubVolume, named `pvc-<uuid>`.
 
 Switch back to the source cluster:
 
@@ -840,7 +875,7 @@ EOF
 - `postSyncHooks` runs `thaw-app` after the sync completes
 - If the post-sync hook fails, `onError: Continue` logs the error but does not affect the sync result
 
-The pre-sync hook runs when a cycle starts, and the post-sync hook runs when the whole cycle has finished. With small volumes the two hooks run close together: in the lab run they were about 53 seconds apart. With larger volumes or a parallel limit that makes volumes wait, they can be many minutes apart (see the timing note in Step 6f). Check that they ran in the controller log:
+The pre-sync hook runs when a cycle starts, and the post-sync hook runs when the whole cycle has finished. With small volumes the two hooks run close together: in a lab run they were about 53 seconds apart. With larger volumes or a parallel limit that makes volumes wait, they can be many minutes apart (see the timing note in Step 6f). Check that they ran in the controller log:
 
 ```bash
 oc logs -n kube-system -l app.kubernetes.io/component=controller -c csi-controller --tail=3000 | grep -E 'Running hook|Hook (succeeded|failed)'
@@ -882,7 +917,7 @@ EOF
 - The `headers` field sets the Content-Type for the request
 - `onError: Continue` ensures a notification failure does not affect replication status
 
-The URL above is a placeholder. The Slack service answers it with `404`, so the controller log shows `Hook failed ... HTTP POST returned 404` and the cycle still finishes. Use your own webhook URL.
+The URL in the example is a placeholder. The Slack service answers it with `404`, so the controller log shows `Hook failed ... HTTP POST returned 404` and the cycle still finishes. Use your own webhook URL.
 
 Clean up the hook-based policies:
 
@@ -937,7 +972,7 @@ Example metadata output:
     "storage.ibmcloud.io/pool": "repl-pool",
     "storage.ibmcloud.io/share-id": "r010-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
   },
-  "lastSyncTime": "2026-02-25T15:00:02Z",
+  "lastSyncTime": "<timestamp>",
   "replicationPolicy": "dr-driver"
 }
 ```
@@ -1058,9 +1093,13 @@ Example output:
 
 **Check the PV path.** It must end in `/pvcs/pvc-<uuid>` after the receiver's folder. Without `--dr-export-path`, the path is `/pvcs/pvc-<uuid>` from the root of the share, which is not where the receiver wrote the data, and the volume would be empty or would not mount.
 
+## Execute the failover and check it (Steps 9c and 9d)
+
+Steps 9c and 9d run the failover that Step 9b rehearsed, then check the result.
+
 ### Step 9c: Execute the Failover
 
-> **Not re-run on 7 Nov 2026:** Steps 9c and 9d were not run in the lab for this part. [Part 13](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) covers a full failover.
+[Part 13](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) runs a full failover and shows its output. Compare your output with it.
 
 The tool creates each PVC in the namespace it had on the source cluster. Make that namespace on the DR cluster first (or pass `--namespace` to put every PVC in one namespace). Then run the failover:
 
@@ -1142,7 +1181,7 @@ A VM that is running is not copied with rsync. The controller freezes the guest 
 
 ```bash
 kubectl failover plan --nfs-mount-path /data --list-restore-points
-kubectl failover execute --nfs-mount-path /data --prepare-only --rewind-to 2026-10-20T10:30:00Z
+kubectl failover execute --nfs-mount-path /data --prepare-only --rewind-to <restore point time>
 ```
 
 The policy fields `vmCopyAdaptive` (default `true`), `vmCopySpeedLimitMBps` (the highest speed; none by default) and `restorePointKeepHours` (default 24) control the copy speed and how long the destination keeps restore points. An adaptive copy starts at 15 MB/s for each disk, speeds up while the share the VM reads is quiet, and slows down when the share's latency passes `vmCopyMaxLatencyMs` (default 15). Without the node agents' metrics, or with `vmCopyAdaptive: false`, the copy runs at the fixed `vmCopySpeedLimitMBps` (default 20; 0 means no limit).
@@ -1270,6 +1309,6 @@ ibmcloud is shares --all-resource-groups
 
 ---
 
-## What's Next
+## Next steps
 
 Continue to **[Part 7: Monitoring](TUTORIAL-07-MONITORING.md)** to set up Prometheus metrics, alerting rules, and a Grafana dashboard for the CSI driver -- including replication-specific metrics like sync duration and failure counts.

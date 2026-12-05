@@ -1,0 +1,31 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "How the File Pool CSI driver is secured",
+ "frames": [
+  {"id": "cluster", "type": "cloud", "label": "OpenShift or Kubernetes cluster", "x": 40, "y": 170, "w": 880, "h": 450},
+  {"id": "vpcframe", "type": "vpc", "label": "IBM Cloud VPC", "x": 960, "y": 170, "w": 440, "h": 450}
+ ],
+ "nodes": [
+  {"id": "secret", "icon": "KubernetesSecret", "label": "API key\nstorage-secret-sidecar", "x": 80, "y": 250, "new": true, "callout": 1},
+  {"id": "ctl", "icon": "KubernetesDeployment", "label": "Controller\nnon-root, least-privilege RBAC", "x": 400, "y": 250, "new": true, "callout": 2},
+  {"id": "api", "icon": "IBMCloud", "label": "VPC API", "x": 1040, "y": 250},
+  {"id": "node", "icon": "KubernetesDaemonSet", "label": "Node agent\nroot, privileged", "x": 80, "y": 450, "new": true, "callout": 3},
+  {"id": "recv", "icon": "KubernetesPod", "label": "Replication receiver\nbearer token", "x": 640, "y": 345, "new": true, "callout": 5},
+  {"id": "share", "icon": "FileStorage", "label": "VPC file share\nsecurity group TCP 2049", "x": 1180, "y": 450, "new": true, "callout": 4}
+ ],
+ "edges": [
+  {"from": "secret", "to": "ctl", "label": "injected", "exit": "right", "entry": "left"},
+  {"from": "ctl", "to": "api", "label": "calls with the API key", "exit": "right", "entry": "left"},
+  {"from": "node", "to": "share", "label": "NFS, not encrypted", "exit": "right", "entry": "left"}
+ ],
+ "legend": [
+  "Bold: a security control described in this page. Grey: the VPC API the controller calls.",
+  "1  Security Design: secret isolation",
+  "2  Security Design: leader election, least-privilege RBAC, path validation",
+  "3  Pod Security Standards: which workloads run as root",
+  "4  VPC Security Groups and NFS Encryption in Transit",
+  "5  Replication Receiver Transport"
+ ],
+ "legend_width": 560
+}
