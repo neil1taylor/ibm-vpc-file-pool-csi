@@ -1,32 +1,53 @@
-# Part 14: Restore a Snapshot in the Console
+# Restore a File Pool CSI snapshot in the OpenShift console
+
+Make a snapshot of a File Pool CSI volume in the OpenShift console, change the volume, restore the snapshot to a new PVC without YAML and check the data.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 8: Migration and Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | **Part 14**
 
-Make a snapshot of a volume in the OpenShift console, change the volume, and restore the snapshot to a new PVC without writing any YAML. Then check the data in the new PVC. The words snapshot and restore are defined in [CONTEXT.md](CONTEXT.md).
+This page takes about 10 minutes. The screenshots show the namespace `tutc-console` and the StorageClass `tutc-data`, where the steps say `pool-tutorial-console` and `ibm-vpc-file-pool`. Use the names of your own cluster.
 
-**Time:** about 10 minutes.
-**Status:** this page was run end to end on the DR lab (rovslab-dr-eude, 5 November 2026, driver v0.17.1), and again in the console on the production lab (8 November 2026, driver v0.19.4). The second run changed no step: the restored claim held `before` and not `new-file`. The screenshots and the output below are from the first run. The screenshots show the namespace `tutc-console` and the StorageClass `tutc-data`, where the steps say `pool-tutorial-console` and `ibm-vpc-file-pool`. Use the names of your own cluster.
-**Scope:** this page restores a **snapshot**, which stays on the same share as its volume. The console has a Backups tab for backups. To back up, restore and delete backups in the console, see [Part 16](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md). To do the same with `kubectl backup`, see [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md).
+This page restores a snapshot, which stays on the same share as its volume. The console has a Backups tab for backups. To back up, restore and delete backups in the console, see [Part 16](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md). To do the same with `kubectl backup`, see [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md).
 
-![A snapshot of a volume stays on the same share, and a restore makes a new PVC from it](images/tutorial-14-console-restore.drawio.svg)
+![Diagram: a snapshot of a volume stays on the same share, and a restore makes a new PVC from it](images/tutorial-14-console-restore.drawio.svg)
+
+[Download the diagram](images/tutorial-14-console-restore.drawio.svg) to open and edit it in draw.io.
+
+By the end of this tutorial you will have:
+
+- Made a snapshot of a volume in the console.
+- Restored the snapshot to a new PVC from the Snapshots tab.
+- Checked that the new PVC holds the data from the time of the snapshot.
+
+## Terms used in this tutorial
+
+- **Snapshot**: a point-in-time copy of a volume, kept on the same share as the volume. [CONTEXT.md](CONTEXT.md#snapshot) defines it.
+- **Restore**: making a new PVC from a snapshot. A restore never replaces an existing volume.
+- **PVC**: PersistentVolumeClaim, a request for a volume that the driver serves from a pool.
+- **StorageClass**: the Kubernetes object that names the driver and pool a PVC uses.
+- **VolumeSnapshot**: the Kubernetes object that represents a snapshot. The driver keeps its own `Snapshot` record for each one.
+- **Console plugin**: the part of the driver that adds **IBM VPC File Pools** to the OpenShift console.
 
 ---
 
-## Prerequisites
+## Before you begin
 
-- The console plugin is on. In the chart it is `consolePlugin.enabled` (the default). In the console, the menu **Storage** shows **IBM VPC File Pools**. See [Part 8](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) if it does not.
+You need:
+
+- The console plugin turned on. In the chart it is `consolePlugin.enabled` (the default). In the console, the menu **Storage** shows **IBM VPC File Pools**. See [Part 8](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) if it does not.
+- A pool and a StorageClass, and a VolumeSnapshotClass for the driver (the chart makes `ibm-vpc-file-pool`). See [Part 1](TUTORIAL-01-POOL-CREATION.md).
+- `oc`, to write and read files. You can do those steps in the console terminal instead.
 
 ![The Storage menu lists IBM VPC File Pools](images/tutorial-14-storage-menu.png)
 
 The page opens on the **Overview** tab. The other tabs are **Pools**, **SubVolumes**, **Snapshots**, **Replication**, **Backups**, **Monitoring** and **PoolBench**.
 
 ![The IBM VPC File Pools page, Overview tab](images/tutorial-14-pools-overview.png)
-- A pool and a StorageClass, and a VolumeSnapshotClass for the driver (the chart makes `ibm-vpc-file-pool`). See [Part 1](TUTORIAL-01-POOL-CREATION.md).
-- `oc`, to write and read files. You can do those steps in the console terminal instead.
 
 ---
 
 ## Step 1: Make a volume with data
+
+Create a PVC and a pod that writes the file `state` with the word `before` onto it.
 
 ```bash
 export NS=pool-tutorial-console
@@ -68,7 +89,7 @@ oc exec -n ${NS} app -- cat /data/state
 
 Change `storageClassName` if your pool has another StorageClass.
 
-**Expected:** the first command prints a PodSecurity warning (the pod has no security context, and the namespace allows it). The pod is made. The last two commands print:
+The first command prints a PodSecurity warning (the pod has no security context, and the namespace allows it). The pod is made. The last two commands print:
 
 ```
 pod/app condition met
@@ -93,7 +114,7 @@ before
 
 If the page says **No snapshot class for this driver**, make a VolumeSnapshotClass first (the chart makes one when `volumeSnapshotClass.create` is true).
 
-**Expected:** the console opens the page of the `VolumeSnapshot` `app-data-before`. Its status is **Ready** after a few seconds, with size 1 GiB.
+The console opens the page of the `VolumeSnapshot` `app-data-before`. Its status is **Ready** after a few seconds, with size 1 GiB.
 
 ![The VolumeSnapshot page shows Ready](images/tutorial-14-snapshot-created.png)
 
@@ -116,12 +137,14 @@ app-data-before   true         app-data                            1Gi          
 
 ## Step 3: Change the volume
 
+Overwrite `state` and add `new-file`. The snapshot does not contain these changes.
+
 ```bash
 oc exec -n ${NS} app -- bash -c 'echo after > /data/state; echo new > /data/new-file'
 oc exec -n ${NS} app -- cat /data/state
 ```
 
-**Expected:** `after`.
+The output is `after`.
 
 ---
 
@@ -150,9 +173,9 @@ The form has defaults:
 
 3. Leave the defaults and choose **Restore**.
 
-If a VM uses the source claim, the form shows a warning. The warning says the snapshot may be a plain file copy that does not boot. That text is older than the driver. A snapshot of a running VM's disk is now a QEMU copy or an instant snapshot. Check `status.consistency` of the `Snapshot` (`FileSystemConsistent` is best) before you rely on it.
+If a VM uses the source claim, the form shows a warning. The warning says the snapshot may be a plain file copy that does not boot. That text is older than the driver. A snapshot of a running VM's disk is now a QEMU copy or an instant snapshot. Check `status.consistency` of the `Snapshot` (`FileSystemConsistent` is the strongest value) before you rely on it.
 
-**Expected:** the page shows a banner. It first says **Restoring: the copy is starting**, with the line that the claim stays `Pending` until the copy ends.
+The page shows a banner. It first says **Restoring: the copy is starting**, with the line that the claim stays `Pending` until the copy ends.
 
 ![The banner while the restore starts](images/tutorial-14-restore-starting.png)
 
@@ -166,7 +189,7 @@ Check the claim:
 oc get pvc -n ${NS}
 ```
 
-**Expected:** `app-data` and `app-data-restored`, both `Bound`:
+The output lists `app-data` and `app-data-restored`, both `Bound`:
 
 ```
 NAME                STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
@@ -177,6 +200,8 @@ app-data-restored   Bound    pvc-05a88e4b-bd41-4f0a-8ee3-bad4a87e2454   1Gi     
 ---
 
 ## Step 5: Check the data
+
+Run a pod that mounts the restored PVC and prints the file.
 
 ```bash
 cat <<EOF | oc apply -n ${NS} -f -
@@ -203,7 +228,7 @@ oc wait -n ${NS} --for=jsonpath='{.status.phase}'=Succeeded pod/check --timeout=
 oc logs -n ${NS} check
 ```
 
-**Expected:** the log shows `before` and a listing with `state` only. The file `new-file` is not there, because it was made after the snapshot.
+The log shows `before` and a listing with `state` only. The file `new-file` is not there, because it was made after the snapshot.
 
 ```
 pod/check condition met
