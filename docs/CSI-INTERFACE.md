@@ -1,4 +1,14 @@
-# CSI Interface Reference
+# Implement the CSI gRPC interface in the File Pool CSI driver
+
+Look up the gRPC methods of the File Pool CSI driver: identity, controller and node services, the volume ID format, server setup and sidecar containers.
+
+## Terms used in this page
+
+- **CSI**: Container Storage Interface, the gRPC standard through which Kubernetes asks a storage driver to create, mount and delete volumes.
+- **gRPC**: the remote procedure call protocol that the CSI sidecars and kubelet use to call the driver.
+- **Sidecar**: a Kubernetes-maintained container that runs beside the driver and calls its gRPC methods, such as `csi-provisioner` and `csi-snapshotter`.
+- **Stage and publish**: staging mounts a whole file share once on a node; publishing bind-mounts one volume's subdirectory into a pod.
+- **SubVolume**: the driver's record for one volume, a subdirectory on a shared VPC file share.
 
 ## Driver Registration
 
@@ -65,7 +75,7 @@ func (d *Driver) Probe(_ context.Context, _ *csi.ProbeRequest) (*csi.ProbeRespon
 }
 ```
 
-**Plugin capabilities:**
+### Plugin capabilities
 
 | Capability | Purpose |
 |-----------|---------|
@@ -95,7 +105,7 @@ func (d *Driver) ControllerGetCapabilities(_ context.Context, _ *csi.ControllerG
 }
 ```
 
-**Advertised capabilities:**
+#### Advertised capabilities
 
 | Capability | Purpose |
 |-----------|---------|
@@ -300,7 +310,7 @@ func (d *Driver) createVolumeFromSnapshot(ctx context.Context, req *csi.CreateVo
 }
 ```
 
-**Error mapping:**
+##### Error mapping for CreateVolume from a snapshot
 
 | Pool Error | gRPC Code | Meaning |
 |-----------|-----------|---------|
@@ -361,7 +371,7 @@ func (d *Driver) createVolumeFromClone(ctx context.Context, req *csi.CreateVolum
 
 **StorageClass parameters for cloning:** none. Earlier versions had a synchronous path for small volumes, controlled by `cloneSyncThresholdGB`; it was removed because the controller has no NFS access. If a StorageClass still sets `cloneSyncThresholdGB`, it is ignored.
 
-**Error mapping:**
+##### Error mapping for CreateVolume from a clone
 
 | Pool Error | gRPC Code | Meaning |
 |-----------|-----------|---------|
@@ -503,7 +513,7 @@ func (d *Driver) CreateSnapshot(ctx context.Context, req *csi.CreateSnapshotRequ
 
 **Snapshot ID format:** `{pool-name}/{share-vpc-id}/{snapshot-name}` -- reuses the same 3-part format as volume IDs.
 
-**Error mapping:**
+#### Error mapping for CreateSnapshot
 
 | Pool Error | gRPC Code | Meaning |
 |-----------|-----------|---------|
@@ -693,7 +703,7 @@ func (d *Driver) CreateVolumeGroupSnapshot(ctx context.Context, req *csi.CreateV
 
 **Group snapshot ID format:** `{pool-name}/{group-name}` -- a 2-part format (unlike the 3-part volume/snapshot IDs).
 
-**Parameters:**
+#### Parameters for CreateVolumeGroupSnapshot
 
 | Parameter | Default | Description |
 |-----------|---------|-------------|
@@ -701,7 +711,7 @@ func (d *Driver) CreateVolumeGroupSnapshot(ctx context.Context, req *csi.CreateV
 | `failurePolicy` | `Abort` | `Abort` rolls back all snapshots on first failure; `Continue` skips failed members |
 | `copyOrder` | *(empty)* | Comma-separated SubVolume names specifying the order in which snapshots are created |
 
-**Error mapping:**
+#### Error mapping for CreateVolumeGroupSnapshot
 
 | Pool Error | gRPC Code | Meaning |
 |-----------|-----------|---------|

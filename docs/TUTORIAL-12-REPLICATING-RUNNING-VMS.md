@@ -1,13 +1,44 @@
-# Part 12: Replicating Running VMs
+# Replicate running VMs to a second cluster with File Pool CSI
+
+Copy a running VM and all its disks to a second cluster while it keeps running, then check each copy shows one restore point and its consistency.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 6: Replication and Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | **Part 12** | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md)
 
-Copy a running VM with all its disks to a second cluster, while the VM keeps running. Check that every copy shows one restore point for all disks, and see which copies are file-system consistent. The words restore point, change list and receiver are defined in [CONTEXT.md](CONTEXT.md).
+**Time:** about 1 hour, most of it waiting for the first copy. The feature is Experimental. Read [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks", for the design and the lab results.
 
-**Time:** about 1 hour, most of it waiting for the first copy.
-**Status:** Experimental. Read [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks", for the design and the lab results.
+![QEMU writes a staging file, a Job sends it over HTTPS to the receiver, and the receiver applies it to the disk and keeps undo files](images/tutorial-12-vm-copy.drawio.svg)
 
-How it works, in short:
+[Download the diagram](images/tutorial-12-vm-copy.drawio.svg) to open and edit it in draw.io.
+
+Grey labels exist before the tutorial. Bold labels are created in this tutorial.
+
+1. The `ReplicationPolicy` `vm-to-dr` sets the schedule and how long restore points are kept.
+2. A Job on the source cluster sends each copy over HTTPS.
+3. The receiver on the destination cluster accepts copies that carry the token.
+4. The volume `repl-destination-data` in the pool `dr-vm-pool` holds the replicated disks.
+5. The undo files are the restore points.
+
+By the end of this tutorial you will have:
+
+- A destination pool, a receiver volume and a receiver on the destination cluster.
+- A replication policy that copies a running VM with all its disks every 15 minutes.
+- A first full copy where every disk shows the same restore point.
+- An incremental copy that sends only the changed blocks, and the restore points it adds.
+
+## Terms used in this tutorial
+
+- **Restore point**: the time of one consistent copy of all the disks of a VM. The words are defined in [CONTEXT.md](CONTEXT.md).
+- **Change list**: the record QEMU keeps of the blocks that changed since the last copy.
+- **Receiver**: the service on the destination cluster that accepts copies over HTTPS and applies them to the replicated disks.
+- **Undo file**: a file where the receiver saves the old contents of a block before it changes the block. The undo files are the restore points.
+- **QEMU**: the program that runs the VM's virtual hardware. It writes the copy.
+- **Guest agent**: `qemu-guest-agent`, the program in the guest that freezes its file systems for a consistent copy.
+- **Consistency**: `FileSystemConsistent` means the guest froze its file systems for the copy. `CrashConsistent` means it did not.
+- **cert-manager**: the Kubernetes add-on that makes the receiver's TLS certificate.
+
+## How a copy works
+
+The copy runs in five stages:
 
 1. The controller freezes the guest file systems for a short time. QEMU (the program that runs the VM) starts a copy of every disk of the VM at that one point in time. The guest thaws.
 2. QEMU writes the copy slowly, 20 MB/s for each disk by default, so the VM keeps its speed.
@@ -15,11 +46,7 @@ How it works, in short:
 4. QEMU keeps a change list. The next copy holds only the blocks that changed.
 5. Before the receiver changes a block, it saves the old contents in an undo file. The undo files are restore points.
 
-![QEMU writes a staging file, a Job sends it over HTTPS to the receiver, and the receiver applies it to the disk and keeps undo files](images/tutorial-12-vm-copy.drawio.svg)
-
----
-
-## Prerequisites
+## Before you begin
 
 - Two clusters, with the driver on both: the **source** (where the VM runs) and the **destination** (the DR cluster). The clusters reach each other over HTTPS. The source cluster needs no NFS route to the destination.
 - A running VM on a pool StorageClass on the source cluster, with the guest agent (`qemu-guest-agent`) running. Without the guest agent, copies are crash consistent.
@@ -56,8 +83,6 @@ src get vmi -n ${NS} ${VM} -o jsonpath='{.status.phase}{" agent="}{.status.condi
 
 **Expected:** `Running agent=True`.
 
----
-
 ## Step 1: Make the destination pool and the receiver volume
 
 On the **destination** cluster, make a pool. The receiver runs as UID 107, the same user as QEMU. Give the pool the same owner, so a failed-over VM can open its disk.
@@ -88,14 +113,14 @@ dr get filesharepool ${DR_POOL}
 
 Wait for `Ready`. A share takes a minute or two.
 
-**Expected:**
+The output shows:
 
 ```
 NAME           ZONE      PROFILE   SHARES   CAPACITY   ALLOCATED   PVCS   PHASE
 tutf-dr-pool   eu-de-2   dp2       1        500        0           0      Ready
 ```
 
- The receiver needs a volume that is big enough for all the disks you replicate, plus room for restore points:
+The receiver needs a volume that is big enough for all the disks you replicate, plus room for restore points:
 
 ```bash
 cat <<EOF | dr apply -f -
@@ -114,8 +139,6 @@ EOF
 ```
 
 The claim is `Bound` at once.
-
----
 
 ## Step 2: Start the receiver
 
@@ -175,8 +198,6 @@ src create secret generic repl-source-token -n kube-system --from-literal=token=
 
 (`base64 -d` is `base64 -D` on older macOS.)
 
----
-
 ## Step 3: Make the replication policy
 
 On the **source** cluster, make a policy for the pool that holds the VM disks. The policy copies every volume of the pool. To copy only some, add `subVolumeSelector` (see [Part 6](TUTORIAL-06-REPLICATION-AND-FAILOVER.md#step-4-direct-nfs-replication)).
@@ -203,11 +224,9 @@ EOF
 
 The fields that matter for a VM:
 
-- `vmCopyAdaptive` (default `true`) makes the copy of each disk start at 15 MB/s, speed up while the share the VM reads is quiet, and slow down when the share's average latency passes `vmCopyMaxLatencyMs` (default 15 ms). `vmCopySpeedLimitMBps` sets the highest speed; by default there is none. With `vmCopyAdaptive: false` it is the fixed speed instead (default 20; `0` means no limit). At 20 MB/s a VM kept 93% of its write speed in a lab test. The copy counts empty space too, so a first copy of a large disk takes long.
+- `vmCopyAdaptive` (default `true`) makes the copy of each disk start at 15 MB/s, speed up while the share the VM reads is quiet, and slow down when the share's average latency passes `vmCopyMaxLatencyMs` (default 15 ms). `vmCopySpeedLimitMBps` sets the highest speed; by default there is none. With `vmCopyAdaptive: false` it is the fixed speed instead (default 20; `0` means no limit). At 20 MB/s a VM kept 93% of its write speed in a measured run. The copy counts empty space too, so a first copy of a large disk takes long.
 - `restorePointKeepHours` is how long the destination keeps earlier restore points. It is `24` by default. The disk uses more space the more the VM writes.
 - `schedule` is how often a new copy starts.
-
----
 
 ## Step 4: Watch the first copy
 
@@ -230,19 +249,15 @@ The phase of a copy is `Copying` while QEMU writes the staging file, and `Sendin
 **Expected after the first copy:** every disk of the VM has the same `copyRestorePoint`, `consistency` is `FileSystemConsistent`, and `vmCopy` is empty (`null` in the output).
 
 ```
-{"sv":"pvc-65968d12-062","phase":null,"restorePoint":"2026-11-05T08:17:15Z","consistency":"FileSystemConsistent","err":null}
-{"sv":"pvc-fbe4c104-cd1","phase":null,"restorePoint":"2026-11-05T08:17:15Z","consistency":"FileSystemConsistent","err":null}
+{"sv":"pvc-65968d12-062","phase":null,"restorePoint":"08:17:15Z","consistency":"FileSystemConsistent","err":null}
+{"sv":"pvc-fbe4c104-cd1","phase":null,"restorePoint":"08:17:15Z","consistency":"FileSystemConsistent","err":null}
 ```
 
-In the lab a 20 GiB root disk and a 2 GiB data disk (about 2 GB used) took 11 minutes in all. In another run, a 12 GiB root disk and a 3 GiB data disk took about 8 minutes, with one restore point for both disks.
-
-Plan on this: in a lab test, a 12 GiB root disk and a 2 GiB data disk took 10 minutes to copy at 20 MB/s, and 4 more minutes to send. The first status can appear several minutes after you create the policy.
+A 20 GiB root disk and a 2 GiB data disk (about 2 GB used) took 11 minutes in all. A 12 GiB root disk and a 3 GiB data disk took about 8 minutes, with one restore point for both disks. The first status can appear several minutes after you create the policy.
 
 > **If a copy fails,** the status shows it: `lastError` of the disk says `apply Job failed for <volume> (<reason>)`, for example when the receiver was restarted during the upload. The next cycle starts a new copy by itself. A receiver that was killed while it stored records cuts away the damaged end of its upload record, and the Job resumes. You do not need to clean up. To see why a Job failed, read the log of its pod while it runs: `src logs -n kube-system <pod>`.
 
 `consistency` can also be `CrashConsistent`. Then `consistencyReason` says why, for example that the guest agent did not answer. A VM that starts from a crash consistent copy may need a file-system check, as after a power loss.
-
----
 
 ## Step 5: Watch an incremental copy and the restore points
 
@@ -253,18 +268,16 @@ KUBECONFIG=${SRC_KUBECONFIG} virtctl ssh -n ${NS} cloud-user@vmi/${VM} -i <key> 
 src get replicationpolicy vm-to-dr -o json | jq -c '.status.subVolumeStatuses[] | {sv: .subVolumeName[0:16], restorePoint: .copyRestorePoint, bytes: .bytesSynced, points: .restorePoints, oldest: .oldestRestorePoint}'
 ```
 
-Change `cloud-user` to the user of your guest image. Set the cluster with the `KUBECONFIG` variable, as above. With `virtctl ssh --kubeconfig ...` the connection helper reads the default kubeconfig instead, and the command fails with `virtualmachineinstance ... "my-vm" not found`. If `ssh` says `Too many authentication failures`, add `-i <key> -t "-o IdentitiesOnly=yes"`.
+Change `cloud-user` to the user of your guest image. Set the cluster with the `KUBECONFIG` variable, as in the command. With `virtctl ssh --kubeconfig ...` the connection helper reads the default kubeconfig instead, and the command fails with `virtualmachineinstance ... "my-vm" not found`. If `ssh` says `Too many authentication failures`, add `-i <key> -t "-o IdentitiesOnly=yes"`.
 
-**Expected:** the second copy starts 15 minutes after the first and takes about a minute. It sends far less than the disk size. The numbers depend on what the guest writes, and a running guest writes all the time. In the example below the root disk sent 52690944 bytes, about the 50 MB you wrote. In another lab run, the root disk sent 115 MB and the data disk 130 MB. `restorePoints` is now `1`, and `oldestRestorePoint` is the first restore point. Each further copy adds a restore point, until `restorePointKeepHours` passes.
+**Expected:** the second copy starts 15 minutes after the first and takes about a minute. It sends far less than the disk size. The numbers depend on what the guest writes, and a running guest writes all the time. In the example output the root disk sent 52690944 bytes, about the 50 MB you wrote. In another run, the root disk sent 115 MB and the data disk 130 MB. `restorePoints` is now `1`, and `oldestRestorePoint` is the first restore point. Each further copy adds a restore point, until `restorePointKeepHours` passes.
 
 ```
-{"sv":"pvc-65968d12-062","restorePoint":"2026-11-05T08:32:15Z","bytes":null,"points":1,"oldest":"2026-11-05T08:17:15Z"}
-{"sv":"pvc-fbe4c104-cd1","restorePoint":"2026-11-05T08:32:15Z","bytes":52690944,"points":1,"oldest":"2026-11-05T08:17:15Z"}
+{"sv":"pvc-65968d12-062","restorePoint":"08:32:15Z","bytes":null,"points":1,"oldest":"08:17:15Z"}
+{"sv":"pvc-fbe4c104-cd1","restorePoint":"08:32:15Z","bytes":52690944,"points":1,"oldest":"08:17:15Z"}
 ```
 
 `bytesSynced` is empty for a disk that did not change (here the data disk). A disk of a running guest often changes a little, so you may see a number for both disks.
-
----
 
 ## What changes a copy
 
@@ -278,8 +291,6 @@ Change `cloud-user` to the user of your guest image. Set the cluster with the `K
 ## See it in the console
 
 Open the replication policy page. For each disk, it shows the restore point of the last copy and whether it is file-system or crash consistent. It also shows the restore points and the phase of a copy in progress. See [Part 8](TUTORIAL-08-MIGRATION-AND-CONSOLE.md).
-
----
 
 ## Clean up
 
@@ -306,14 +317,14 @@ dr delete secret -n kube-system repl-receiver-token
 dr delete filesharepool ${DR_POOL}
 ```
 
----
-
-## What you learned
+## Summary
 
 - A policy copies a running VM at one point in time for all disks, and sends only changed blocks after the first copy.
 - The status says which restore point a copy shows and how consistent it is.
 - The destination keeps restore points so you can start the VM from an earlier restore point.
 
-## Next
+## Next steps
+
+To remove what this tutorial made, follow [Clean up](#clean-up).
 
 - [Part 13: Failover of running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md)

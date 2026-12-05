@@ -1,6 +1,6 @@
-# Data Consistency Model
+# Understand IBM VPC File Pool CSI Data Consistency
 
-Definitive reference for understanding what this driver can and cannot guarantee about data consistency across all features: snapshots, clones, group snapshots, and cross-region DR.
+What the IBM VPC File Pool CSI Driver does and does not guarantee about data consistency for snapshots, clones, group snapshots, replication and VMs.
 
 **Audience:** Cluster operators, application developers, SREs evaluating whether their workload is safe with this driver.
 
@@ -25,7 +25,7 @@ NFS (Network File System) is a remote file access protocol. It defines operation
 - Block-level replication
 - Change journals
 
-These are filesystem features provided by local filesystems like ZFS, Btrfs, or XFS. NFS is a transport layer sitting above whatever filesystem the server uses. The server's filesystem may have these capabilities, but they are not exposed through the NFS protocol.
+These are filesystem features provided by local filesystems like ZFS, Btrfs, or XFS. NFS is a transport layer in front of whatever filesystem the server uses. The server's filesystem may have these capabilities, but they are not exposed through the NFS protocol.
 
 ### VPC File Shares Are Opaque Managed Infrastructure
 
@@ -34,7 +34,7 @@ IBM VPC file shares are fully managed NFS services. We do not have:
 - Access to the underlying block device
 - Access to the server-side filesystem
 - Administrative commands on the NFS server
-- Any API to create directory-level or file-level snapshots (the VPC API can snapshot a whole share, see below)
+- Any API to create directory-level or file-level snapshots (the VPC API can snapshot a whole share, as the next paragraph explains)
 
 The VPC API provides `CreateShare`, `DeleteShare`, `UpdateShare`, `ListShares`, and mount target management. It also has `CreateShareSnapshot`, `ListShareSnapshots` and `DeleteShareSnapshot`, but a share snapshot covers the whole share, not one volume, and IBM does not offer it for shares in `vpc` access mode. This driver does not use share snapshots: a pool share holds many volumes, so a share snapshot could not restore one volume without touching the others.
 
@@ -74,7 +74,7 @@ This is our baseline for **all** operations: snapshots, clones, group snapshots,
 
 ### Cross-File Consistency (NOT Guaranteed)
 
-If an application writes file A then file B as part of a logical operation, the copy might capture the old version of A but the new version of B (or the reverse, if `cp` reaches B first). In the first case the copy holds a mix that never existed on the volume. There is no ordering guarantee across files.
+If an application writes file A then file B as part of a logical operation, the copy can capture the old version of A but the new version of B (or the reverse, if `cp` reaches B first). In the first case the copy holds a mix that never existed on the volume. There is no ordering guarantee across files.
 
 **Why:** `cp -a` processes files in directory-listing order. The application writes in its own order. These two orders are unrelated. By the time `cp` gets to a file, it may have already been updated (capturing the new version) or may not yet have been updated (capturing the old version).
 
@@ -117,7 +117,7 @@ If the application freezes writes before the copy and thaws after, all data is c
 | Group Snapshot (Phase 4c) | Yes (per member) | No (across members) | No | Yes (with hooks) |
 | DR Replication (Phase 4d+5) | Yes | No | No | Yes (with hooks) |
 
-**Notes:**
+These notes explain the matrix:
 
 - **Snapshot and Clone** do not support quiesce hooks. The application must be manually quiesced before triggering these operations if consistency is required.
 - **Group Snapshot** supports quiesce hooks via `preSnapshotHooks` and `postSnapshotHooks` in the VolumeGroupSnapshot spec. Hooks support `exec` (pod command) and `http` (webhook callback) types. This is one of the built-in paths to application-consistent multi-PVC snapshots.
@@ -159,7 +159,7 @@ These workloads will produce corrupted, unusable copies. Do not use driver snaps
 
 | Workload | Why It Fails |
 |----------|-------------|
-| **Running VM boot/data disks** (qcow2, vmdk, raw) | Intra-file block-level inconsistency. See detailed section below. |
+| **Running VM boot/data disks** (qcow2, vmdk, raw) | Intra-file block-level inconsistency. See [VM Disk Images: Why They Are Unsafe](#vm-disk-images-why-they-are-unsafe). |
 | **Databases relying on WAL + data file relationships** | WAL and data files must be consistent with each other. Copy has no cross-file guarantee. |
 | **Any workload requiring cross-file transactional consistency** | Config + data, output + completion marker, model weights + optimizer state -- all require atomic multi-file capture. |
 | **Applications with memory-mapped files** | mmap writes may not be flushed to NFS before cp reads the file. |
@@ -204,7 +204,7 @@ This applies regardless of disk format (raw, qcow2, vmdk) and regardless of whic
 
 ## What Would Fix This
 
-The consistency limitations documented above are not bugs in this driver. They are fundamental constraints of operating on NFS without server-side snapshot support. Here is what would eliminate or mitigate each limitation:
+The consistency limitations documented in the earlier sections are not bugs in this driver. They are fundamental constraints of operating on NFS without server-side snapshot support. Here is what would eliminate or mitigate each limitation:
 
 ### IBM Adds VPC Share-Level Snapshots
 
@@ -222,7 +222,7 @@ This is the single most impactful improvement IBM could make. It would eliminate
 
 Implemented for group snapshots (Phase 4c) and DR replication (Phase 4d), with hook execution added in Phase 5. The application freezes writes before the copy and thaws after. This achieves **application consistency** at the cost of an I/O pause. Hooks support both `exec` (pod command via Kubernetes exec API) and `http` (webhook callback) execution types.
 
-**Limitations of quiesce hooks:**
+Quiesce hooks have these limitations:
 
 - Requires application support (not all apps expose freeze/thaw)
 - I/O pause duration equals the copy duration (can be minutes for large data)

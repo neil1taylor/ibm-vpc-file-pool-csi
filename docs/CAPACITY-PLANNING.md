@@ -1,6 +1,18 @@
-# Capacity Planning Guide — IBM VPC File Pool CSI Driver
+# Plan File Pool CSI capacity: pools, shares, IOPS and quota
 
-Decision framework for sizing pools, selecting profiles, and planning growth. This guide wraps the raw performance data in [PERFORMANCE-TUNING.md](PERFORMANCE-TUNING.md) into actionable sizing guidance.
+Size File Pool CSI pools for your cluster: pool count, share size, IOPS, VMs per share, VPC quota, expansion, growth and cost, with example configurations.
+
+This page turns the raw performance data in [PERFORMANCE-TUNING.md](PERFORMANCE-TUNING.md) into sizing steps.
+
+## Terms used in this page
+
+- **Pool**: a `FileSharePool` custom resource that groups VPC file shares.
+- **Share**: an IBM Cloud VPC file share. Each pool holds one or more.
+- **PVC**: PersistentVolumeClaim, a volume request that the driver serves from a pool.
+- **IOPS**: input/output operations per second, the speed limit a share gives its PVCs.
+- **dp2**: the only VPC file share profile. You set its IOPS with `spec.iops`.
+- **Blast radius**: how many PVCs a single share failure affects.
+- **Knee**: the VM count at which users first notice slowness (defined in the measured section).
 
 ---
 
@@ -18,7 +30,7 @@ Create separate pools for each distinct combination of:
 
 | Dimension | When to Separate | Example |
 |-----------|-----------------|---------|
-| **Trust boundary** | Different teams that should not share NFS storage | `team-a-pool`, `team-b-pool` |
+| **Trust boundary** | Different teams that do not share NFS storage | `team-a-pool`, `team-b-pool` |
 | **Performance tier** | Workloads needing different IOPS levels | `standard-pool` (dp2), `high-iops-pool` (dp2 with a higher `spec.iops`) |
 | **Zone** | Zone-local data residency requirements | `us-south-1-pool`, `us-south-2-pool` |
 | **Lifecycle** | Different retention or backup policies | `persistent-pool`, `ephemeral-pool` |
@@ -47,7 +59,7 @@ Example:
 | Share Size | Pros | Cons |
 |-----------|------|------|
 | 500 GB - 1 TB | Lower blast radius, faster creation, finer control | Uses more VPC quota, more management overhead |
-| 2 TB (recommended start) | Good balance of quota efficiency and blast radius | — |
+| 2 TB (starting size) | Good balance of quota efficiency and blast radius | — |
 | 4+ TB | Fewer shares, more room for growth | Higher blast radius, longer creation time |
 
 See [PERFORMANCE-TUNING.md — Share Sizing Strategy](PERFORMANCE-TUNING.md#share-sizing-strategy) for workload-specific sizing tables.
@@ -88,11 +100,11 @@ See [PERFORMANCE-TUNING.md — IOPS Planning](PERFORMANCE-TUNING.md#iops-plannin
 
 ## How Many VMs One Share Carries (Measured)
 
-These numbers come from the PoolBench performance test on the DR lab cluster. The test adds VMs to one 3,900 GB share in steps of 15, up to 90. One VM in three runs Windows Server 2022, the others CentOS Stream 9. Each VM does 30 IOPS all the time and a burst of 300 IOPS for 45 seconds every 10 minutes (70% reads, blocks of 4, 16 and 64 KiB).
+These numbers come from the PoolBench performance test on a lab cluster. The test adds VMs to one 3,900 GB share in steps of 15, up to 90. One VM in three runs Windows Server 2022, the others CentOS Stream 9. Each VM does 30 IOPS all the time and a burst of 300 IOPS for 45 seconds every 10 minutes (70% reads, blocks of 4, 16 and 64 KiB).
 
-The **knee** is the first VM count where users would notice: more than a quarter of the VMs have a p95 latency over 20 ms, a burst is slow, an I/O stalls, or the share is at its IOPS limit. **Recommended** is the largest step at or below 80% of the knee, so there is room to spare.
+The **knee** is the first VM count where users would notice: more than a quarter of the VMs have a p95 latency over 20 ms, a burst is slow, an I/O stalls, or the share is at its IOPS limit. **Safe count** is the largest step that is 80% of the knee or less, so there is room to spare.
 
-| Share IOPS | Knee | Recommended | What happened |
+| Share IOPS | Knee | Safe count | What happened |
 |---|---|---|---|
 | 3,000 | 45 VMs | 30 VMs | At 45 VMs, 91% of the VMs were slow (p95 29.8 ms). At 30 VMs none were slow (p95 1.2 ms). |
 | 10,000 | None up to 90 VMs | 90 VMs or more | No slow VMs at any step. At 90 VMs the VMs asked for 7,603 of the 10,000 IOPS IBM counts. |
@@ -160,7 +172,7 @@ If approaching the limit, consider:
 
 Controls when new shares are created:
 
-| Threshold | Risk Profile | Cost Impact | Recommended For |
+| Threshold | Risk Profile | Cost Impact | Suited to |
 |-----------|-------------|-------------|-----------------|
 | 60-70% | Conservative — large buffer for burst | Higher — shares sit partially empty | Unpredictable burst workloads (CI/CD, batch) |
 | 80% (default) | Balanced | Moderate | Most production workloads |
@@ -237,7 +249,7 @@ Savings:
   Provisioning speed: <1s vs 30-90s per PVC
 ```
 
-The savings increase as PVC sizes decrease below the 10 GB VPC minimum.
+The savings increase as PVC sizes get smaller than the 10 GB VPC minimum.
 
 ### Cost Variables
 

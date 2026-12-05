@@ -1,24 +1,42 @@
-# Part 16: Backups, Clones and Replication Setup in the Console
+# Back up and replicate File Pool CSI volumes in the console
+
+Use the OpenShift console to back up a File Pool CSI volume on a schedule, restore and delete its backups, clone a volume and set up a replication receiver.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 10: Backup and Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 14: Restore a Snapshot in the Console](TUTORIAL-14-CONSOLE-RESTORE.md) | **Part 16**
 
-Do three jobs in the OpenShift console, with no YAML. First, back up a volume on a schedule, restore it, and delete its backups. Second, clone a volume to a new PVC. Third, set up a replication receiver: paste its token and certificate, let the console make the Secrets, and check the connection. The words backup, restore point and snapshot pool are defined in [CONTEXT.md](CONTEXT.md).
+This page does three jobs in the console with no YAML. Steps 1 to 5 back up a volume on a schedule, restore it and delete its backups. Step 6 clones a volume to a new PVC. Steps 7 to 9 set up a replication receiver: paste its token and certificate, let the console make the Secrets, and check the connection. Backups are Experimental ([BACKUP-RECOVERY.md](BACKUP-RECOVERY.md)). Steps 1 to 6 take about 35 minutes, most of it waiting for the second backup. Steps 7 to 9 need a second cluster.
 
-![A backup policy selects a volume, copies it into the snapshot pool, and a restore makes a new volume](images/tutorial-16-backup-and-restore.drawio.svg)
+![Diagram: a backup policy selects a volume, copies it into the snapshot pool, and a restore makes a new volume](images/tutorial-16-backup-and-restore.drawio.svg)
 
-**Time:** about 35 minutes for parts A and B, most of it waiting for the second backup. Part C needs a second cluster.
-**Status:** backups are Experimental ([BACKUP-RECOVERY.md](BACKUP-RECOVERY.md)). Parts A and B (Steps 1 to 10) were run again in the console of the DR lab on 5 November 2026 (driver v0.17.1, OpenShift 4.21). The screenshots and the output of those steps are from that run, except the restore form, its confirm box and result, the delete box and the Backups list, which were taken again on the production lab on 8 November 2026 (driver v0.19.4, with the name "restore point"; those show the namespace `pool-tutorial-backup`). They show the namespace `tutc-backup`, the pools `tutc-data` and `tutc-backups` and the policy `tutc-console`, where the text says `pool-tutorial-backup`, `tut-data`, `tut-backups` and `tut-console`. Use the names of your own cluster. Part C was run on 24 October 2026 (driver v0.14.1) with a second cluster, and has not been run again.
-**Scope:** the console does not run `kubectl backup cos-setup`. Part A shows what the COS tab does and links to the commands.
+[Download the diagram](images/tutorial-16-backup-and-restore.drawio.svg) to open and edit it in draw.io.
+
+The console does not run `kubectl backup cos-setup`. The section "Send backups to COS" shows what the COS tab does and links to the commands. The screenshots show the namespace `tutc-backup`, the pools `tutc-data` and `tutc-backups` and the policy `tutc-console`, where the text says `pool-tutorial-backup`, `tut-data`, `tut-backups` and `tut-console`. Use the names of your own cluster.
+
+By the end of this tutorial you will have:
+
+- Created a backup policy in the console, read its status, suspended it and resumed it.
+- Restored a volume from a backup to a new PVC, and deleted the backups of a volume.
+- Cloned a volume to a new PVC.
+- Set up a replication receiver from the console and checked the connection.
+
+## Terms used in this tutorial
+
+- **Backup policy**: a `BackupPolicy` object that selects volumes by label and copies them to a snapshot pool on a schedule.
+- **Snapshot pool**: a pool that holds backups and no workload volumes. [CONTEXT.md](CONTEXT.md) defines it.
+- **Restore point**: one backup of a volume, at one time. A restore can go back to any restore point that has not passed the keep time.
+- **Clone**: a new PVC with a copy of the data of another PVC.
+- **Replication receiver**: a pod on the destination cluster that takes the data of a replication policy over HTTPS.
+- **COS**: IBM Cloud Object Storage, where a policy can also export its backups, encrypted.
 
 ---
 
-## Prerequisites
+## Before you begin
 
 - The console plugin is on. In the console, the menu **Storage** shows **IBM VPC File Pools** ([Part 8](TUTORIAL-08-MIGRATION-AND-CONSOLE.md)).
-- The data pool, the snapshot pool and the labelled volume of [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md), Steps 1 to 3. They give you the namespace `pool-tutorial-backup`, the pools `tut-data` and `tut-backups`, and the PVC `files` with the label `backup=yes`. The steps below use those names.
+- The data pool, the snapshot pool and the labelled volume of [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md), Steps 1 to 3. They give you the namespace `pool-tutorial-backup`, the pools `tut-data` and `tut-backups`, and the PVC `files` with the label `backup=yes`. The steps use those names.
 - `oc`, to check the results. You can use the console terminal instead.
 - Your login may create `BackupPolicy` and `BackupRestore` objects. Without the right, the console switches the button off, names the missing right and shows YAML for an administrator.
-- For part C only: a second cluster with a running replication receiver ([Part 6](TUTORIAL-06-REPLICATION-AND-FAILOVER.md), Step 6a to 6c).
+- For Steps 7 to 9 only: a second cluster with a running replication receiver ([Part 6](TUTORIAL-06-REPLICATION-AND-FAILOVER.md), Step 6a to 6c).
 
 ```bash
 export NS=pool-tutorial-backup
@@ -26,7 +44,7 @@ export POLICY=tut-console
 oc get pvc -n ${NS} files --show-labels
 ```
 
-**Expected:** `files` is `Bound` and has the label `backup=yes`.
+`files` is `Bound` and has the label `backup=yes`.
 
 ```
 NAME    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   LABELS
@@ -35,17 +53,13 @@ files   Bound    pvc-4d09c6ec-845e-4ea5-b836-bdb426d0da8d   1Gi        RWX      
 
 ---
 
-# Part A: Backups
+## Step 1: Create a backup policy
 
-## Step 1: Open the Backups tab
-
-Open **Storage**, then **IBM VPC File Pools**, then the **Backups** tab. The list is empty, and says "No BackupPolicies found". The page has the button **Create BackupPolicy**, and a link **Restore from COS** (see Step 8).
+A backup policy selects volumes by label and copies them to the snapshot pool on a schedule. Open **Storage**, then **IBM VPC File Pools**, then the **Backups** tab. The list is empty, and says "No BackupPolicies found". The page has the button **Create BackupPolicy**, and a link **Restore from COS** (see "Send backups to COS").
 
 ![The Backups tab with no policy](images/tutorial-16-backups-empty.png)
 
----
-
-## Step 2: Make a policy with the form
+Then make the policy with the form.
 
 1. Choose **Create BackupPolicy**. The form opens with the blue box about the 85% limit.
 
@@ -61,7 +75,7 @@ Open **Storage**, then **IBM VPC File Pools**, then the **Backups** tab. The lis
 | **Keep for** | `48h`. The box starts with `7d`. The links under the box (**1 day**, **7 days**, **30 days**) fill it in. The least is 1 hour. |
 | **Labels** | Key `backup`, value `yes`, then **Add label**. A policy with no labels is refused. |
 | **Namespaces** | `pool-tutorial-backup`. Empty means all namespaces, so on a cluster where other namespaces have volumes with the same label, enter the namespace. |
-| **VM copy highest speed (MB/s per disk)** | Leave it at `0` (no limit). It matters only for VM disks. A yellow box above it says that the VM copy is not supported by Red Hat. |
+| **VM copy highest speed (MB/s per disk)** | Leave it at `0` (no limit). It matters only for VM disks. A yellow box over it says that the VM copy is not supported by Red Hat. |
 | **Suspend** | Leave it off. The tick box **Suspend: make no new backups (existing backups stay)** makes a policy that starts suspended. |
 
 3. Look under **Labels**. After you choose **Add label**, a line counts the claims that match. It says `1 claim matches.` If it says `No claim matches yet. Check the labels.`, the label is wrong.
@@ -72,7 +86,7 @@ Open **Storage**, then **IBM VPC File Pools**, then the **Backups** tab. The lis
 
 The form checks the same limits as the admission webhook. If the webhook still refuses the policy, the page shows its message under **Creation failed**.
 
-**Expected:** the page of the policy opens. Its **Phase** shows `Unknown` for up to 20 seconds, then `Active`.
+The page of the policy opens. Its **Phase** shows `Unknown` for up to 20 seconds, then `Active`.
 
 ![The policy page just after Create, Phase Unknown](images/tutorial-16-policy-created.png)
 
@@ -82,7 +96,7 @@ Check from a terminal:
 oc get backuppolicy ${POLICY}
 ```
 
-**Expected:** `PHASE` is `Active`.
+`PHASE` is `Active`.
 
 ```
 NAME           POOL           SCHEDULE   KEEP   PHASE    VOLUMES
@@ -92,7 +106,7 @@ tutc-console   tutc-backups   5m         48h    Active   1
 
 ---
 
-## Step 3: Read the list and the policy page
+## Step 2: Read the policy page and suspend the policy
 
 Go back to the **Backups** tab. The list has one row for each policy, with these columns:
 
@@ -107,9 +121,9 @@ Go back to the **Backups** tab. The list has one row for each policy, with these
 
 ![The Backups list with one policy](images/tutorial-16-backups-list.png)
 
-When a policy is in the `Error` phase because its snapshot pool is more than 85% full, a red banner above the table says so and links to the pool.
+When a policy is in the `Error` phase because its snapshot pool is more than 85% full, a red banner over the table says so and links to the pool.
 
-Open the policy. The **Overview** tab shows the settings (**Snapshot Pool**, **Schedule**, **Keep**, **Volumes picked by label**, **Namespaces**, **VM Copy Speed Limit**, **Export to COS**). Below them is a table with one row for each volume:
+Open the policy. The **Overview** tab shows the settings (**Snapshot Pool**, **Schedule**, **Keep**, **Volumes picked by label**, **Namespaces**, **VM Copy Speed Limit**, **Export to COS**). The page also has a table with one row for each volume:
 
 | Column | Meaning |
 |--------|---------|
@@ -122,15 +136,11 @@ Open the policy. The **Overview** tab shows the settings (**Snapshot Pool**, **S
 | **Error** | The last error, or `-`. |
 | **Export** | The COS state of the volume. |
 
-**Expected:** the table has one row, `pool-tutorial-backup/files`. Its **Consistency** is `File copy` once the first backup ends. The first backup takes as long as the first copy: for this 1 GiB volume, the list showed a **Last Backup** of a few seconds about 30 seconds after the policy was made. A new backup is made every 5 minutes.
+The table has one row, `pool-tutorial-backup/files`. Its **Consistency** is `File copy` once the first backup ends. The first backup takes as long as the first copy: for this 1 GiB volume, the list showed a **Last Backup** of a few seconds about 30 seconds after the policy was made. A new backup is made every 5 minutes.
 
 ![The policy page: settings, and the table of volumes](images/tutorial-16-policy-volumes.png)
 
 Until the second backup ends, **Oldest Backup** and **Restore Points** show `-`. After it, **Oldest Backup** shows a time (`8m` in the picture) and **Restore Points** reaches `1`.
-
----
-
-## Step 4: Suspend and resume the policy
 
 Suspend stops new backups. The backups that exist stay.
 
@@ -138,23 +148,23 @@ Suspend stops new backups. The backups that exist stay.
 
 ![The policy page, Phase Active, with the button Suspend](images/tutorial-16-policy-active.png)
 
-**Expected:** **Phase** is `Suspended`, and the page shows an information box **Backups are suspended**. The button now reads **Resume**. The phase can take up to 30 seconds to change on the page, so wait before you click again.
+**Phase** is `Suspended`, and the page shows an information box **Backups are suspended**. The button now reads **Resume**. The phase can take up to 30 seconds to change on the page, so wait before you click again.
 
 ![The policy page, Suspended](images/tutorial-16-policy-suspended.png)
 
 2. Choose **Resume**.
 
-**Expected:** **Phase** is `Active` again. On the DR lab, the page took about 25 seconds to show it.
+**Phase** is `Active` again. The page took about 25 seconds to show it.
 
 The same menu has **View Details**, **Edit** and **Delete**. **Edit** opens the same form, with the name switched off.
 
 ---
 
-## Step 5: Restore a volume with the Restore form
+## Step 3: Restore a volume with the Restore form
 
 A restore makes a new PVC. It never writes over a volume that exists.
 
-1. On the policy page, open the menu (the three dots) of the row `pool-tutorial-backup/files` and choose **Restore**. The menu also has **Delete backups** (Step 7) and **Browse files**.
+1. On the policy page, open the menu (the three dots) of the row `pool-tutorial-backup/files` and choose **Restore**. The menu also has **Delete backups** (Step 5) and **Browse files**.
 
 ![The menu of a volume row](images/tutorial-16-volume-row-menu.png)
 
@@ -162,7 +172,7 @@ The page is called **Restore from a backup**. The fields:
 
 | Field | Default and notes |
 |-------|-------------------|
-| **Volume** | The volume you chose. A volume that is gone is listed too, with `(no longer backed up)`, until its backups pass the keep time. A line below shows the newest backup (`The newest backup is from <time>Z.`), or, with two or more backups, the oldest and the newest (`Backups from <time>Z to <time>Z.`). The times are in UTC. |
+| **Volume** | The volume you chose. A volume that is gone is listed too, with `(no longer backed up)`, until its backups pass the keep time. A line under the field shows the newest backup (`The newest backup is from <time>Z.`), or, with two or more backups, the oldest and the newest (`Backups from <time>Z to <time>Z.`). The times are in UTC. |
 | **Latest backup** / **At a restore point** | **Latest backup** is on. With **At a restore point**, a **Restore point** field appears, with the format `dd/mm/yyyy, hh:mm`. Choose a time in your time zone. The restore uses the newest backup at or before it. The page refuses a time before the oldest backup. |
 | **Namespace** | The namespace of the backed-up claim. |
 | **New claim name** | `files-restored`. The page refuses a name that exists. |
@@ -175,7 +185,7 @@ The page is called **Restore from a backup**. The fields:
 
 ![The confirm box](images/tutorial-16-restore-confirm.png)
 
-**Expected:** a banner follows the restore. It starts with `Restoring: the request is starting`, and the line `The driver has not started the restore yet. The new claim files-restored cannot be used until the restore is done.` The driver started the restore after about 10 seconds.
+A banner follows the restore. It starts with `Restoring: the request is starting`, and the line `The driver has not started the restore yet. The new claim files-restored cannot be used until the restore is done.` The driver started the restore after about 10 seconds.
 
 ![The banner while the restore starts](images/tutorial-16-restore-starting.png)
 
@@ -192,7 +202,7 @@ oc get backuprestore
 oc get pvc -n ${NS}
 ```
 
-**Expected:** one `BackupRestore` with `PHASE` `Done`, and the PVC `files-restored`:
+The output shows one `BackupRestore` with `PHASE` `Done`, and the PVC `files-restored`:
 
 ```
 NAME                   POLICY         SOURCE   TARGET           PHASE
@@ -204,7 +214,9 @@ files-restored   Bound    pvc-706ad9ab-2875-4697-b9ff-c7ec81f31aa5   1Gi        
 
 ---
 
-## Step 6: Check the restored data
+## Step 4: Check the restored data
+
+Run a pod that mounts the restored claim and prints its files.
 
 ```bash
 cat <<EOF | oc apply -n ${NS} -f -
@@ -232,7 +244,7 @@ oc wait -n ${NS} --for=jsonpath='{.status.phase}'=Succeeded pod/files-check --ti
 oc logs -n ${NS} files-check
 ```
 
-**Expected:** the output is `first`, then a listing with `a`, `keep` and `written`. A pod that mounts the new claim does not start until the restore ends.
+The output is `first`, then a listing with `a`, `keep` and `written`. A pod that mounts the new claim does not start until the restore ends.
 
 ```
 pod/files-check condition met
@@ -242,15 +254,15 @@ keep
 written
 ```
 
-To restore an earlier restore point, repeat Step 5 and choose **At a restore point**. The line under **Volume** shows the oldest and the newest backup. Enter a time in your own time zone. The **Restore point** box stays red until you enter a time (`Choose a time, or restore the latest backup.`). It also turns red for a time before the oldest backup (`This is before the oldest backup (<time>Z). Choose a later time.`). The **New claim name** box turns red when the claim exists already (`A claim with this name already exists in the namespace. A restore never writes over a volume: choose a new name.`), so choose another name.
+To restore an earlier restore point, repeat Step 3 and choose **At a restore point**. The line under **Volume** shows the oldest and the newest backup. Enter a time in your own time zone. The **Restore point** box stays red until you enter a time (`Choose a time, or restore the latest backup.`). It also turns red for a time before the oldest backup (`This is before the oldest backup (<time>Z). Choose a later time.`). The **New claim name** box turns red when the claim exists already (`A claim with this name already exists in the namespace. A restore never writes over a volume: choose a new name.`), so choose another name.
 
 ![At a restore point, with a time before the oldest backup and a name already used](images/tutorial-16-restore-at-a-restore-point.png)
 
-Now choose a time between the oldest and the newest backup, for example the time of the first backup plus two minutes, and a new name such as `files-earlier`. The confirm box names the backup it uses as `at or before <time>Z`. When the restore ends, mount the new claim as in the pod above, and the data is that of the older backup: `/data/a/1` says `first` and the file `extra`, which you added later, is not there.
+Now choose a time between the oldest and the newest backup, for example the time of the first backup plus two minutes, and a new name such as `files-earlier`. The confirm box names the backup it uses as `at or before <time>Z`. When the restore ends, mount the new claim as in Step 4, and the data is that of the older backup: `/data/a/1` says `first` and the file `extra`, which you added later, is not there.
 
 ---
 
-## Step 7: Delete the backups of a volume
+## Step 5: Delete the backups of a volume
 
 **Delete backups** is the only destructive action of the Backups tab. It removes all backups of one volume, for good. The volume itself is not touched.
 
@@ -258,19 +270,19 @@ First see the refusal. The policy still backs up `files`, so:
 
 1. On the policy page, open the menu of the row `pool-tutorial-backup/files` and choose **Delete backups**.
 
-**Expected:** the box is called **Delete backups of pool-tutorial-backup/files**. It shows a warning, **The backups of this volume cannot be removed now**, and the text `Policy tut-console still backs up pool-tutorial-backup/files: remove the label that selects it, or delete the policy, wait for the next backup cycle, then try again.` Nothing starts. Close the box.
+The box is called **Delete backups of pool-tutorial-backup/files**. It shows a warning, **The backups of this volume cannot be removed now**, and the text `Policy tut-console still backs up pool-tutorial-backup/files: remove the label that selects it, or delete the policy, wait for the next backup cycle, then try again.` Nothing starts. Close the box.
 
 ![The refusal](images/tutorial-16-delete-refused.png)
 
 The box also refuses while a restore of the volume has not ended. The text is `Restore <name> of <claim> has not ended; wait for it, then try again.`
 
-Now stop the policy from backing up the volume. Remove the label, and wait for the controller to notice. On the DR lab it took about one minute:
+Now stop the policy from backing up the volume. Remove the label, and wait for the controller to notice. It took about one minute:
 
 ```bash
 oc label pvc -n ${NS} files backup-
 ```
 
-**Expected:** after about a minute, reload the page. The row of the volume says `No longer backed up, kept until <date>` (the date is the keep time from now).
+After about a minute, reload the page. The row of the volume says `No longer backed up, kept until <date>` (the date is the keep time from now).
 
 ![The row says No longer backed up](images/tutorial-16-no-longer-backed-up.png)
 
@@ -285,7 +297,7 @@ oc label pvc -n ${NS} files backup-
 
 5. Choose **Delete backups**.
 
-**Expected:** the box says `Removing the backups on the snapshot pool...` (with a link **Close (the Job goes on)**), then **The backups are removed**, with `Removed the backups of pool-tutorial-backup/files (<size>).` It took about 15 seconds. The console removes its Jobs when they end.
+The box says `Removing the backups on the snapshot pool...` (with a link **Close (the Job goes on)**), then **The backups are removed**, with `Removed the backups of pool-tutorial-backup/files (<size>).` It took about 15 seconds. The console removes its Jobs when they end.
 
 ![The box while the Job runs](images/tutorial-16-delete-running.png)
 
@@ -295,7 +307,7 @@ The Jobs run in `kube-system` with your own rights. Without them, the box names 
 
 ---
 
-## Step 8: Look at the COS tab
+## Send backups to COS
 
 A policy can also send its backups, encrypted, to an IBM Cloud Object Storage (COS) bucket. Open the policy and choose the **COS** tab.
 
@@ -314,15 +326,13 @@ The tab shows:
 
 For a policy with an export, the tab also shows **Export settings** and **Export state of each volume**.
 
-Make the bucket by hand with [Part 9](TUTORIAL-09-COS-BACKUP-BUCKET.md). The commands and the full export are in [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-to-cos-built-proved-in-stage-18-except-the-emergency-key-and-dr-cluster-restores).
+Make the bucket by hand with [Part 9](TUTORIAL-09-COS-BACKUP-BUCKET.md). The commands and the full export are in [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-backups-to-ibm-cloud-object-storage).
 
 ---
 
-# Part B: Clone a volume
+## Step 6: Clone a volume to a new PVC
 
 A clone is a new PVC with a copy of the data of another PVC. A Job copies the data in the background.
-
-## Step 9: Clone with "Clone to new PVC"
 
 1. Open the **SubVolumes** tab. Find the row whose **PVC** is `pool-tutorial-backup/files`. The list has the columns **Name**, **Pool**, **PVC**, **Size**, **Phase**, **Clone Status** and **Age**.
 
@@ -350,11 +360,7 @@ The page is called **Clone to new PVC**. The fields:
 
 If a VM uses the source claim, the page warns **A VM uses this claim**: the clone is a plain file copy made while the VM runs, so the cloned disk may not boot. Here no VM uses `files`.
 
----
-
-## Step 10: Follow the clone
-
-**Expected:** a banner follows the clone:
+A banner follows the clone:
 
 1. `Cloning: the copy is starting`, with the line `The claim files-clone stays Pending until the copy ends.`
 
@@ -364,13 +370,13 @@ If a VM uses the source claim, the page warns **A VM uses this claim**: the clon
 
 ![The banner with the bar](images/tutorial-16-clone-copying.png)
 
-3. `The cloned volume is ready`, with `The claim files-clone is Bound. Use it in a workload from the Add storage page of the workload.` On the DR lab the clone of the 1 GiB volume took about 25 seconds.
+3. `The cloned volume is ready`, with `The claim files-clone is Bound. Use it in a workload from the Add storage page of the workload.` The clone of the 1 GiB volume took about 25 seconds.
 
 ![The last banner](images/tutorial-16-clone-ready.png)
 
 If the copy fails, the banner is red: `Cloning failed`, with the error. The claim is not deleted. Choose **Back to volumes** to leave the page.
 
-The claim is `Bound` at once: the driver makes the claim and copies the data behind it. A pod that mounts the claim waits until the copy ends. The banner follows the copy, not the claim. In driver v0.14.1 and earlier, the banner showed the last title as soon as the claim was `Bound`, before the copy ended. To see the copy itself, open the SubVolume of the clone (it has the same name as the PV of the claim). The **Clone Progress** card (below the details) shows the bar, **Started At**, **Completed At** and any **Clone error**. The **Clone Status** column of the SubVolumes list shows the same.
+The claim is `Bound` at once: the driver makes the claim and copies the data behind it. A pod that mounts the claim waits until the copy ends. The banner follows the copy, not the claim. In driver v0.14.1 and earlier, the banner showed the last title as soon as the claim was `Bound`, before the copy ended. To see the copy itself, open the SubVolume of the clone (it has the same name as the PV of the claim). The **Clone Progress** card (after the details) shows the bar, **Started At**, **Completed At** and any **Clone error**. The **Clone Status** column of the SubVolumes list shows the same.
 
 ![The Clone Progress card of the cloned SubVolume](images/tutorial-16-clone-progress.png)
 
@@ -379,7 +385,7 @@ oc get pvc -n ${NS}
 oc get subvolumes -o wide
 ```
 
-**Expected:** the PVCs `files`, `files-restored` and `files-clone` are `Bound`:
+The output shows the PVCs `files`, `files-restored` and `files-clone` are `Bound`:
 
 ```
 NAME             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
@@ -399,15 +405,15 @@ pvc-add2a0b3-0b65-42a7-882b-b5be4763ee3b   tutc-data   r010-ea7495e9-ed90-4f19-b
 
 ---
 
-# Part C: Set up a replication receiver
+## Step 7: Fill in the replication form
 
-![The form makes two Secrets, a Check Job reads them and checks the receiver](images/tutorial-16-receiver-setup.drawio.svg)
+![Diagram: the form makes two Secrets, a check Job reads them and checks the receiver](images/tutorial-16-receiver-setup.drawio.svg)
 
 A receiver is a pod on the destination cluster. It takes the data of a replication policy over HTTPS. The form needs the receiver's address, its token, and its certificate. This part uses two clusters. The **destination** cluster runs the receiver. The **source** cluster runs the console you use.
 
-## Step 11: Get the token and the certificate from the destination
+[Download the diagram](images/tutorial-16-receiver-setup.drawio.svg) to open and edit it in draw.io.
 
-On the destination cluster, read the token that you put in the receiver's Secret. [Part 6](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) names it `repl-receiver-token`, with the key `token`:
+First get the token, the address and the certificate. On the destination cluster, read the token that you put in the receiver's Secret. [Part 6](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) names it `repl-receiver-token`, with the key `token`:
 
 ```bash
 oc get secret repl-receiver-token -n kube-system -o jsonpath='{.data.token}' | base64 -d; echo
@@ -427,15 +433,11 @@ oc get secret ibm-vpc-file-pool-csi-receiver-certs -n kube-system \
   -o jsonpath='{.data.ca\.crt}' | base64 -d
 ```
 
-**Expected:** a long token, an `https://` address, and for Option A a block of 23 lines that starts with `-----BEGIN CERTIFICATE-----` and ends with `-----END CERTIFICATE-----`.
+The output shows a long token, an `https://` address, and for Option A a block of 23 lines that starts with `-----BEGIN CERTIFICATE-----` and ends with `-----END CERTIFICATE-----`.
 
-The token is a secret. Do not paste it into a chat or a ticket. On a Mac, copy it without printing it, with `... | base64 -d | pbcopy`, and paste it into the form in Step 12.
+The token is a secret. Do not paste it into a chat or a ticket. On a Mac, copy it without printing it, with `... | base64 -d | pbcopy`, and paste it into the form.
 
----
-
-## Step 12: Fill in the replication form
-
-On the source cluster, open **Storage**, **IBM VPC File Pools**, the **Replication** tab, and choose **Create ReplicationPolicy**.
+Then open the form. On the source cluster, open **Storage**, **IBM VPC File Pools**, the **Replication** tab, and choose **Create ReplicationPolicy**.
 
 | Field | What to enter |
 |-------|---------------|
@@ -446,13 +448,13 @@ On the source cluster, open **Storage**, **IBM VPC File Pools**, the **Replicati
 | **Token and certificate** | **Make new Secrets from what I paste**. The other choice, **Use Secrets that already exist**, asks for the names of Secrets in `kube-system` (**Auth Secret Name** with the key `token`, **CA Cert Secret Name (optional)** with the key `ca.crt`). |
 | **Token** | Paste the token. |
 | **CA certificate (optional)** | Paste the certificate in PEM form. Leave it empty when a public authority signed the receiver's certificate. |
-| **SubVolume Selector** | Add the label `tutorial` = `receiver-setup`, with **Add**. See the note below. |
+| **SubVolume Selector** | Add the label `tutorial` = `receiver-setup`, with **Add**. See the note after the table. |
 
 **Note:** **Create** makes a real policy. Without labels in the **SubVolume Selector**, every SubVolume in the pool is replicated. A label that no volume has replicates none. Use this to test the receiver without copying data.
 
 ---
 
-## Step 13: Check the connection
+## Step 8: Check the connection and make the policy
 
 Choose **Check connection**. The console does three things:
 
@@ -460,7 +462,7 @@ Choose **Check connection**. The console does three things:
 2. It starts a short Job in `kube-system`, with the driver image. The Job tests, in order, that the receiver answers, that its certificate is trusted, and that it accepts the token.
 3. It shows the result.
 
-**Expected:** an information box, **Checking the receiver**, then a green box, **The receiver is ready**: `The receiver answered, its certificate is trusted, and the token is accepted.` On the lab (receiver on another cluster in the same region) the green box was there 10 seconds after the click.
+The console shows an information box, **Checking the receiver**, then a green box, **The receiver is ready**: `The receiver answered, its certificate is trusted, and the token is accepted.` With the receiver on another cluster in the same region, the green box appeared 10 seconds after the click.
 
 ![The form after Check connection: a green box says The receiver is ready](images/tutorial-16-receiver-check-ready.jpg)
 
@@ -474,15 +476,11 @@ Check the Secrets from a terminal. The check Job removes itself after ten minute
 oc get secret -n kube-system dr-console-receiver-token dr-console-receiver-ca
 ```
 
-**Expected:** both Secrets exist, each with 1 data item and the type `Opaque`. With no certificate pasted, only the token Secret exists.
+Both Secrets exist, each with 1 data item and the type `Opaque`. With no certificate pasted, only the token Secret exists.
 
----
+Then make the policy. Leave **Destination Base Path** and **Schedule** as they are (`/pvcs` and `15m`), and choose **Create**.
 
-## Step 14: Make the policy and read the Receiver status
-
-Leave **Destination Base Path** and **Schedule** as they are (`/pvcs` and `15m`), and choose **Create**.
-
-**Expected:** the policy page opens. It shows the label **Driver-to-Driver**, the **Receiver Endpoint**, and a line **Receiver Status**. The status is `Checking...` until the controller's first result, then `Reachable`. If it says `Not reachable`, the reason follows. The controller repeats the same checks once for each schedule. A failing check does not stop replication.
+The policy page opens. It shows the label **Driver-to-Driver**, the **Receiver Endpoint**, and a line **Receiver Status**. The status is `Checking...` until the controller's first result, then `Reachable`. If it says `Not reachable`, the reason follows. The controller repeats the same checks once for each schedule. A failing check does not stop replication.
 
 Open the **Replication** tab. The list has a **Receiver** column with the same state.
 
@@ -490,13 +488,13 @@ Open the **Replication** tab. The list has a **Receiver** column with the same s
 oc get replicationpolicy dr-console -o jsonpath='{.status.conditions}{"\n"}'
 ```
 
-**Expected:** a condition of type `ReceiverReachable`, reason `Reachable`, status `True`, with the message `The receiver answers and accepts the token.` On the lab it turned `True` less than a minute after **Create**; the page showed **Phase** `Active` and **Receiver Status** `Reachable`.
+The output shows a condition of type `ReceiverReachable`, reason `Reachable`, status `True`, with the message `The receiver answers and accepts the token.` It turned `True` less than a minute after **Create**; the page showed **Phase** `Active` and **Receiver Status** `Reachable`.
 
 ![The policy page of dr-console: Phase Active, Receiver Status Reachable](images/tutorial-16-receiver-policy-reachable.jpg)
 
 ---
 
-## Step 15: Delete the policy and the Secrets it made
+## Step 9: Delete the policy and the Secrets it made
 
 1. On the policy page, choose **Delete**.
 2. The box asks **Delete ReplicationPolicy?** It has a tick box that is off: **Also delete the Secrets the receiver setup made (dr-console-receiver-token, dr-console-receiver-ca)**. The box appears only for Secrets named `<policy name>-receiver-token` and `<policy name>-receiver-ca` that this policy uses and no other policy uses.
@@ -510,7 +508,7 @@ The console deletes a Secret only after it proves that the Secret carries the la
 oc get secret -n kube-system dr-console-receiver-token dr-console-receiver-ca
 ```
 
-**Expected:** both Secrets are not found (`Error from server (NotFound): secrets "dr-console-receiver-token" not found`, and the same for `dr-console-receiver-ca`). The policy is gone too: `oc get replicationpolicy dr-console` says `not found`.
+The output shows that both Secrets are not found (`Error from server (NotFound): secrets "dr-console-receiver-token" not found`, and the same for `dr-console-receiver-ca`). The policy is gone too: `oc get replicationpolicy dr-console` says `not found`.
 
 **If the Replication tab shows "Something wrong happened" and `Cannot access 'r' before initialization`,** the plugin is v0.17.1. Upgrade to v0.17.2 or later.
 
@@ -518,7 +516,7 @@ oc get secret -n kube-system dr-console-receiver-token dr-console-receiver-ca
 
 ## Clean up
 
-Delete the backup policy in the console (**Backups** tab, row menu, **Delete**), or with `oc`. New backups stop, and the backups already made stay on the snapshot pool. If any remain, use **Delete backups** first (Step 7).
+Delete the backup policy in the console (**Backups** tab, row menu, **Delete**), or with `oc`. New backups stop, and the backups already made stay on the snapshot pool. If any remain, use **Delete backups** first (Step 5).
 
 ```bash
 oc delete backuppolicy ${POLICY}

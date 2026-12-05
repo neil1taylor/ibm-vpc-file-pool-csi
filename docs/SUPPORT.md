@@ -1,6 +1,12 @@
-# Help and Support
+# Get help with the IBM VPC File Pool CSI driver
 
 Start here when something does not work, or when you do not know where to look. This guide is for the cluster administrator who runs the driver.
+
+![Diagram: the cluster administrator checks the IBM VPC File Pools console page first. The collect-diagnostics.sh script reads the logs and events of the driver pods and writes a csi-diagnostics file, which is attached to a GitHub issue.](images/support-driver.drawio.svg)
+
+[Download the diagram](images/support-driver.drawio.svg) to open and edit it in draw.io.
+
+The diagram shows the order of the sections: check the console page, collect diagnostics from the driver pods, and report with the file.
 
 ## 1. Where to start
 
@@ -21,16 +27,16 @@ Backups of volumes and VMs are set up with `BackupPolicy` and used with the `kub
 
 | What you see | Go to |
 |--------------|-------|
-| A PVC stays `Pending` | [PVC Issues](TROUBLESHOOTING.md#pvc-issues) |
-| A pool is full | [Pool Full — maxShares reached](TROUBLESHOOTING.md#pool-full--maxshares-reached) |
-| A VM does not start | [VM Issues](TROUBLESHOOTING.md#vm-issues) |
-| A VM does not start after a snapshot | [VM with instant snapshots does not start](TROUBLESHOOTING.md#vm-with-instant-snapshots-does-not-start) |
-| A pod cannot mount its volume | [Mount Issues](TROUBLESHOOTING.md#mount-issues) |
-| Replication is late or failing | [Replication is late or failing](TROUBLESHOOTING.md#replication-is-late-or-failing) |
-| Backups stopped | [Backups stopped: the snapshot pool is above 85% full](TROUBLESHOOTING.md#backups-stopped-the-snapshot-pool-is-above-85-full) |
-| A volume has no recent backup | [A volume has no recent backup](TROUBLESHOOTING.md#a-volume-has-no-recent-backup) |
-| The driver itself will not start | [Controller Issues](TROUBLESHOOTING.md#controller-issues) |
-| VPC errors (403, quota, rate limit) | [VPC API Issues](TROUBLESHOOTING.md#vpc-api-issues) |
+| A PVC stays `Pending` | [PVC Issues](TROUBLESHOOTING.md#problems-with-pvcs) |
+| A pool is full | [Pool Full — maxShares reached](TROUBLESHOOTING.md#why-is-my-pvc-pending-with-pool-has-no-available-capacity) |
+| A VM does not start | [VM Issues](TROUBLESHOOTING.md#problems-with-vms) |
+| A VM does not start after a snapshot | [VM with instant snapshots does not start](TROUBLESHOOTING.md#why-does-a-vm-with-instant-snapshots-not-start) |
+| A pod cannot mount its volume | [Mount Issues](TROUBLESHOOTING.md#problems-with-nfs-mounts) |
+| Replication is late or failing | [Replication is late or failing](TROUBLESHOOTING.md#why-is-replication-late-or-failing) |
+| Backups stopped | [Backups stopped: the snapshot pool is above 85% full](TROUBLESHOOTING.md#why-did-backups-stop-when-the-snapshot-pool-is-above-85-full) |
+| A volume has no recent backup | [A volume has no recent backup](TROUBLESHOOTING.md#why-does-a-volume-have-no-recent-backup) |
+| The driver itself will not start | [Controller Issues](TROUBLESHOOTING.md#problems-with-the-controller) |
+| VPC errors (403, quota, rate limit) | [VPC API Issues](TROUBLESHOOTING.md#problems-with-the-vpc-api) |
 
 Five commands to run first are in the [Quick Diagnostic Checklist](TROUBLESHOOTING.md#quick-diagnostic-checklist).
 
@@ -61,4 +67,4 @@ Say in the issue:
 ## 5. Known limits
 
 - [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) lists what the driver cannot do.
-- [FEATURES.md](FEATURES.md) shows the maturity of each feature. A feature marked **Experimental** can change, and you should test it before you rely on it.
+- [FEATURES.md](FEATURES.md) shows the maturity of each feature. A feature marked **Experimental** can change, so test it before you rely on it.

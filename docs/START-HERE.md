@@ -28,7 +28,7 @@ The diagram compares the two models. The stock IBM driver creates one share for 
 
 You need:
 
-- An IBM Cloud Red Hat OpenShift cluster on VPC, with the driver installed. [INSTALL.md](INSTALL.md) lists the steps.
+- An IBM Cloud Red Hat OpenShift cluster on VPC, with the driver installed. The steps are in [Install the IBM VPC File Pool CSI driver on IBM Cloud](INSTALL.md).
 - The `oc` CLI, logged in to the cluster as a cluster administrator.
 - The zone your workers run in. Find it with `oc get nodes -L topology.kubernetes.io/zone`.
 
@@ -41,7 +41,7 @@ oc get pods -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.k
 oc get csidriver vpc-file-pool.csi.ibm.io
 ```
 
-The second command lists `vpc-file-pool.csi.ibm.io`. If either command shows nothing, install the driver first with [INSTALL.md](INSTALL.md).
+The second command lists `vpc-file-pool.csi.ibm.io`. If either command shows nothing, install the driver first with [Install the IBM VPC File Pool CSI driver on IBM Cloud](INSTALL.md).
 
 ## Step 2: Create a pool
 
@@ -234,11 +234,11 @@ Pick the row that matches your work.
 
 | If you | Read |
 |---|---|
-| Run applications that need shared volumes | [User guide](USER-GUIDE.md), then [Tutorial 2: Snapshots and clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) |
-| Run virtual machines on OpenShift Virtualization | [Tutorial 1: Pool creation and VMs](TUTORIAL-01-POOL-CREATION.md), then [Tutorial 15: A VM from the catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) |
-| Move volumes from the stock IBM driver | [Tutorial 8: Migration and the console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) |
-| Protect data with backups and restores | [Tutorial 9: A COS bucket for backups](TUTORIAL-09-COS-BACKUP-BUCKET.md), then [Tutorial 10: Backup and restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) |
-| Plan disaster recovery to another region | [Tutorial 6: Replication and failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) |
-| Operate the driver in production | [Day 2 operations](DAY2-OPERATIONS.md), [Monitoring](MONITORING.md) and [Troubleshooting](TROUBLESHOOTING.md) |
+| Run applications that need shared volumes | [Create and use volumes with the IBM VPC File Pool CSI driver](USER-GUIDE.md), then [Take snapshots and clones with the File Pool CSI driver](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) |
+| Run virtual machines on OpenShift Virtualization | [Create a File Pool CSI pool, PVCs and a KubeVirt VM](TUTORIAL-01-POOL-CREATION.md), then [Create a VM from the catalog on a File Pool CSI pool](TUTORIAL-15-VM-FROM-THE-CATALOG.md) |
+| Move volumes from the stock IBM driver | [Migrate PVCs to File Pool CSI and use the console plugin](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) |
+| Protect data with backups and restores | [Create a locked COS backup bucket for File Pool CSI](TUTORIAL-09-COS-BACKUP-BUCKET.md), then [Back up and restore a volume with File Pool CSI BackupPolicy](TUTORIAL-10-BACKUP-AND-RESTORE.md) |
+| Plan disaster recovery to another region | [Replicate File Pool CSI volumes to DR and fail over](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) |
+| Operate the driver in production | [Operate the File Pool CSI driver: daily checks and runbooks](DAY2-OPERATIONS.md), [Monitor the File Pool CSI driver: metrics, alerts, dashboard](MONITORING.md) and [Why does my IBM VPC File Pool CSI volume fail?](TROUBLESHOOTING.md) |
 
-The [tutorial index](TUTORIAL.md) lists all 17 tutorials.
+All 17 tutorials are listed in [Choose a tutorial for the IBM VPC File Pool CSI driver](TUTORIAL.md).

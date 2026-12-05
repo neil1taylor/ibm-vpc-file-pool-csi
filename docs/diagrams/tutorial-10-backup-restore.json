@@ -1,0 +1,30 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial 10: back up and restore a volume with a BackupPolicy",
+ "frames": [
+  {"id": "cluster", "type": "cloud", "label": "OpenShift cluster, ROKS eu-de", "x": 40, "y": 160, "w": 1360, "h": 480}
+ ],
+ "nodes": [
+  {"id": "datapool", "icon": "FileStorage", "label": "FileSharePool tut-data\nPVC files", "x": 120, "y": 300, "new": true, "callout": 1},
+  {"id": "policy", "icon": "Backup", "label": "BackupPolicy tut-nightly\nevery 5m, keep 48h", "x": 560, "y": 300, "new": true, "callout": 2},
+  {"id": "snappool", "icon": "Snapshot", "label": "FileSharePool tut-backups\n(snapshot pool)", "x": 1040, "y": 300, "new": true, "callout": 3},
+  {"id": "restore", "icon": "Code", "label": "kubectl backup restore\n--restore-point", "x": 1040, "y": 500, "new": true, "callout": 4},
+  {"id": "newpvc", "icon": "FileStorage", "label": "PVC files-first\n(new, restored)", "x": 560, "y": 500, "new": true, "callout": 5}
+ ],
+ "edges": [
+  {"from": "policy", "to": "datapool", "label": "selects backup=yes", "exit": "left", "entry": "right"},
+  {"from": "policy", "to": "snappool", "label": "copies into", "exit": "right", "entry": "left"},
+  {"from": "restore", "to": "snappool", "label": "reads restore point", "exit": "top", "entry": "bottom"},
+  {"from": "restore", "to": "newpvc", "label": "makes", "exit": "left", "entry": "right"}
+ ],
+ "legend": [
+  "Bold: created in this tutorial.",
+  "1  The data pool and the PVC to protect",
+  "2  The policy that copies labelled PVCs on a schedule",
+  "3  The pool that holds only backups",
+  "4  The command that restores one restore point",
+  "5  The new PVC that holds the restored files"
+ ],
+ "legend_width": 470
+}

@@ -1,6 +1,15 @@
-# Day-2 Operations Runbook — IBM VPC File Pool CSI Driver
+# Operate the File Pool CSI driver: daily checks and runbooks
 
-Step-by-step procedures for operating the pool CSI driver in production.
+Run the File Pool CSI driver in production with health checks, pool expansion, share draining, rebalancing, failure handling and API key rotation runbooks.
+
+## Terms used in this page
+
+- **Pool (`FileSharePool`)**: the custom resource that groups VPC file shares. PVCs are served from its shares.
+- **SubVolume**: the custom resource that records one PVC's directory on a share.
+- **Share**: an IBM Cloud VPC file share, mounted over NFS.
+- **Drain**: stop placing new volumes on a share so that it can be emptied and removed.
+- **Allocation strategy**: `spread` places new PVCs on the share with the most free capacity; `binpack` fills shares one after another.
+- **Leader election**: the mechanism that lets only one controller pod change pool state at a time.
 
 ---
 
@@ -231,7 +240,7 @@ kubectl delete pod -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-cs
 kubectl get fsp <pool-name> -o jsonpath='{range .status.shares[*]}  {.shareID}  capacity={.totalGB}  allocated={.allocatedGB}  pvcs={.pvcCount}{"\n"}{end}'
 ```
 
-With `spread` strategy, shares should have roughly equal utilization. With `binpack`, shares fill sequentially (imbalance is expected).
+With `spread` strategy, shares have roughly equal utilization. With `binpack`, shares fill sequentially (imbalance is expected).
 
 ### Rebalancing Procedure
 
@@ -257,9 +266,10 @@ New PVCs will be placed on the share with the most free capacity, gradually even
 
 ### Single Share Failure
 
-**Impact:** PVCs on the affected share experience I/O errors. Other shares continue normally.
+Impact: PVCs on the affected share experience I/O errors. Other shares continue normally.
 
-**Steps:**
+Steps:
+
 ```bash
 # 1. Identify the failed share
 kubectl get fsp <pool-name> -o jsonpath='{range .status.shares[*]}{.shareID}  state={.state}{"\n"}{end}'
@@ -277,9 +287,10 @@ ibmcloud is share <share-id> --output json | jq '{lifecycle_state, health_state}
 
 ### Controller Failure
 
-**Impact:** New PVC operations (create/delete/expand) are paused. Existing mounted PVCs continue working.
+Impact: New PVC operations (create/delete/expand) are paused. Existing mounted PVCs continue working.
 
-**Steps:**
+Steps:
+
 ```bash
 # 1. Check controller pod status
 kubectl get pods -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.kubernetes.io/component=controller
@@ -299,9 +310,10 @@ kubectl delete lease -n kube-system ibm-vpc-file-pool-csi-leader
 
 ### Node Agent Failure
 
-**Impact:** New pod mounts on the affected node fail. Existing mounts continue working (NFS mounts are kernel-level).
+Impact: New pod mounts on the affected node fail. Existing mounts continue working (NFS mounts are kernel-level).
 
-**Steps:**
+Steps:
+
 ```bash
 # 1. Identify the affected node
 kubectl get pods -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.kubernetes.io/component=node -o wide

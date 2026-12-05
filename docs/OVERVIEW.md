@@ -1,6 +1,18 @@
-# How the Driver Works
+# Understand How the IBM VPC File Pool CSI Driver Works
 
-This page explains what each component does in plain language. For the full technical reference, see [Architecture](ARCHITECTURE.md). For the meaning of project words such as pool, share and SubVolume, see [CONTEXT.md](CONTEXT.md).
+The driver has two parts: a controller that picks a file share for each new PVC and a node agent that mounts it into the pod. This page explains each.
+
+For the full technical reference, see [Architecture](ARCHITECTURE.md). For the meaning of project words such as pool, share and SubVolume, see [CONTEXT.md](CONTEXT.md).
+
+## Terms used in this page
+
+- **PVC**: a PersistentVolumeClaim, the request a user makes for storage.
+- **CR**: a custom resource, a Kubernetes object that the driver defines. A SubVolume CR records one allocation.
+- **Deployment**: a Kubernetes workload that keeps a set number of identical pods running.
+- **DaemonSet**: a Kubernetes workload that runs one pod on every worker node.
+- **Leader election**: when several replicas run, only one does the work and the others wait to take over.
+- **Bind-mount**: a mount that makes an existing directory visible at a second path. Here it shows one subdirectory of a share inside a pod.
+- **Pool, share and SubVolume**: defined in [CONTEXT.md](CONTEXT.md#storage).
 
 ## The Two Main Pieces
 

@@ -1,19 +1,24 @@
-# Context: the words this project uses
+# Look Up the Terms Used by the IBM VPC File Pool CSI Driver
 
-This page defines each word once. Other pages link here instead of defining the word again. Each entry has one example.
+Definitions for every project word in the IBM VPC File Pool CSI Driver, each with one example. Other pages link here instead of redefining the word.
 
-The meanings come from the code (`api/v1alpha1/` and `pkg/`). If a page disagrees with this one, this one is right, and the page is a bug. Please report it.
+The meanings come from the code (`api/v1alpha1/` and `pkg/`). If a page disagrees with this one, this one is right, and the page is a bug. Report the page as a bug.
 
 For pictures you can click through, see the [interactive diagrams](diagrams/index.html).
 
-**Contents**
+The words are in these groups:
 
-- [Storage](#storage): pool, share, mount target, SubVolume, volume, plain volume, VM disk, allocation strategy, auto-expand, tier, drain, StorageClass, staging, reclaim policy
+- [Storage](#storage): pool, share, mount target, SubVolume, volume, plain volume, VM disk
+- [Storage settings](#storage-settings): allocation strategy, auto-expand, tier, drain, staging, reclaim policy, StorageClass
 - [Copies in the same pool](#copies-in-the-same-pool): snapshot, file snapshot, QEMU copy, instant snapshot, chain, overlay file, VM hook, Sidecar gate, flatten, clone
 - [How good a copy is](#how-good-a-copy-is): file-system consistent, crash consistent, file copy, guest freeze
-- [Backup](#backup): backup, BackupPolicy, snapshot pool, keep time, restore, BackupRestore, file restore, restore point, change list, COS export, lock, backup key, browse session, backup gateway, backupfiles, browse helper
+- [Backup](#backup): backup, BackupPolicy, snapshot pool, keep time
+- [Restore and export](#restore-and-export): restore, BackupRestore, restore point, change list, COS export, lock
+- [Backup keys and file browsing](#backup-keys-and-file-browsing): backup key, browse session, backup gateway, backupfiles, browse helper, file restore
 - [Replication and failover](#replication-and-failover): replication, ReplicationPolicy, destination, receiver, rewind, failover
-- [Other words](#other-words): golden image, lifecycle hook, group snapshot, adaptive copy speed, PoolBench, knee, user workload monitoring, command-line plugins, abbreviations and services
+- [Other words](#other-words): golden image, lifecycle hook, group snapshot
+- [Monitoring and performance](#monitoring-and-performance): user workload monitoring, adaptive copy speed, PoolBench, knee
+- [Plugins and abbreviations](#plugins-and-abbreviations): command-line plugins, abbreviations and services
 
 ---
 
@@ -62,6 +67,10 @@ Example: the volume of a web server that stores uploaded images.
 A **VM disk** is a volume that a KubeVirt `VirtualMachine` uses as a disk. It is one raw file, `disk.img`, in the volume's folder. A snapshot, backup or replication of a disk of a running VM is a QEMU copy of all the VM's disks at one point in time. A disk of a stopped VM is copied as a folder, like a plain volume.
 
 Example: the PVC `web-root` is the boot disk of the VM `web`. Its folder holds `disk.img`.
+
+## Storage settings
+
+These words describe how a pool is allocated, grown and drained, and how its volumes are classed.
 
 ### Allocation strategy
 
@@ -143,7 +152,7 @@ Example: `snap-a1.qcow2`, `snap-b2.qcow2`, `disk.img`.
 
 ### Overlay file
 
-An **overlay file** is one `snap-<id>.qcow2` file of a chain. The project's design notes also call it an overlay. It is a file that holds only the changes made after the file below it.
+An **overlay file** is one `snap-<id>.qcow2` file of a chain. The project's design notes also call it an overlay. It is a file that holds only the changes made after the file before it in the chain.
 
 Example: after two snapshots, a disk has two overlay files on top of `disk.img`.
 
@@ -229,6 +238,10 @@ The **keep time** (`keepFor`) is how long backups are kept. It is a Go duration 
 
 Example: `keepFor: 14d`.
 
+## Restore and export
+
+These words cover getting data back from a backup and sending backups to Object Storage.
+
 ### Restore
 
 To **restore** is to make a new PVC from a backup or a snapshot. A restore never writes over a volume that exists. The new PVC is held back from pods until the copy ends. Run `kubectl backup restore` for a backup, which also works after the source volume is gone. Use a PVC `dataSource` or the console for a snapshot.
@@ -247,7 +260,7 @@ A **restore point** is the point in time that a copy, snapshot or backup shows, 
 
 Some stored and internal names keep the old word "moment" on purpose, so that backups made before the rename are still found. They are the kopia tag `moment`, the folder `.moments`, the file `.repl-moment`, the key `moment` in saved file lists, the headers `X-Disk-Moment` and `Repl-Disk-Moment`, and the browse path `/v1/moments`. You do not type them.
 
-Example: `2026-10-21T09:30:00Z`. With a copy every 6 hours and a keep time of 24 hours, a disk has about 4 restore points.
+Example: `2027-03-14T09:30:00Z`. With a copy every 6 hours and a keep time of 24 hours, a disk has about 4 restore points.
 
 ### Change list
 
@@ -266,6 +279,10 @@ Example: `kubectl backup restore --from-cos` in a new cluster after the VPC is l
 A **lock** is the COS object lock on exported backups. With `lock: Compliance`, nobody can delete the data or shorten the keep time before it ends. With `lock: None`, there is no lock. A Compliance lock cannot be undone, and locked data is billed until the lock ends.
 
 Example: `keepFor: 30d` with `lock: Compliance` holds each exported backup for 30 days.
+
+## Backup keys and file browsing
+
+These words cover the keys that lock a backup and the tools that browse and restore single files.
 
 ### Backup key
 
@@ -301,7 +318,7 @@ Example: it lists `/var/www` of last night's backup of the volume `web-data`.
 
 A **file restore** copies chosen files and folders out of one backup into a claim, kept as a `BackupFileRestore` resource. Users ask for it with `kubectl backup restore-files`; the gateway makes the resource. The target is a new claim, or a new folder in an existing claim. It never writes over a file that exists and never writes into a VM disk. It is not a **restore** (a whole volume, `BackupRestore`).
 
-Example: restore `/etc/app` and `/var/www/html/index.php` from last night's backup of `web/data` into the new folder `restored-nightly-20261021T093000Z` of the claim `web/data`.
+Example: restore `/etc/app` and `/var/www/html/index.php` from last night's backup of `web/data` into the new folder `restored-nightly-20270314T093000Z` of the claim `web/data`.
 
 ---
 
@@ -335,7 +352,7 @@ Example: `https://repl-receiver.apps.dr.example.com`.
 
 To **rewind** a VM disk at the destination is to put it back to an earlier restore point. You rewind before you start the VM, with `kubectl failover ... --rewind-to`. After a VM has run on a disk, the disk no longer matches its restore points, and the driver refuses to rewind it.
 
-Example: `--rewind-to 2026-10-21T09:00:00Z` starts the VM as it was at 09:00.
+Example: `--rewind-to 2027-03-14T09:00:00Z` starts the VM as it was at 09:00.
 
 ### Failover
 
@@ -365,6 +382,10 @@ A **group snapshot** (`VolumeGroupSnapshot`) was meant to snapshot several volum
 
 Example: do not create one; use a VM snapshot instead.
 
+## Monitoring and performance
+
+These words cover alerts, copy speed and the PoolBench storage test.
+
 ### User workload monitoring
 
 **User workload monitoring** is the part of OpenShift's monitoring that reads your own projects. OpenShift's platform monitoring reads only the platform projects, and Red Hat does not support adding your own projects to it. The driver runs in `kube-system`, so its alerts and scraping are in a small namespace, `ibm-vpc-file-pool-csi-monitoring`, that only user workload monitoring reads. An admin turns it on once with `enableUserWorkload: true` in `openshift-monitoring/cluster-monitoring-config`. Without it **no alert fires**. See [MONITORING.md](MONITORING.md#where-alerts-run-on-openshift).
@@ -373,7 +394,7 @@ Example: `oc -n openshift-user-workload-monitoring get pods` lists `prometheus-u
 
 ### Adaptive copy speed
 
-The **adaptive copy speed** is how fast a copy of a running VM disk goes. It covers replication, backup and snapshot copies. The copy starts at 15 MB/s. It speeds up by 5 MB/s every 30 seconds while the share the VM reads is quiet. It halves, never below 15 MB/s, when the average latency of the share passes `vmCopyMaxLatencyMs` (15 ms by default). `vmCopySpeedLimitMBps` is the highest speed; unset means none. With `vmCopyAdaptive: false`, or when the node agents' metrics cannot be read, the copy runs at a fixed speed instead.
+The **adaptive copy speed** is how fast a copy of a running VM disk goes. It covers replication, backup and snapshot copies. The copy starts at 15 MB/s. It speeds up by 5 MB/s every 30 seconds while the share the VM reads is quiet. It halves, to no less than 15 MB/s, when the average latency of the share passes `vmCopyMaxLatencyMs` (15 ms by default). `vmCopySpeedLimitMBps` is the highest speed; unset means none. With `vmCopyAdaptive: false`, or when the node agents' metrics cannot be read, the copy runs at a fixed speed instead.
 
 Example: a backup of one VM disk went from 15 to 25 MB/s in 90 seconds while the share stayed quiet.
 
@@ -385,9 +406,11 @@ Example: a Quick check with 5 test VMs on a 200 GB share at 3,000 IOPS.
 
 ### Knee
 
-The **knee** is the first step of a PoolBench run where users would notice that the share is slow: the latency passes its limit, too many VMs are slow, or a VM stalls. PoolBench recommends 80% of the knee, rounded down to a step.
+The **knee** is the first step of a PoolBench run where users would notice that the share is slow: the latency passes its limit, too many VMs are slow, or a VM stalls. PoolBench reports 80% of the knee, rounded down to a step, as the VM count to use.
 
-Example: "Knee at 45 VMs" means the 45-VM step failed, so the run recommends 30 VMs.
+Example: "Knee at 45 VMs" means the 45-VM step failed, so the run reports 30 VMs.
+
+## Plugins and abbreviations
 
 ### Command-line plugins
 

@@ -1,6 +1,15 @@
-# Performance Tuning Guide — IBM VPC File Pool CSI Driver
+# Tune File Pool CSI performance: NFS, shares, IOPS and nodes
 
-This guide covers NFS mount optimization, share sizing, allocation strategies, IOPS planning, capacity management, and benchmarking for the pool CSI driver.
+Tune File Pool CSI performance with NFS mount options, share sizing, allocation strategy, IOPS planning, node settings and fio or PoolBench benchmarks.
+
+## Terms used in this page
+
+- **NFS mount options**: settings such as `soft`, `timeo` and `rsize` that control how a node talks to a share.
+- **IOPS**: input/output operations per second, the speed limit of a VPC file share.
+- **Allocation strategy**: `spread` places new PVCs on the share with the most free capacity; `binpack` fills shares one after another.
+- **Noisy neighbor**: a PVC that uses so much of a share's IOPS that other PVCs on the same share slow down.
+- **fio**: a disk benchmark tool that this page runs in a pod.
+- **PoolBench**: the driver's own benchmark that runs VMs on a share.
 
 ---
 
@@ -508,7 +517,7 @@ These ranges are for IBM VPC File Storage with the `dp2` profile, measured in-zo
 
 ### Interpreting Results
 
-- **Below expected range:** Check security group rules, node NFS client settings, and share IOPS allocation
+- **Results under the expected range:** Check security group rules, node NFS client settings, and share IOPS allocation
 - **High latency variance:** May indicate noisy neighbors on the same share — check PVC count and IOPS usage per share
 - **Throughput plateau:** You may be hitting the share's IOPS limit — check `ibmcloud is share <id>` for current IOPS
 
@@ -518,7 +527,7 @@ These ranges are for IBM VPC File Storage with the `dp2` profile, measured in-zo
 2. **Test with realistic block sizes** — 4K for databases, 1M for log/backup workloads
 3. **Run from the same zone** as the share — cross-zone adds 1-3 ms latency
 4. **Test with multiple jobs** (`--numjobs=4`) to measure concurrency limits
-5. **Compare with stock CSI** — run the same fio test on a dedicated 1:1 PVC to establish the NFS baseline; the pool CSI should match since it uses the same NFS shares
+5. **Compare with stock CSI** — run the same fio test on a dedicated 1:1 PVC to establish the NFS baseline; the pool CSI result matches it, because the driver uses the same NFS shares
 
 ### Benchmark Pool Setup
 

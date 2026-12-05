@@ -1,0 +1,113 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "File Pool CSI driver parts that the release notes name",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift cluster on IBM Cloud VPC",
+   "x": 40,
+   "y": 160,
+   "w": 1000,
+   "h": 440
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ctl",
+   "icon": "Code",
+   "label": "Controller pod\nand Pool Manager",
+   "x": 100,
+   "y": 380
+  },
+  {
+   "id": "node",
+   "icon": "Code",
+   "label": "Node agent\n(one per worker)",
+   "x": 440,
+   "y": 380
+  },
+  {
+   "id": "pool",
+   "icon": "FileStorage",
+   "label": "FileSharePool",
+   "x": 780,
+   "y": 380
+  },
+  {
+   "id": "gw",
+   "icon": "Backup",
+   "label": "Backup gateway",
+   "x": 300,
+   "y": 200
+  },
+  {
+   "id": "plug",
+   "icon": "Monitoring",
+   "label": "Console plugin",
+   "x": 560,
+   "y": 200
+  },
+  {
+   "id": "share",
+   "icon": "ObjectStorage",
+   "label": "VPC file shares",
+   "x": 1200,
+   "y": 380
+  }
+ ],
+ "edges": [
+  {
+   "from": "ctl",
+   "to": "node",
+   "label": "volume requests",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "node",
+   "to": "pool",
+   "label": "mounts shares of",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "pool",
+   "to": "share",
+   "label": "made of",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "gw",
+   "to": "ctl",
+   "label": "asks to restore",
+   "exit": "left",
+   "entry": "top",
+   "waypoints": [
+    [
+     124,
+     224
+    ]
+   ]
+  },
+  {
+   "from": "plug",
+   "to": "pool",
+   "label": "shows",
+   "exit": "right",
+   "entry": "top",
+   "waypoints": [
+    [
+     804,
+     224
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Release entries name these parts: the controller, the node agents, pools, the backup gateway and the console plugin."
+ ],
+ "legend_width": 700
+}

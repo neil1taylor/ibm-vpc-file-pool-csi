@@ -1,8 +1,20 @@
-# Golden Image Workflow for KubeVirt VMs
+# Create KubeVirt VM golden images on File Pool CSI pools
 
-> **Hidden feature.** Golden images are hidden. The code is kept for possible later use, and a pool that sets `spec.goldenImages` in YAML still works. The console pool form no longer offers golden images. The recommended way to make VMs is the standard OpenShift Virtualization catalog: pick a catalog image and choose the pool's StorageClass for the boot disk. See [Create a VM with its boot disk on a pool](USER-GUIDE.md#create-a-vm-with-its-boot-disk-on-a-pool) and [CDI compatibility](KNOWN-LIMITATIONS.md#cdi-containerized-data-importer-compatibility).
+Make OS images from CDI available on File Pool CSI storage, in native CDI mode or with the golden image syncer, so VMs start from the OpenShift catalog.
 
-This document explains how to configure golden OS images for one-click VM creation from the OpenShift Virtualization UI or CLI.
+> **Hidden feature.** Golden images are hidden. The code is kept for possible later use, and a pool that sets `spec.goldenImages` in YAML still works. The console pool form no longer offers golden images. The standard way to make VMs is the standard OpenShift Virtualization catalog: pick a catalog image and choose the pool's StorageClass for the boot disk. See [Create a VM with its boot disk on a pool](USER-GUIDE.md#create-a-vm-with-its-boot-disk-on-a-pool) and [CDI compatibility](KNOWN-LIMITATIONS.md#cdi-containerized-data-importer-compatibility).
+
+This page explains how to configure golden OS images for one-click VM creation from the OpenShift Virtualization UI or CLI.
+
+## Terms used in this page
+
+- **Golden image**: a ready-to-boot OS disk on pool storage that new VM disks are cloned from.
+- **CDI**: Containerized Data Importer, the OpenShift Virtualization component that imports disk images into PVCs.
+- **DataImportCron**: a CDI resource that keeps an OS image imported and up to date.
+- **DataVolume**: a CDI resource that imports an image into a PVC.
+- **DataSource**: a CDI pointer to a bootable disk image. The catalog InstanceTypes tab lists DataSources.
+- **Template**: an OpenShift object that describes a complete VM. The catalog Templates tab lists Templates.
+- **Golden image syncer**: the part of the File Pool CSI controller that creates golden images on pool storage.
 
 ## Concepts
 
@@ -24,7 +36,7 @@ CDI (Containerized Data Importer) manages golden OS images for OpenShift Virtual
 
 The driver supports two modes for golden image availability, selected automatically based on whether the pool StorageClass is the cluster default.
 
-## Mode 1: Native CDI (Recommended)
+## Mode 1: Native CDI
 
 **When:** The pool StorageClass is annotated as the cluster default.
 
@@ -119,7 +131,7 @@ For images whose DataImportCron uses an ImageStream (the RHEL images), the synce
 
 A golden image is ready when the DataVolume phase is `Succeeded`. If the phase is `Failed`, the pool status reports `Failed` and the syncer publishes no catalog entry.
 
-On rovslab (20 October 2026), CentOS Stream 9 imported in about 40 seconds. RHEL 9 took about 2.5 minutes, with one automatic retry while the node pulled the image. VMs booted from both, and the guest agent connected.
+In an example run, CentOS Stream 9 imported in about 40 seconds. RHEL 9 took about 2.5 minutes, with one automatic retry while the node pulled the image. VMs booted from both, and the guest agent connected.
 
 Target namespaces need no extra permissions (no `anyuid` grant).
 
@@ -147,13 +159,15 @@ kubectl get fsp general-purpose -o jsonpath='{.status.goldenImages}' | jq .
 
 ### Creating VMs
 
-**From the UI:**
+From the console:
+
 1. Navigate to **Virtualization > Catalog**
 2. Find the template (e.g., `centos-stream9-nfs-pool`)
 3. Click **Create VirtualMachine**
 4. The boot PVC is cloned from the golden image via CSI clone (the console catalog path with the boot disk on the pool is being tested)
 
-**From the CLI:**
+From the CLI:
+
 ```bash
 oc process centos-stream9-nfs-pool -n pool-tutorial \
   -p NAME=my-vm \

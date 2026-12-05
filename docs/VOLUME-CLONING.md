@@ -1,12 +1,19 @@
-# Volume Cloning Design (Phase 4b)
+# Create and manage volume clones with File Pool CSI driver
 
-**Status:** Implemented (v0.4.0)
+The File Pool CSI driver clones a SubVolume into a writable volume with cp -a over NFS. This page covers the request flow, consistency and clone worker.
+
+## Terms used in this page
+
+- **SubVolume**: the driver's record (a `SubVolume` custom resource) for one volume. Its data is a subdirectory under `/pvcs/pvc-{uuid}` on a shared VPC NFS file share.
+- **Clone Worker**: the part of the controller that starts a Kubernetes Job to copy the source SubVolume's data to the clone.
+- **`cp -a`**: the Linux copy command with archive mode. It copies a directory tree and keeps permissions, ownership and timestamps.
+- **Close-to-open semantics**: the NFS rule that a client sees the data another client wrote once that client closes the file and the reader opens it again.
 
 ## Overview
 
 Volume cloning creates a new SubVolume that is a copy of an existing one. In the pool model, a SubVolume is a subdirectory under `/pvcs/pvc-{uuid}` on a shared VPC NFS file share. Cloning is therefore a directory copy (`cp -a`) from one subdirectory to another.
 
-Unlike snapshots (Phase 4a), which are immutable point-in-time copies stored under `/pvcs/.snapshots/`, a clone is a fully writable, independent SubVolume. The clone has its own PVC, PV, and SubVolume CR. After creation, the clone and source are completely independent -- writes to one do not affect the other.
+Unlike snapshots, which are immutable point-in-time copies stored under `/pvcs/.snapshots/`, a clone is a fully writable, independent SubVolume. The clone has its own PVC, PV, and SubVolume CR. After creation, the clone and source are completely independent -- writes to one do not affect the other.
 
 Key characteristics:
 
@@ -136,13 +143,11 @@ Volume cloning copies data via `cp -a` over NFS. The consistency of the clone de
 
 ### Source Quiesced (Not Being Written To)
 
-Full consistency. The clone is a byte-for-byte copy of the source. This is the recommended approach for any workload where consistency matters.
-
-**Best practice:** Scale down the application or pause writes before cloning.
+Full consistency. The clone is a byte-for-byte copy of the source. Use this case for any workload where consistency matters. Scale down the application or pause writes before cloning.
 
 ### Source Actively Written To (General Files)
 
-File-level consistency only. NFS close-to-open semantics mean each individual file is internally consistent (the copy sees a complete version of each file), but there are no cross-file guarantees. If a write modifies files A and B, the clone might capture the new A and old B.
+File-level consistency only. NFS close-to-open semantics mean each individual file is internally consistent (the copy sees a complete version of each file), but there are no cross-file guarantees. If a write modifies files A and B, the clone can capture the new A and old B.
 
 This is the same consistency level as `rsync` against a live NFS mount.
 
@@ -169,7 +174,9 @@ Cloning a SubVolume that holds a running VM's disk image will almost certainly p
 
 ## Architecture
 
-The core challenge is that `cp -a` of a large SubVolume can take minutes, but the CSI `CreateVolume` call should not block the provisioner indefinitely. Additionally, the controller pod has no NFS filesystem access — it cannot mount shares directly. All clones therefore use the **asynchronous Job-based path**: `CreateVolume` returns immediately after recording the intent, and a Kubernetes Job performs the actual data copy.
+The core challenge is that `cp -a` of a large SubVolume can take minutes, but the CSI `CreateVolume` call must not block the provisioner indefinitely. Additionally, the controller pod has no NFS filesystem access — it cannot mount shares directly. All clones therefore use the **asynchronous Job-based path**: `CreateVolume` returns immediately after recording the intent, and a Kubernetes Job performs the actual data copy.
+
+## How the clone worker runs
 
 ### Job-Based Clone Worker
 
@@ -818,7 +825,7 @@ These require a live ROKS or ROVS cluster with the driver deployed:
 
 ## Dependencies
 
-Volume cloning is **independent of Phase 4a (snapshots)**. Cloning does not require snapshots as a prerequisite. The two features share some infrastructure:
+Volume cloning is **independent of snapshots**. Cloning does not require snapshots as a prerequisite. The two features share some infrastructure:
 
 | Component | Snapshots (4a) | Cloning (4b) | Shared? |
 |-----------|---------------|--------------|---------|

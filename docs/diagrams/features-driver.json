@@ -1,0 +1,113 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "File Pool CSI driver features by area",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift cluster on IBM Cloud VPC",
+   "x": 40,
+   "y": 160,
+   "w": 1000,
+   "h": 440
+  }
+ ],
+ "nodes": [
+  {
+   "id": "pods",
+   "icon": "VirtualServer",
+   "label": "Pods and VMs\nwith PVCs",
+   "x": 100,
+   "y": 380
+  },
+  {
+   "id": "pool",
+   "icon": "FileStorage",
+   "label": "FileSharePool\n(shares, tiers, drain)",
+   "x": 440,
+   "y": 380
+  },
+  {
+   "id": "snap",
+   "icon": "Snapshot",
+   "label": "Snapshots\nand clones",
+   "x": 700,
+   "y": 290
+  },
+  {
+   "id": "spool",
+   "icon": "Backup",
+   "label": "Snapshot pool\n(backups)",
+   "x": 700,
+   "y": 200
+  },
+  {
+   "id": "cos",
+   "icon": "ObjectStorage",
+   "label": "COS bucket\n(second copy)",
+   "x": 1200,
+   "y": 200
+  },
+  {
+   "id": "dest",
+   "icon": "Router",
+   "label": "Destination cluster\n(replication)",
+   "x": 1200,
+   "y": 380
+  }
+ ],
+ "edges": [
+  {
+   "from": "pods",
+   "to": "pool",
+   "label": "get folders from",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "pool",
+   "to": "snap",
+   "label": "snapshot and clone",
+   "exit": "top",
+   "entry": "left",
+   "waypoints": [
+    [
+     464,
+     314
+    ]
+   ]
+  },
+  {
+   "from": "pool",
+   "to": "spool",
+   "label": "backed up to",
+   "exit": "top",
+   "entry": "left",
+   "waypoints": [
+    [
+     464,
+     224
+    ]
+   ]
+  },
+  {
+   "from": "spool",
+   "to": "cos",
+   "label": "exported to",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "pool",
+   "to": "dest",
+   "label": "replicated to",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Features by area. Maturity, GA, Beta or Experimental, is in the sections of this page."
+ ],
+ "legend_width": 700
+}

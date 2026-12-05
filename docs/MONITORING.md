@@ -1,6 +1,17 @@
-# Monitoring Guide — IBM VPC File Pool CSI Driver
+# Monitor the File Pool CSI driver: metrics, alerts, dashboard
 
-Complete metrics reference, alerting rules, and dashboard templates for operating the pool CSI driver in production.
+Look up every File Pool CSI Prometheus metric, set up scraping on OpenShift, use the chart's alert rules, run PromQL queries and import a Grafana board.
+
+## Terms used in this page
+
+- **Prometheus**: the monitoring system that collects metrics and evaluates alerting rules.
+- **ServiceMonitor**: a Prometheus Operator object that tells Prometheus which endpoint to scrape.
+- **PrometheusRule**: a Prometheus Operator object that holds alerting rules.
+- **User workload monitoring**: the OpenShift monitoring stack that reads your own namespaces. Platform monitoring reads only platform namespaces.
+- **PromQL**: the Prometheus query language.
+- **Gauge, counter, histogram**: the Prometheus metric types. A gauge goes up and down, a counter only increases, a histogram counts values into buckets.
+- **RPO**: recovery point objective, the amount of recent data you accept losing. Replication lag and backup age show how close you are to it.
+- **Grafana**: a dashboard tool that queries Prometheus and draws charts.
 
 ---
 
@@ -26,11 +37,9 @@ The PoolBench service, when it is turned on, adds its own [PoolBench metrics](#p
 
 ---
 
-## Scrape Configuration
+## Where alerts run on OpenShift
 
-### Where alerts run on OpenShift
-
-**On OpenShift (ROKS and ROVS) the alerts and the scraping need user workload monitoring to be on. If it is off, nothing evaluates the alerts, and no alert ever fires.**
+> **Important:** On OpenShift (ROKS and ROVS) the alerts and the scraping need user workload monitoring to be on. If it is off, nothing evaluates the alerts, and no alert ever fires.
 
 Why: the driver must stay in `kube-system` (the managed API key secret `storage-secret-store` lives there). OpenShift's platform monitoring reads only namespaces labelled `openshift.io/cluster-monitoring=true`, and Red Hat says not to put that label on namespaces that are not part of the platform, and not to create your own `ServiceMonitor` or `PrometheusRule` objects in `kube-*` or `openshift-*` namespaces. So platform monitoring cannot read the driver where it lives.
 
@@ -62,7 +71,7 @@ YAML
 oc -n openshift-monitoring edit configmap cluster-monitoring-config
 ```
 
-**How to check that alerts are evaluated:**
+Check that alerts are evaluated:
 
 ```bash
 oc -n openshift-user-workload-monitoring get pods          # prometheus-user-workload and thanos-ruler-user-workload are Running
@@ -76,10 +85,12 @@ On clusters without OpenShift (or with `metrics.monitoring.mode=disabled`) the `
 
 Red Hat sources:
 
-- Turning on user workload monitoring (`enableUserWorkload: true` in `cluster-monitoring-config`; needs cluster-admin; then check that the `prometheus-operator`, `prometheus-user-workload` and `thanos-ruler-user-workload` pods run in `openshift-user-workload-monitoring`): OpenShift 4.18 documentation (the setting is the same in 4.21, as tested on rovslab-dr-eude running 4.21.31), [Configuring user workload monitoring](https://docs.redhat.com/documentation/openshift_container_platform/4.18/html/monitoring/configuring-user-workload-monitoring).
+- Turning on user workload monitoring (`enableUserWorkload: true` in `cluster-monitoring-config`; needs cluster-admin; then check that the `prometheus-operator`, `prometheus-user-workload` and `thanos-ruler-user-workload` pods run in `openshift-user-workload-monitoring`): OpenShift 4.18 documentation (the setting is the same in 4.21), [Configuring user workload monitoring](https://docs.redhat.com/documentation/openshift_container_platform/4.18/html/monitoring/configuring-user-workload-monitoring).
 - Support guidance that you should not create your own `ServiceMonitor` objects in `openshift-*` or `kube-*` projects: <https://access.redhat.com/node/7024333>.
 - Support guidance that you should not put the `openshift.io/cluster-monitoring` label on your own namespaces: <https://access.redhat.com/solutions/6992399>.
 - Keeping a project out of user workload monitoring (label `openshift.io/user-monitoring=false`; the monitoring namespace of this chart must not have it): [Disabling monitoring for user-defined projects](https://docs.openshift.com/rosa/observability/monitoring/sd-disabling-monitoring-for-user-defined-projects.html) (Red Hat OpenShift Service on AWS documentation; the label works the same way in OpenShift Container Platform).
+
+## Scrape Configuration
 
 ### Prometheus Operator (ServiceMonitor)
 
@@ -99,7 +110,7 @@ On OpenShift, user workload monitoring must be on for Prometheus to read the `Se
 oc -n openshift-monitoring get configmap cluster-monitoring-config -o yaml | grep enableUserWorkload
 ```
 
-Check that Prometheus scrapes the controller (tested on ROVS 4.21):
+Check that Prometheus scrapes the controller:
 
 ```bash
 oc -n openshift-user-workload-monitoring exec -c prometheus prometheus-user-workload-0 -- \
@@ -145,7 +156,7 @@ kill %1
 
 ---
 
-## Complete Metric Reference
+## Allocation, VPC API, Snapshot and Clone Metrics
 
 ### Allocation Metrics
 
@@ -161,7 +172,7 @@ kill %1
 | `vpc_file_pool_share_allocated_gb` | Gauge | `pool`, `share` | Capacity allocated to PVCs on one share, in GB. This is what PVCs asked for, not what they wrote. |
 | `vpc_file_pool_pvc_count` | Gauge | `pool` | Number of active PVCs (SubVolumes) in the pool. |
 
-**Normal ranges:**
+Normal ranges:
 
 | Metric | Healthy Range | Investigate If |
 |--------|--------------|----------------|
@@ -177,7 +188,7 @@ kill %1
 | `vpc_file_pool_api_calls_total` | Counter | `operation`, `status` | Total VPC API calls. `operation` is the API method (e.g., `create_share`, `get_share`). `status` is `success` or `error`. |
 | `vpc_file_pool_api_call_duration_seconds` | Histogram | `operation` | VPC API call duration. Buckets: 100ms to ~1638s (exponential). |
 
-**Normal ranges:**
+Normal ranges:
 
 | Metric | Healthy Range | Investigate If |
 |--------|--------------|----------------|
@@ -198,6 +209,8 @@ kill %1
 | `vpc_file_pool_clones_total` | Counter | `pool`, `status` | Clone operations by outcome. `status`: `success`, `error` (request accepted or rejected by the controller), `async_success`, `async_error` (copy Job finished). |
 | `vpc_file_pool_clone_duration_seconds` | Histogram | `pool` | Time from the clone worker picking up a clone to the end of its copy Job. |
 
+## Group Snapshot, Replication, CDI and Share Metrics
+
 ### Group Snapshot Metrics
 
 | Metric | Type | Labels | Description |
@@ -217,7 +230,7 @@ kill %1
 | `pool_csi_replication_consecutive_failures` | Gauge | `policy`, `source_pool` | Current consecutive failure count. Policy pauses after exceeding `maxRetries`. |
 | `pool_csi_replication_subvolume_count` | Gauge | `policy`, `source_pool` | Number of SubVolumes being replicated per policy. |
 
-**Normal ranges:**
+Normal ranges:
 
 | Metric | Healthy Range | Investigate If |
 |--------|--------------|----------------|
@@ -251,16 +264,16 @@ sum by (pool, share, op) (rate(vpc_file_pool_share_nfs_execute_seconds_total{op=
 / (sum by (pool, share, op) (rate(vpc_file_pool_share_nfs_operations_total{op=~"read|write"}[5m])) > 0)
 ```
 
-### Backup Metrics
+## Backup Metrics
 
 | Metric | Type | Labels | Description |
 |--------|------|--------|-------------|
 | `vpc_file_pool_backup_volumes` | Gauge | `policy` | Number of volumes a backup policy backs up. |
 | `vpc_file_pool_backup_stalest_age_seconds` | Gauge | `policy` | Age of the newest backup of the volume that was backed up longest ago. A volume that was never backed up counts from the time the policy was made. This is the RPO indicator of a backup policy. |
-| `vpc_file_pool_backup_oldest_age_seconds` | Gauge | `policy` | Age of the oldest backup the policy keeps. It should stay near `keepFor`. |
+| `vpc_file_pool_backup_oldest_age_seconds` | Gauge | `policy` | Age of the oldest backup the policy keeps. It stays near `keepFor` while the policy works. |
 | `vpc_file_pool_backup_export_oldest_unexported_age_seconds` | Gauge | `policy` | Age of the oldest backup restore point that is in the snapshot pool and not yet in COS. 0 when everything is exported. Only for policies with `spec.export`. |
 | `vpc_file_pool_backup_export_newest_age_seconds` | Gauge | `policy` | Age of the newest export to COS (the restore point it sent). Before the first export, it counts from the time the policy was made, once a backup exists. Only for policies with `spec.export`. This is the RPO indicator of the COS copy. |
-| `vpc_file_pool_backup_snapshot_pool_used_percent` | Gauge | `pool`, `share` | Percent of a share of the snapshot pool that is used, read by a Job about every 10 minutes (`df`). The controller cannot see this from custom resources: a pool counts only claims, not backups. Above 85%, the policies stop new backups to that share. |
+| `vpc_file_pool_backup_snapshot_pool_used_percent` | Gauge | `pool`, `share` | Percent of a share of the snapshot pool that is used, read by a Job about every 10 minutes (`df`). The controller cannot see this from custom resources: a pool counts only claims, not backups. At more than 85%, the policies stop new backups to that share. |
 
 Copy results of backups are in the replication metrics: the policies the controller makes are named `backup-<policy>-<source pool>`.
 
@@ -312,9 +325,9 @@ Alert before the snapshot pool reaches the limit, and when it has. At 85% the po
     summary: "Snapshot pool {{ $labels.pool }} is {{ $value }}% full; new backups are stopped"
 ```
 
-### PoolBench Metrics
+## PoolBench Metrics
 
-The PoolBench service publishes these for the test VMs of a performance test run (`docs/specs/2026-10-25-poolbench.md`). Each test VM sends one result after each load phase; the values are those of the VM's last phase. The console's live graphs read them. The series of a run go away when the run is deleted.
+The PoolBench service publishes these for the test VMs of a performance test run. Each test VM sends one result after each load phase; the values are those of the VM's last phase. The console's live graphs read them. The series of a run go away when the run is deleted.
 
 | Metric | Type | Labels | Description |
 |--------|------|--------|-------------|
@@ -334,32 +347,32 @@ The chart scrapes the service like the controller: with a ServiceMonitor in the 
 
 ## Alerting Rules
 
-The chart ships these alerts as a `PrometheusRule` (on by default; it is made only when the cluster has the Prometheus Operator API). Set the limits under `metrics.alerts` (see [HELM-VALUES.md](HELM-VALUES.md)). A pool with no capacity, or a driver with no traffic, gives no alert. The rules are tested with `promtool` in `make test-scripts`.
+The chart ships these alerts as a `PrometheusRule` (on by default; it is made only when the cluster has the Prometheus Operator API). Set the limits under `metrics.alerts` (see [HELM-VALUES.md](HELM-VALUES.md)). A pool with no capacity, or a driver with no traffic, gives no alert. The rules are checked with `promtool` in `make test-scripts`.
 
 | Alert | Severity | Fires when |
 |-------|----------|------------|
-| `VPCFilePoolUtilizationWarning` / `Critical` | warning / critical | Pool use is above 80% / 95% |
+| `VPCFilePoolUtilizationWarning` / `Critical` | warning / critical | Pool use is over 80% / 95% |
 | `VPCFilePoolOverCommitted` | critical | More is allocated than the pool has |
 | `VPCFilePoolShareNearlyFull` | warning | One share has more than 90% of its size allocated for 15 minutes. With the `binpack` strategy shares fill one after another on purpose, so expect this alert there; raise `metrics.alerts.shareUtilizationWarning` or turn it off by setting it to 100. |
 | `VPCFilePoolShareUsedHigh` / `Critical` | warning / critical | One share has more than 85% / 95% of its size written (real used bytes) for 15 minutes. Max over the nodes that mount it. |
 | `VPCFilePoolShareNFSLatencyHigh` | warning | Reads or writes on one share take more than 0.1 s each on average for 10 minutes. Judged only while the share does at least 1 such request a second, so an idle share gives no alert and no NaN. |
-| `VPCFilePoolShareIOPSHigh` | warning | Reads plus writes on one share, all nodes together, are above `metrics.alerts.shareIOPSWarning` per second. Off by default (value `0`): set it near the IOPS of the share profile. |
-| `VPCFilePoolAtMaxShares` | warning | The pool has its most shares and use is above the warning limit |
+| `VPCFilePoolShareIOPSHigh` | warning | Reads plus writes on one share, all nodes together, are over `metrics.alerts.shareIOPSWarning` per second. Off by default (value `0`): set it near the IOPS of the share profile. |
+| `VPCFilePoolAtMaxShares` | warning | The pool has its most shares and use is over the warning limit |
 | `VPCFilePoolControllerDown` | critical | No metrics from the controller for 5 minutes |
 | `VPCFilePoolAllocationFailures` | critical | More than 0.1 failed allocations per second |
-| `VPCFilePoolAllocationSlow` | warning | P99 allocation time above 5 s |
+| `VPCFilePoolAllocationSlow` | warning | P99 allocation time over 5 s |
 | `VPCFilePoolAPIErrors` | warning | More than 0.05 failed VPC API calls per second |
 | `VPCFilePoolSnapshotFailures` | warning | Snapshot operations fail |
 | `VPCFilePoolReplicationLagHigh` / `ReplicationFailing` | warning / critical | Lag over 2 h, or more than 3 failures in a row |
 | `VPCFilePoolBackupLate` | warning | A volume has no backup for over 12 h |
 | `VPCFilePoolExportLate` / `ExportRestorePointWaiting` | warning | The COS copy is over 12 h late |
-| `VPCFilePoolSnapshotPoolNearlyFull` / `Full` | warning / critical | A snapshot pool share is above 75% / 85% |
+| `VPCFilePoolSnapshotPoolNearlyFull` / `Full` | warning / critical | A snapshot pool share is over 75% / 85% |
 
 **Per-share NFS latency and IOPS** come from the node agents, which read the NFS client counters of each staged share (the `vpc_file_pool_share_nfs_*` metrics). The two alerts for them judge only a share that has real traffic.
 
 **Console dashboard.** The dashboard's "Firing Alerts" card asks the cluster Prometheus (`/api/prometheus`) for firing alerts named `VPCFilePool*`. It also asks which alert rules that Prometheus has loaded; if it has none of the driver's, the card says so and does not claim that no alert is firing. OpenShift's platform Prometheus loads rules only from namespaces it watches (`openshift-*`, or `kube-*` with the `openshift.io/cluster-monitoring` label); if the chart is installed in another namespace, the rules need user workload monitoring, which the console queries through a different route that this card does not use.
 
-The examples below are older hand-written rules, kept to show how to write your own. They use different names; if you load them as well as the chart's, you get two alerts for the same problem.
+The examples that follow are older hand-written rules, kept to show how to write your own. They use different names; if you load them as well as the chart's, you get two alerts for the same problem.
 
 ### Critical Alerts
 
@@ -389,7 +402,7 @@ spec:
           annotations:
             summary: "Pool {{ $labels.pool }} is over 95% allocated"
             description: "Pool {{ $labels.pool }} has less than 5% capacity remaining. New PVC requests will fail if the pool cannot expand. Check maxShares and VPC quota."
-            runbook_url: "TROUBLESHOOTING.md#pool-full--maxshares-reached"
+            runbook_url: "TROUBLESHOOTING.md#why-is-my-pvc-pending-with-pool-has-no-available-capacity"
 
         - alert: PoolAtMaxShares
           expr: vpc_file_pool_share_count >= 300
@@ -409,7 +422,7 @@ spec:
           annotations:
             summary: "High allocation failure rate in pool {{ $labels.pool }}"
             description: "More than 0.1 allocation failures per second sustained for 5 minutes. PVC creation is failing."
-            runbook_url: "TROUBLESHOOTING.md#pvc-issues"
+            runbook_url: "TROUBLESHOOTING.md#problems-with-pvcs"
 
         - alert: ControllerDown
           expr: absent(up{job="ibm-vpc-file-pool-csi-metrics"} == 1)
@@ -433,7 +446,7 @@ spec:
 
 ### Warning Alerts
 
-These indicate potential issues that should be investigated during business hours.
+These indicate potential issues to investigate during business hours.
 
 ```yaml
 apiVersion: monitoring.coreos.com/v1
@@ -587,7 +600,7 @@ changes(vpc_file_pool_share_count[1h]) > 5
 
 ### Import Instructions
 
-1. Copy the JSON below
+1. Copy the dashboard JSON from the next section
 2. In Grafana, go to Dashboards > Import
 3. Paste the JSON and click Load
 4. Select your Prometheus data source
@@ -787,7 +800,7 @@ prometheus:
   histograms: true
 ```
 
-Create Sysdig alerts using PromQL syntax in the IBM Cloud Monitoring dashboard. The same PromQL queries from the cookbook above work in Sysdig.
+Create Sysdig alerts using PromQL syntax in the IBM Cloud Monitoring dashboard. The same PromQL queries from the PromQL Query Cookbook work in Sysdig.
 
 ---
 

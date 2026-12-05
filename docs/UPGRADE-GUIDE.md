@@ -1,8 +1,14 @@
-# Upgrade Guide — IBM VPC File Pool CSI Driver
+# Upgrade the IBM VPC File Pool CSI driver between versions
 
-This guide covers upgrading the driver between versions without data loss or downtime.
+Upgrade the IBM VPC File Pool CSI driver without data loss or downtime: pre-flight checks, CRD changes, Helm upgrade, rollback and notes for each release.
 
 ![The upgrade path: pre-flight checks, new CRDs, helm upgrade, rollout watch, post-upgrade checks](images/upgrade-guide-steps.drawio.svg)
+
+## Terms used in this guide
+
+- **CRD**: a CustomResourceDefinition, which adds a resource type such as `FileSharePool` to Kubernetes. Pools, volumes and snapshots are CRD resources, and they hold all the state of the driver.
+- **Helm release**: one installed copy of the driver chart. `helm upgrade` replaces it with a new revision, and `helm rollback` returns to an earlier revision.
+- **Rolling update**: Kubernetes replaces pods one at a time, so the driver keeps serving while it upgrades.
 
 ---
 
@@ -24,13 +30,13 @@ Before upgrading, complete every item:
   kubectl get replicationpolicies -o yaml > backup-replication.yaml 2>/dev/null
   kubectl get volumegroupsnapshots -o yaml > backup-groupsnapshots.yaml 2>/dev/null
   ```
-- [ ] **Check for in-flight operations** — no PVCs should be in `Pending` state and no clones should be in progress:
+- [ ] **Check for in-flight operations** — no PVC is in `Pending` state and no clone is in progress:
   ```bash
   kubectl get pvc --all-namespaces | grep Pending
   kubectl get subvolumes -o jsonpath='{range .items[?(@.spec.cloneStatus=="InProgress")]}{.metadata.name}{"\n"}{end}'
   ```
 - [ ] **Verify you have the correct target version** of the Helm chart or manifests
-- [ ] **Confirm cluster meets the compatibility requirements** for the target version (see below)
+- [ ] **Confirm cluster meets the compatibility requirements** for the target version (see the Compatibility Matrix)
 
 ---
 
@@ -125,6 +131,10 @@ kubectl get crd filesharepools.storage.ibmcloud.io -o json | \
 
 ## Version-Specific Upgrade Notes
 
+The notes are in groups by release, newest first. Each entry says what changes and what to do. Read every entry between your version and the target version.
+
+## Upgrade notes for v0.19.5 down to v0.19.2
+
 ### Upgrading to v0.19.5 (from v0.19.4)
 
 **Changes:**
@@ -186,6 +196,8 @@ To go back, run `helm rollback`.
 
 To go back, run `helm rollback`.
 
+## Upgrade notes for v0.19.1 down to v0.17.2
+
 ### Upgrading to v0.19.1 (from v0.17.x, v0.18.0 or v0.19.0)
 
 **v0.18.0 and v0.19.0 were never deployed to production. Upgrade from v0.17.x straight to v0.19.1.** The v0.18.0 and v0.19.0 notes apply in full. Apply the CRDs first.
@@ -205,7 +217,7 @@ To go back, run `helm rollback`.
 
 ### Upgrading to v0.19.0 (from v0.17.x or v0.18.0)
 
-**v0.18.0 was never deployed anywhere. Upgrade from v0.17.x straight to v0.19.0.** v0.19.0 includes everything in v0.18.0, so the steps for v0.18.0 below apply in full: apply the CRDs first, keep the controller and the Job image on the same version, and rename the alert `VPCFilePoolExportMomentWaiting` to `VPCFilePoolExportRestorePointWaiting` in your routes and silences.
+**v0.18.0 was never deployed anywhere. Upgrade from v0.17.x straight to v0.19.0.** v0.19.0 includes everything in v0.18.0, so the steps for v0.18.0 apply in full: apply the CRDs first, keep the controller and the Job image on the same version, and rename the alert `VPCFilePoolExportMomentWaiting` to `VPCFilePoolExportRestorePointWaiting` in your routes and silences.
 
 **Changes:**
 - Older restore points of a VM disk in COS can be browsed and restored from, with `--from-cos --restore-point TIME` and in the console file browser. `kubectl backup ls --from-cos --restore-points` lists them.
@@ -253,6 +265,8 @@ To go back, run `helm rollback`. The older driver ignores the new fields. Do not
 **Action required:** upgrade with Helm. Set `image.tag` and `consolePlugin.image.tag` to `v0.17.2` if you pin them. The browse images did not change in this release; if you set `backupBrowse.image.tag` or `backupBrowse.guest.image.tag`, v0.17.0 or v0.17.1 images work.
 
 To go back, run `helm rollback`.
+
+## Upgrade notes for v0.17.1 down to v0.16.1
 
 ### Upgrading to v0.17.1 (from v0.17.0)
 
@@ -312,6 +326,8 @@ To go back, run `helm rollback`. Unused new fields stay.
 
 **Action required:** upgrade with Helm (set `image.tag` and `consolePlugin.image.tag` to `v0.16.1` if you pin them). To go back, run `helm rollback`.
 
+## Upgrade notes for v0.16.0 down to v0.15.1
+
 ### Upgrading to v0.16.0 (from v0.15.3)
 
 **Changes:**
@@ -368,10 +384,12 @@ To go back, run `helm rollback`.
 
 To go back, run `helm rollback`. The older driver ignores the annotation.
 
+## Upgrade notes for v0.15.0 down to v0.14.1
+
 ### Upgrading to v0.15.0 (from v0.14.3)
 
 **Changes:**
-- Copies of running VM disks (replication, backup and snapshot copies) adapt their speed to the load on the share the VM reads. A copy starts at 15 MB/s, speeds up by 5 MB/s every 30 seconds while the share is quiet, and halves (never below 15 MB/s) when the average latency of the share passes `vmCopyMaxLatencyMs` (15 ms by default).
+- Copies of running VM disks (replication, backup and snapshot copies) adapt their speed to the load on the share the VM reads. A copy starts at 15 MB/s, speeds up by 5 MB/s every 30 seconds while the share is quiet, and halves (never under 15 MB/s) when the average latency of the share passes `vmCopyMaxLatencyMs` (15 ms by default).
 - **The fixed 20 MB/s default is gone for adaptive copies.** `vmCopySpeedLimitMBps` is now the highest speed, and unset means there is no highest speed. If you rely on 20 MB/s as a ceiling, set `vmCopySpeedLimitMBps: 20`. To keep a fixed speed, set `vmCopyAdaptive: false` on the policy (or on the `VolumeSnapshotClass`).
 - PoolBench, a storage performance test in the console. It is off by default (`poolBench.enabled`).
 
@@ -418,6 +436,8 @@ To go back, run `helm rollback`. The older driver works with the new CRDs.
 2. The chart now renders a ConfigMap `ibm-vpc-file-pool-csi-settings` (key `vmSnapshotMethod`, no secret) in the release namespace, and a Role and RoleBinding that let every signed-in user `get` that one ConfigMap by name. Nothing else in the namespace becomes readable. The console reads it.
 3. Upgrade the console plugin image to v0.14.1 with the chart. A console plugin that is newer than the driver shows "unknown" until the driver is upgraded too.
 
+## Upgrade notes for v0.14.0
+
 ### Upgrading to v0.14.0 (from v0.13.2)
 
 **Changes:** shares use security group access mode; VM snapshots and replication use a QEMU copy of running VMs; golden images are imported by CDI; new console pages. See `CHANGELOG.md` for the full list.
@@ -444,6 +464,8 @@ To go back, run `helm rollback`. The older driver works with the new CRDs.
 **Also fixed:** receiver damaged upload record and Failed Jobs with in-place restarts (#213, PR #219); failover rewind path rule, mount options and StorageClass (#209 to #211, PR #218); plain-file receiver memory (#225, PR #226); #214 and #215 verified fixed by #161 and #197 (tests in PR #217).
 
 **Not in this release:** auto-expand making a share inside the volume request (#222), the console restore banner (#224), failback (no command, untested), and file-level restore from a backup (issue #92). Parts 1 and 2 (the browse helper and the `BackupBrowse` resource with its session controller) are in the code, but nothing creates a `BackupBrowse`, so users see no change.
+
+## Upgrade notes for v0.13.2 down to v0.10.0
 
 ### Upgrading to v0.13.2 (from v0.13.1)
 
@@ -566,6 +588,8 @@ oc patch console.operator.openshift.io cluster --type=json \
 **KubeVirt users:** This upgrade fixes the "chown operation not permitted" issue. After upgrade, restart affected VMs.
 
 ---
+
+## Upgrade notes for v0.9.0 down to v0.1.0
 
 ### Upgrading to v0.9.0 (from v0.8.0)
 

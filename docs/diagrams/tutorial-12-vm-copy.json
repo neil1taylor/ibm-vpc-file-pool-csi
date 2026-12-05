@@ -1,0 +1,145 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial 12: copy a running VM to a second cluster",
+ "frames": [
+  {
+   "id": "srcframe",
+   "type": "cloud",
+   "label": "Source cluster",
+   "x": 40,
+   "y": 200,
+   "w": 640,
+   "h": 440
+  },
+  {
+   "id": "dstframe",
+   "type": "cloud",
+   "label": "Destination cluster",
+   "x": 780,
+   "y": 200,
+   "w": 620,
+   "h": 440
+  }
+ ],
+ "nodes": [
+  {
+   "id": "vm",
+   "icon": "KubeVirtVM",
+   "label": "VM my-vm\nQEMU writes a staging file",
+   "x": 120,
+   "y": 300
+  },
+  {
+   "id": "job",
+   "icon": "KubernetesJob",
+   "label": "Copy Job\nsends the staging file",
+   "x": 520,
+   "y": 300,
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "policy",
+   "icon": "Backup",
+   "label": "ReplicationPolicy\nvm-to-dr, every 15m",
+   "x": 520,
+   "y": 500,
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "receiver",
+   "icon": "KubernetesDeployment",
+   "label": "Receiver\n(token and TLS)",
+   "x": 880,
+   "y": 300,
+   "new": true,
+   "callout": 3
+  },
+  {
+   "id": "disk",
+   "icon": "FileStorage",
+   "label": "PVC repl-destination-data\nin pool dr-vm-pool",
+   "x": 1260,
+   "y": 300,
+   "new": true,
+   "callout": 4
+  },
+  {
+   "id": "undo",
+   "icon": "Snapshot",
+   "label": "Undo files\n(restore points)",
+   "x": 880,
+   "y": 500,
+   "new": true,
+   "callout": 5
+  }
+ ],
+ "edges": [
+  {
+   "from": "vm",
+   "to": "job",
+   "label": "staging file read by",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "policy",
+   "to": "job",
+   "label": "starts every cycle",
+   "exit": "left",
+   "entry": "left",
+   "waypoints": [
+    [
+     440,
+     524
+    ],
+    [
+     440,
+     324
+    ]
+   ]
+  },
+  {
+   "from": "job",
+   "to": "receiver",
+   "label": "HTTPS",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "receiver",
+   "to": "disk",
+   "label": "applies to disk",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "receiver",
+   "to": "undo",
+   "label": "saves old blocks",
+   "exit": "left",
+   "entry": "left",
+   "waypoints": [
+    [
+     830,
+     324
+    ],
+    [
+     830,
+     524
+    ]
+   ]
+  }
+ ],
+ "legend": [
+  "Grey: exists before the tutorial. Bold: created in it.",
+  "1  The policy that sets the schedule and the restore point keep time",
+  "2  The Job that sends each copy over HTTPS",
+  "3  The receiver that accepts copies with a token",
+  "4  The volume that holds the replicated disks",
+  "5  The undo files that are the restore points"
+ ],
+ "legend_width": 470
+}

@@ -1,18 +1,29 @@
-# Cross-Region Disaster Recovery (Phase 4d)
+# Replicate File Pool CSI volumes to another region for DR
 
-Design document for cross-region replication of pooled file share data.
+Replicate File Pool CSI volumes to a second IBM Cloud region with rsync or an HTTPS receiver, and learn which workloads stay consistent and which do not.
 
-**Status:** Implemented (v0.5.0)
-**Depends on:** Phase 4a (Snapshots), cross-region VPC connectivity
-**Last updated:** 2026-02-17
+![A primary region replicates its pool shares to a DR region with rsync over a Transit Gateway](images/cross-region-dr-overview.drawio.svg)
+
+[Download the diagram](images/cross-region-dr-overview.drawio.svg) to open and edit it in draw.io.
+
+The primary region holds the source pool. The replication controller copies each SubVolume to a pool in the DR region on a schedule. Replication is implemented since v0.5.0 and depends on cross-region VPC connectivity.
+
+## Terms used in this page
+
+- **RPO**: recovery point objective, the amount of recent data you accept losing. Here it is the time since the last successful copy.
+- **DR**: disaster recovery, restarting workloads in a second region after the first fails.
+- **SubVolume**: the custom resource that records one PVC's folder on a pool share.
+- **ReplicationPolicy**: the custom resource that names the source pool, the destination and the schedule.
+- **rsync**: the file-copy tool that sends only the parts of files that changed.
+- **Transit Gateway**: the IBM Cloud service that connects VPCs across regions over IBM's private network.
+- **Receiver**: the service in the destination cluster that accepts replicated data over HTTPS in driver-to-driver mode.
+- **Quiesce hook**: a command that freezes an application's writes before a copy and resumes them after it.
 
 > **Implementation note:** The implementation simplifies several aspects of this design:
 > - Direct NFS mode uses `SyncDir` (rsync-based incremental) by default, with `CopyDir` (full copy) as fallback when `incrementalSync` is disabled. Receiver mode (`destinationEndpoint`) does not use rsync: it tars and uploads the whole folder each cycle
 > - Uses `time.Duration` schedule intervals instead of cron expressions
 > - Destination is specified via `DestinationNFSServer` IP rather than a pool reference with share mappings
 > - Pre/post-sync lifecycle hooks are implemented (Phase 5) — supports both exec (pod command) and HTTP hook types with configurable abort/continue-on-error policies
-
----
 
 ## Overview
 
@@ -39,6 +50,8 @@ This section documents what the IBM VPC platform does and does not provide. Thes
 | **Change tracking / changelog** | Not available | No journal, delta stream, or inotify-equivalent at the share level. Change detection requires full directory traversal. |
 | **Cross-region share access** | Not available | A file share in `us-south` cannot have mount targets in `us-east`. Shares are region-local. |
 
+Table 1. Capabilities that IBM VPC file shares do not provide
+
 ### What IBM VPC File Shares DO Provide
 
 | Capability | Details |
@@ -48,13 +61,15 @@ This section documents what the IBM VPC platform does and does not provide. Thes
 | **Encryption at rest** | Provider-managed or customer-managed keys |
 | **Encryption in transit** | NFS over Kerberos (`sec=krb5p`) |
 
+Table 2. Capabilities that IBM VPC file shares provide
+
 ### Network Connectivity Between Regions
 
 Cross-region replication requires private network connectivity between regions. IBM Cloud provides:
 
-- **Transit Gateway** -- connects VPCs across regions over IBM's private backbone. This is the recommended path.
+- **Transit Gateway** -- connects VPCs across regions over IBM's private backbone. It keeps traffic on IBM's private backbone.
 - **VPN Gateway** -- IPsec tunnels between regions. Lower throughput, higher latency.
-- **Public internet** -- not recommended (security, cost, unreliable bandwidth).
+- **Public internet** -- not suitable: it adds security exposure and cost, and its bandwidth is unreliable.
 
 The replication controller does not provision network connectivity. Transit Gateway or equivalent must be configured by the cluster operator as a prerequisite.
 
@@ -62,7 +77,7 @@ The replication controller does not provision network connectivity. Transit Gate
 
 ## Consistency Guarantees
 
-This is the most important section of this document. Read it carefully before deciding whether Phase 4d is appropriate for a given workload.
+This is the most important section of this document. It decides whether Phase 4d suits a given workload.
 
 ### What We CAN Guarantee
 
@@ -103,11 +118,13 @@ Result on destination:
 | Application consistency | ONLY with quiesce hooks | Application must freeze I/O before rsync |
 | Point-in-time recovery | NO | Each rsync cycle produces a "fuzzy" copy |
 
+Table 3. Consistency guarantees of replication
+
 ---
 
 ## Unsupported Workload Types
 
-The following workloads MUST NOT be copied with rsync. A file copy of them produces corrupted or unusable replicas in the DR region. The controller never copies a running VM's disk with rsync: it uses a QEMU copy instead, as the VM section below describes.
+The following workloads must not be copied with rsync. A file copy of them produces corrupted or unusable replicas in the DR region. The controller never copies a running VM's disk with rsync: it uses a QEMU copy instead, as the section "VM Boot and Data Disks" describes.
 
 ### VM Boot and Data Disks (qcow2, vmdk, raw)
 
@@ -123,7 +140,7 @@ This is NOT a file-level consistency problem (rsync is reading one file). It is 
 
 **Skipped volumes:** it never copies a volume that a running or starting VM uses with rsync. Before each copy it looks for a KubeVirt pod (`kubevirt.io=virt-launcher` or `kubevirt.io=hotplug-disk`) in the claim's namespace that mounts the claim. If it finds one, it skips the volume and sets the volume's status error to `skipped: in use by running VM <namespace>/<pod>; ...`. The policy's `lastError` counts the skipped volumes. A skipped volume does not count as a failed cycle, so it does not pause the policy for the other volumes. If a VM starts while a copy runs, the controller does not record that copy as a sync. If the controller cannot list the pods, it does not copy the volume. Volumes of stopped VMs are copied as before; rsync leaves out any staging files left by an earlier VM copy.
 
-**What to use instead:** the QEMU copy that the controller makes of a running VM (above). Its status says `FileSystemConsistent` or `CrashConsistent`. IBM Cloud VPC block storage snapshots and replication are another option for VM workloads.
+**What to use instead:** the QEMU copy that the controller makes of a running VM (see "What the controller does" in this section). Its status says `FileSystemConsistent` or `CrashConsistent`. IBM Cloud VPC block storage snapshots and replication are another option for VM workloads.
 
 ### Databases with Write-Ahead Logs
 
@@ -239,11 +256,11 @@ The controller does NOT:
 - Create or delete SubVolume CRs on the destination (the failover CLI handles this).
 - Interfere with the CSI controller or node agent in any way.
 
-### TLS Configuration (Driver-to-Driver Mode)
+## TLS for Driver-to-Driver Mode
 
 When using driver-to-driver mode, the receiver service accepts HTTPS uploads from sync-client Jobs. TLS secures data in transit between clusters and authenticates the receiver endpoint.
 
-**Receiver TLS (destination cluster):**
+### Receiver TLS on the destination cluster
 
 The receiver supports native TLS via cert-manager. Enable it in Helm values:
 
@@ -266,7 +283,7 @@ When `tls.enabled=true`:
 - The OpenShift Route switches to `termination: passthrough` (TLS terminates at the receiver, not the router)
 - Health probes use HTTPS instead of HTTP
 
-**CA certificate verification (source cluster):**
+### CA certificate verification on the source cluster
 
 When the receiver uses a self-signed certificate, sync-client Jobs need the CA cert to verify the connection. Configure this on the ReplicationPolicy:
 
@@ -298,7 +315,7 @@ kubectl create secret generic repl-receiver-ca \
 
 The replication controller mounts this Secret into sync-client Job pods and passes `--ca-cert-file` to the sync-client binary, which creates an HTTPS client with a custom CA trust pool.
 
-### Set up the receiver in the console
+## Set up the receiver in the console
 
 The console can make the two Secrets and test the receiver before it makes the policy. On the Replication tab, choose **Create ReplicationPolicy**, set the mode to **Driver-to-Driver**, and fill in:
 
@@ -316,7 +333,7 @@ Notes:
 - After the policy exists, the replication controller repeats the same checks (health call, certificate, token) once per schedule and sets the `ReceiverReachable` condition on the policy. The Replication Policies list has a Receiver column and the policy page a Receiver Status line: Reachable, Not reachable with the reason, or Checking... until the first result. `kubectl get replicationpolicy <name> -o jsonpath='{.status.conditions}'` shows the same. A failing check does not stop replication.
 - The same test from a terminal: `curl -H "Authorization: Bearer $TOKEN" https://<receiver>/api/v1/auth-check` (add `--cacert ca.crt` for a self-signed receiver).
 
-### Replication Data Flow
+## Replication Data Flow
 
 ![One replication cycle for one SubVolume: resolve the SubVolume, mount both shares, run rsync, record the result and calculate the RPO](images/cross-region-dr-data-flow.drawio.svg)
 
@@ -334,7 +351,7 @@ Replication cycle (one SubVolume):
    ```
 6. It records the result in `ReplicationPolicy.status`:
    ```
-   lastSyncTime: "2026-02-16T14:30:00Z"
+   lastSyncTime: "<time>"
    lastSyncDurationSeconds: 45
    lastSyncBytesTransferred: 104857600
    ```
@@ -636,7 +653,7 @@ spec:
 
 ## Replication Approaches Considered
 
-### 1. rsync (Recommended)
+### 1. rsync (the approach the driver uses)
 
 The replication controller runs rsync between source and destination NFS mounts on a cron schedule.
 
@@ -708,7 +725,7 @@ Or with delta:
 - Delta computation between tar archives is expensive and complex
 - Adds latency: snapshot + transfer + extract vs. rsync's in-place delta
 
-**Verdict:** Not better than rsync for consistency. Adds complexity without solving the fundamental problem. May become viable if IBM adds atomic share snapshots to the VPC API (see Future section below).
+**Verdict:** Not better than rsync for consistency. Adds complexity without solving the fundamental problem. May become viable if IBM adds atomic share snapshots to the VPC API (see the section "Future: What Changes If IBM Adds Share Snapshots").
 
 ### Comparison Summary
 
@@ -718,7 +735,9 @@ Or with delta:
 | **inotify + stream** | File-level | Seconds | High | NO (broken on NFS) |
 | **Snapshot + ship** | File-level (not atomic) | Minutes | Medium | Yes |
 
-rsync wins on simplicity, reliability, and compatibility. It is the recommended approach.
+Table 4. Comparison of the replication approaches
+
+rsync wins on simplicity, reliability, and compatibility. It is the approach the driver uses.
 
 ---
 
@@ -733,6 +752,8 @@ rsync wins on simplicity, reliability, and compatibility. It is the recommended 
 | **Security group rules** allowing NFS across regions | Cluster operator | Source cluster nodes must be able to mount destination shares via Transit Gateway IPs. |
 | **IBM Cloud credentials** for destination region | Cluster operator | If the replication controller needs to discover destination shares via VPC API, it needs credentials for the destination region's account. |
 
+Table 5. Dependencies required before implementation
+
 ### Required from Earlier Phases
 
 | Dependency | Phase | Notes |
@@ -741,6 +762,8 @@ rsync wins on simplicity, reliability, and compatibility. It is the recommended 
 | Cross-zone mount targets | Phase 3d (done) | Same pattern extends to cross-region (different NFS IPs per region) |
 | Phase 4a Snapshots | Phase 4a (planned) | Not strictly required for rsync approach, but snapshot+ship becomes viable if 4a is completed |
 
+Table 6. Dependencies on earlier phases
+
 ### Nice to Have
 
 | Dependency | Notes |
@@ -748,6 +771,8 @@ rsync wins on simplicity, reliability, and compatibility. It is the recommended 
 | **Prometheus + Alertmanager** | For RPO breach alerting |
 | **Grafana** | For replication dashboards |
 | **VPC Flow Logs** | For auditing cross-region NFS traffic |
+
+Table 7. Optional dependencies
 
 ---
 
@@ -762,6 +787,8 @@ The replication controller exports the following metrics:
 | `pool_csi_replication_sync_total` | Counter | `policy`, `source_pool`, `result` | Total replication sync attempts (`result` label) |
 | `pool_csi_replication_subvolume_count` | Gauge | `policy`, `source_pool` | Number of SubVolumes being replicated |
 | `pool_csi_replication_consecutive_failures` | Gauge | `policy`, `source_pool` | Current consecutive failure count |
+
+Table 8. Prometheus metrics of the replication controller
 
 ### Alerting Rules
 
@@ -856,7 +883,7 @@ Is RPO tolerance > 15 minutes?
 
 ## Failover Procedure
 
-Failover is a manual decision. Automated failover is explicitly out of scope for Phase 4d because the replication is async and the consistency guarantees are limited. An automated failover that activates a potentially inconsistent replica without human review would be dangerous. A person starts each failover. The `kubectl failover` plugin ([Failover CLI](#failover-cli)) then does the repetitive work of steps 3 and 4 below.
+Failover is a manual decision. Automated failover is explicitly out of scope for Phase 4d because the replication is async and the consistency guarantees are limited. An automated failover that activates a potentially inconsistent replica without human review would be dangerous. A person starts each failover. The `kubectl failover` plugin ([Failover CLI](#failover-cli)) then does the repetitive work of steps 3 and 4 of the failover steps.
 
 ### Failover Steps
 
@@ -902,6 +929,8 @@ With rsync and no snapshots, each file is consistent, but cross-file consistency
 | rsync CPU overhead | Block-level delta eliminates checksum computation |
 | A running VM disk needs a QEMU copy | A storage-layer snapshot would not need QEMU (the QEMU copy is built today) |
 
+Table 9. Improvements that native share snapshots would enable
+
 ### What Would Change in the CRD
 
 The `ReplicationPolicySpec` would gain a `method` field:
@@ -932,21 +961,21 @@ The "Unsupported Workload Types" section of this document would shrink dramatica
 
 ---
 
-## Open Questions
+## Design Questions and Their Outcomes
 
-1. **Share mapping management:** The current design requires manual `shareMappings` in the ReplicationPolicy. Should the replication controller auto-discover destination shares by querying the destination cluster's VPC API? This adds complexity but reduces operator toil.
+1. **Share mapping management:** The current design requires manual `shareMappings` in the ReplicationPolicy. The open point was whether the replication controller auto-discovers destination shares by querying the destination cluster's VPC API. This adds complexity but reduces operator toil.
    > **Deferred to post-GA.** Manual `DestinationNFSServer` is simpler for beta.
 
-2. **SubVolume CR replication:** Currently, the controller replicates data but not SubVolume CRs. On failover, the operator must create SubVolume CRs on the DR cluster. Should the controller also replicate SubVolume CRs (as dormant/standby objects)?
-   > **Resolved** -- metadata sidecar (`.subvolume-metadata.json`) written alongside each replicated SubVolume. See [Metadata Sidecar](#metadata-sidecar) section below.
+2. **SubVolume CR replication:** Currently, the controller replicates data but not SubVolume CRs. On failover, the operator must create SubVolume CRs on the DR cluster. The open point was whether the controller also replicates SubVolume CRs (as dormant/standby objects).
+   > **Resolved** -- metadata sidecar (`.subvolume-metadata.json`) written alongside each replicated SubVolume. See [Metadata Sidecar](#metadata-sidecar).
 
-3. **Multi-cluster CRD federation:** If both clusters run the pool CSI driver, how do we avoid SubVolume name conflicts? The DR cluster should probably have its own SubVolume CRs with a `replica: true` label to distinguish them from locally-created SubVolumes.
-   > **Resolved** -- failover CLI adds `storage.ibmcloud.io/failover-source` label to DR SubVolumes. See [Failover CLI](#failover-cli) section below.
+3. **Multi-cluster CRD federation:** If both clusters run the pool CSI driver, the open point was how to avoid SubVolume name conflicts. The DR cluster needs its own SubVolume CRs, marked so that they are told apart from locally created SubVolumes.
+   > **Resolved** -- failover CLI adds `storage.ibmcloud.io/failover-source` label to DR SubVolumes. See [Failover CLI](#failover-cli).
 
-4. **Rsync transport:** Should rsync run over NFS mounts (simpler, uses Transit Gateway) or over SSH (adds authentication complexity but enables compression)? The current design uses NFS mounts for simplicity.
+4. **Rsync transport:** The open point was whether rsync runs over NFS mounts (simpler, uses Transit Gateway) or over SSH (adds authentication complexity but enables compression). The current design uses NFS mounts for simplicity.
    > **Resolved** -- NFS-mount-based rsync (no SSH tunnel needed). The replication controller mounts both source and destination shares via NFS over Transit Gateway and runs rsync locally between the two mount points.
 
-5. **Parallel rsync:** For pools with many SubVolumes, should the controller run multiple rsync processes in parallel? This reduces total sync time but increases network and CPU load. A `maxParallelSyncs` spec field could control this.
+5. **Parallel rsync:** For pools with many SubVolumes, the open point was whether the controller runs multiple rsync processes in parallel. This reduces total sync time but increases network and CPU load. A `maxParallelSyncs` spec field could control this.
    > **Resolved** -- `maxParallelSyncs` field with semaphore-gated worker pool. The controller spawns up to `maxParallelSyncs` concurrent rsync processes, each syncing one SubVolume. Defaults to 1 (sequential) for safety.
 
 ---
@@ -982,7 +1011,7 @@ Each replication cycle writes a `.subvolume-metadata.json` file alongside the re
   "uid": 107,
   "gid": 107,
   "permissions": "0777",
-  "lastSyncTime": "2026-02-24T10:15:00Z"
+  "lastSyncTime": "<time>"
 }
 ```
 
@@ -1041,14 +1070,14 @@ The destination keeps the disks of a running VM with restore points (see `CRD-SP
 - They choose the newest restore point that all the VM's disks can show. If a copy reached one disk and not the other, the newer disk is rewound to the older restore point. Disks of different VMs are chosen separately.
 - A disk that shows the chosen restore point is used in place, after any copy that stopped half way is rolled back from its undo file. This needs nothing from the source region.
 - A disk that must be rewound is written into a new folder next to the old one (`<volume>.rewind-<time>`), and the PV points to it. This copies the whole disk, so it takes minutes for a large disk. The latest disk is not changed, so you can run it again with another restore point.
-- **Tested.** Tested on 21 October 2026 between two ROVS clusters (`rovslab-prod-eude` to `rovslab-dr-eude`, both in Frankfurt), with the receiver reached through an OpenShift Route: a CentOS Stream 9 VM and a Windows Server 2022 VM, each with a root disk and a data disk and a program that wrote a file every 0.1 s. The first copy of the Linux VM took 1,149 s and the next copy sent 81 MB. The status said `FileSystemConsistent` for both guests (for Windows the freeze uses VSS through the guest agent). The copy at the latest restore point and the copy rewound to the first restore point both booted at the destination with no file-system errors (Windows: no NTFS events, volumes not dirty) and every logged file matched its checksum. Failover refused to rewind a disk after a VM had written to it. The test is `test/e2e/test-vm-replication.sh` with `DR_KUBECONFIG` (two clusters) and `GUEST=windows`.
+- **Test result.** A CentOS Stream 9 VM and a Windows Server 2022 VM, each with a root disk and a data disk, were copied between two ROVS clusters with the receiver reached through an OpenShift Route. The status said `FileSystemConsistent` for both guests (for Windows the freeze uses VSS through the guest agent). The copy at the latest restore point and the copy rewound to the first restore point both booted at the destination with no file-system errors, and every logged file matched its checksum. Failover refused to rewind a disk after a VM had written to it.
 - **Rewind before you start the VM.** After a VM runs on the latest disk, the disk no longer matches the copy, and the restore points no longer fit it. The receiver seals each disk when a copy ends (the modification time, in the `.repl-moment` file). Failover refuses to rewind a disk that changed since, and says so. Using that disk in place still works. To keep the option of an earlier restore point, rewind with `execute --prepare-only --rewind-to` first and boot from the rewound folder.
 - If no restore point is shared by all disks of a VM, failover stops and lists the restore points of each disk. It never mixes restore points.
 - While the receiver applies a copy it keeps a lease file in the disk's folder. Failover stops and names the disk while the lease is live (up to 1 hour). `--force` goes on anyway; rolling back first makes that safe.
 
 ```bash
 kubectl failover plan --nfs-mount-path /data --list-restore-points       # restore points each VM can show, newest first
-kubectl failover execute --nfs-mount-path /data ... --rewind-to 2026-10-20T10:30:00Z   # newest restore point at or before this time
+kubectl failover execute --nfs-mount-path /data ... --rewind-to <time>   # newest restore point at or before this time
 ```
 
 `execute --prepare-only` does the roll-back and the rewinds and stops: it needs no cluster and no `--dr-pool`, so you can prepare the disks before the cutover. `--rewind-to` takes an RFC 3339 time. The restore points reach back as far as the policy's `restorePointKeepHours` (24 hours by default).
@@ -1066,7 +1095,7 @@ kubectl failover status --namespace production
 #   pvc-b2c3d4e5-... PVC Bound, Pod Pending
 #   pvc-c3d4e5f6-... PVC Bound, Pod Running
 # Source cluster: us-south-roks-1
-# Failover time: 2026-02-24T10:20:00Z
+# Failover time: <time>
 ```
 
 ### Labels Applied
@@ -1076,3 +1105,5 @@ kubectl failover status --namespace production
 | `storage.ibmcloud.io/failover-source` | Source cluster name | Distinguishes DR SubVolumes from local ones |
 | `storage.ibmcloud.io/failover-time` | RFC 3339 timestamp | Records when the failover was executed |
 | `storage.ibmcloud.io/original-pool` | Source pool name | Tracks which source pool the data came from |
+
+Table 10. Labels that failover applies

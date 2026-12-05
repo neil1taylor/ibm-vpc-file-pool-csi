@@ -1,0 +1,35 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Where File Pool CSI problems appear",
+ "frames": [
+  {"id": "cluster", "type": "cloud", "label": "OpenShift or Kubernetes cluster", "x": 40, "y": 170, "w": 960, "h": 450},
+  {"id": "vpcframe", "type": "vpc", "label": "IBM Cloud VPC", "x": 1040, "y": 170, "w": 360, "h": 450}
+ ],
+ "nodes": [
+  {"id": "sc", "icon": "KubernetesStorageClass", "label": "StorageClass\nparameters pool, tier", "x": 80, "y": 220},
+  {"id": "pvc", "icon": "KubernetesPVC", "label": "PVC", "x": 300, "y": 220, "new": true, "callout": 1},
+  {"id": "ctl", "icon": "KubernetesDeployment", "label": "Controller\ncsi-controller", "x": 520, "y": 220, "new": true, "callout": 3},
+  {"id": "pool", "icon": "FileStorage", "label": "FileSharePool", "x": 760, "y": 220, "new": true, "callout": 2},
+  {"id": "share", "icon": "FileStorage", "label": "VPC file share\nand mount target", "x": 1160, "y": 220, "new": true, "callout": 4},
+  {"id": "pod", "icon": "KubernetesPod", "label": "Pod", "x": 300, "y": 470},
+  {"id": "node", "icon": "KubernetesDaemonSet", "label": "Node agent\ncsi-node", "x": 640, "y": 470, "new": true, "callout": 5}
+ ],
+ "edges": [
+  {"from": "sc", "to": "pvc", "label": "selects", "exit": "right", "entry": "left"},
+  {"from": "pvc", "to": "ctl", "label": "CreateVolume", "exit": "right", "entry": "left"},
+  {"from": "ctl", "to": "pool", "label": "allocates", "exit": "right", "entry": "left"},
+  {"from": "pool", "to": "share", "label": "VPC API", "exit": "right", "entry": "left"},
+  {"from": "node", "to": "share", "label": "NFS TCP 2049", "exit": "right", "entry": "bottom", "waypoints": [[1190, 494]]},
+  {"from": "node", "to": "pod", "label": "bind mount", "exit": "left", "entry": "right"}
+ ],
+ "legend": [
+  "Bold: where a problem shows up. Grey: components that are not the usual cause.",
+  "1  Problems with PVCs",
+  "2  Problems with pools",
+  "3  Problems with the controller",
+  "4  Problems with the VPC API",
+  "5  Problems with NFS mounts"
+ ],
+ "legend_width": 470
+}

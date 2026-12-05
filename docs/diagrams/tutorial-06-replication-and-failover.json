@@ -1,0 +1,34 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial 6: replicate a pool to a DR cluster and fail over",
+ "frames": [
+  {"id": "src", "type": "cloud", "label": "Source cluster, ROKS eu-de", "x": 40, "y": 160, "w": 560, "h": 540},
+  {"id": "dst", "type": "cloud", "label": "Destination cluster, ROKS us-east", "x": 760, "y": 160, "w": 640, "h": 540}
+ ],
+ "nodes": [
+  {"id": "pool", "icon": "FileStorage", "label": "FileSharePool repl-pool\nand its 3 PVCs", "x": 120, "y": 400, "new": true, "callout": 1},
+  {"id": "direct", "icon": "Code", "label": "ReplicationPolicy\ndr-direct", "x": 400, "y": 260, "new": true, "callout": 2},
+  {"id": "driver", "icon": "Code", "label": "ReplicationPolicy\ndr-driver", "x": 400, "y": 540, "new": true, "callout": 3},
+  {"id": "share", "icon": "NFSStorage", "label": "Destination NFS share", "x": 800, "y": 260, "new": true, "callout": 4},
+  {"id": "recv", "icon": "KubernetesPod", "label": "Receiver pod\nreplication-receiver", "x": 800, "y": 540, "new": true},
+  {"id": "tool", "icon": "Code", "label": "kubectl failover", "x": 1160, "y": 400, "new": true, "callout": 5}
+ ],
+ "edges": [
+  {"from": "direct", "to": "pool", "label": "reads SubVolumes from", "exit": "left", "entry": "top"},
+  {"from": "driver", "to": "pool", "label": "reads SubVolumes from", "exit": "left", "entry": "right"},
+  {"from": "direct", "to": "share", "label": "rsync over Transit Gateway", "exit": "right", "entry": "left"},
+  {"from": "driver", "to": "recv", "label": "tar over HTTPS", "exit": "right", "entry": "left"},
+  {"from": "recv", "to": "share", "label": "writes to", "exit": "top", "entry": "bottom"},
+  {"from": "tool", "to": "share", "label": "reads restore points", "exit": "top", "entry": "right", "waypoints": [[1184, 284]]}
+ ],
+ "legend": [
+  "Bold: created in this tutorial.",
+  "1  Source pool and its PVCs",
+  "2  Direct NFS policy",
+  "3  Driver-to-driver policy",
+  "4  Destination share holding the copies",
+  "5  Failover tool that makes PVCs"
+ ],
+ "legend_width": 470
+}

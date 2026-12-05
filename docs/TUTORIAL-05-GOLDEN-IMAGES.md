@@ -1,17 +1,45 @@
-# Part 5: Golden Images
+# Provision golden images on File Pool CSI pool storage
 
-> **Hidden feature.** Golden images are hidden. The code is kept for possible later use, and a pool that sets `spec.goldenImages` in YAML still works. The console pool form no longer offers golden images. The recommended way to make VMs is the standard OpenShift Virtualization catalog: pick a catalog image and choose the pool's StorageClass for the boot disk. See [Create a VM with its boot disk on a pool](USER-GUIDE.md#create-a-vm-with-its-boot-disk-on-a-pool) and [CDI compatibility](KNOWN-LIMITATIONS.md#cdi-containerized-data-importer-compatibility).
+Provision KubeVirt golden images on a File Pool CSI pool with CDI native mode or the custom syncer, create a VM from one, and read the sync status.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | **Part 5** | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Backup Bucket](TUTORIAL-09-COS-BACKUP-BUCKET.md)
 
-Step-by-step guide to provisioning KubeVirt golden images on pool storage. Golden images are pre-converted, ready-to-clone OS disk images that make VM creation instant -- no image download or conversion at boot time. This tutorial covers two modes: CDI native mode (cluster-default StorageClass) and the custom syncer (pool-level configuration).
+> **Hidden feature.** Golden images are hidden. The code is kept for possible later use, and a pool that sets `spec.goldenImages` in YAML still works. The console pool form no longer offers golden images. The standard way to make VMs is the OpenShift Virtualization catalog: pick a catalog image and choose the pool's StorageClass for the boot disk. See [Create a VM with its boot disk on a pool](USER-GUIDE.md#create-a-vm-with-its-boot-disk-on-a-pool) and [CDI compatibility](KNOWN-LIMITATIONS.md#cdi-containerized-data-importer-compatibility).
 
-**Cluster:** ROKS eu-de (OpenShift Virtualization enabled)
-**Zone:** eu-de-1
+Run these steps on a ROKS cluster in eu-de with OpenShift Virtualization turned on. The examples use the zone `eu-de-1`.
 
----
+![Diagram: inside the OpenShift cluster, the golden image syncer in the controller discovers the DataImportCron centos-stream9-image-cron, imports the image into the DataVolume and golden PVC golden-centos-stream9-image-cron on the pool golden-pool, and creates the OpenShift Template centos-stream9-nfs-pool. A virtual machine is made from the Template.](images/tutorial-05-golden-images.drawio.svg)
 
-## Prerequisites
+[Download the diagram](images/tutorial-05-golden-images.drawio.svg) to open and edit it in draw.io.
+
+Grey labels exist on the cluster already. Bold labels are created in this tutorial. The diagram shows Mode 2, the custom syncer.
+
+1. The syncer runs in the controller when `spec.goldenImages` is set on the pool.
+2. The imported disk is a DataVolume and a golden PVC on pool storage.
+3. The pool `golden-pool` holds the disk.
+4. The Template `centos-stream9-nfs-pool` is what you use to create a VM.
+5. The VM boots from a clone of the golden PVC.
+
+By the end of this tutorial you will have:
+
+- Made a golden image on pool storage with CDI native mode.
+- Made golden images with the custom syncer and created a VM from the Template.
+- Read the golden image status of the pool.
+
+A golden image is a pre-converted, ready-to-clone OS disk. A VM that uses one needs no image download or conversion at boot time.
+
+## Terms used in this tutorial
+
+- **Golden image**: an OS disk image that is already imported and converted, so that VMs clone it.
+- **CDI**: Containerized Data Importer, the OpenShift Virtualization component that imports disk images into PVCs.
+- **DataImportCron**: a CDI object that imports an OS image from a container registry on a schedule. It lists the images that the syncer can find.
+- **DataVolume**: a CDI object that imports one image into a PVC.
+- **DataSource**: a CDI object that points to a ready image, so that the console catalog can offer it.
+- **Template**: an OpenShift object that holds a VM definition with parameters.
+- **Syncer**: the golden image syncer, a controller inside the driver that makes DataVolumes, PVCs and Templates for a pool.
+- **Default StorageClass**: the StorageClass that a PVC uses when it names none.
+
+## Before you begin
 
 Verify the CSI driver is running:
 
@@ -36,7 +64,7 @@ oc get csv -n openshift-cnv | grep kubevirt
 oc get dataimportcrons -n openshift-virtualization-os-images
 ```
 
-On a ROVS cluster the DataImportCrons use the `snapshot` format, and `openshift-virtualization-os-images` holds no DataVolumes. Mode 1 below assumes DataVolumes, so it may show nothing on such a cluster.
+On a ROVS cluster the DataImportCrons use the `snapshot` format, and `openshift-virtualization-os-images` holds no DataVolumes. Mode 1 assumes DataVolumes, so it may show nothing on such a cluster.
 
 CDI DataImportCrons are the source of truth for golden images. They define which OS images are available (CentOS, Fedora, RHEL, etc.) and their container registry URLs. The syncer discovers images from these resources.
 
@@ -104,7 +132,7 @@ oc get sc ${POOL_NAME}
 
 ## Mode 1: CDI Native
 
-> **Warning: do not run Mode 1 on a shared cluster.** Step 1b changes the cluster default StorageClass. Every PVC without a `storageClassName` then lands on the pool. Step 1c deletes all DataVolumes in the shared namespace `openshift-virtualization-os-images`. Run it only on a cluster that you own alone. It was not re-run in the 7 November 2026 lab run.
+> **Warning: do not run Mode 1 on a shared cluster.** Step 1b changes the cluster default StorageClass. Every PVC without a `storageClassName` then lands on the pool. Step 1c deletes all DataVolumes in the shared namespace `openshift-virtualization-os-images`. Run it only on a cluster that you own alone.
 
 In CDI native mode, you make the pool's StorageClass the cluster default. CDI's DataImportCrons then automatically provision golden image PVCs using the pool StorageClass instead of the previous default. This is the simplest approach -- no pool-level golden image configuration needed.
 
@@ -368,7 +396,7 @@ NAME                               PHASE       PROGRESS   RESTARTS   AGE
 golden-centos-stream9-image-cron   Succeeded   100.0%                1m
 ```
 
-On rovslab, a CentOS Stream 9 import took from 40 seconds to about 10 minutes (9 to 10 minutes in the 7 November 2026 run, with two imports at once). The progress can stay near 99% for several minutes while CDI finishes the image.
+In a lab, a CentOS Stream 9 import took from 40 seconds to about 10 minutes (9 to 10 minutes when two imports ran at once). The progress can stay near 99% for several minutes while CDI finishes the image.
 
 `imageFilter: [centos]` is a substring match, so it also picks up `centos-stream10-image-cron`. You get two DataVolumes, PVCs and Templates (`centos-stream9-nfs-pool` and `centos-stream10-nfs-pool`). Use `centos-stream9` as the filter to get only one.
 
@@ -486,7 +514,7 @@ Expected:
       pvcName: golden-centos-stream9-image-cron
       templateName: centos-stream9-nfs-pool
       dataSourceName: centos-stream9-pool-tutorial-golden-nfs-pool
-      lastSyncTime: "2026-02-25T..."
+      lastSyncTime: "<timestamp>"
       message: Golden image ready
 ```
 
@@ -642,7 +670,7 @@ ibmcloud is shares
 
 ---
 
-## What's Next
+## Next steps
 
 Now that you have golden images provisioned on pool storage, explore cross-region disaster recovery:
 

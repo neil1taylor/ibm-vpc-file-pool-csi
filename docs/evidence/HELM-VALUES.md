@@ -1,0 +1,5 @@
+# Evidence for HELM-VALUES.md (page-shape pass)
+
+Changed: title (now an action), diagram added, Terms section added, "Backup Browse" split into "Backup Browse" and "Backup Browse guest sessions" (the guest rows moved into a second table with the same columns), issue number (#92), "phase 1" and "phase 5" references removed from the text.
+Diagram `images/helm-values-chart.drawio.svg` (layout `diagrams/helm-values-chart.json`): names come from the page and from CLAUDE.md "Architecture": chart `ibm-vpc-file-pool-csi`, controller Deployment (section Controller), node agent DaemonSet (section Node), webhook (section Webhook), optional services Backup Gateway, PoolBench, Console Plugin (their own sections). Console Plugin is on by default on OpenShift (page text), so "installs when enabled" is true for each optional service only in the sense that each has an `enabled` value; Backup Gateway and PoolBench defaults are as stated in their tables.
+No parameter, type or default was changed. Not re-verified in this pass: the defaults against `charts/*/values.yaml` (docs-audit covers that).

@@ -2,6 +2,18 @@
 
 Lists what the IBM VPC File Pool CSI driver does not support, why, and the workaround for each. For the meaning of project words, see [CONTEXT.md](CONTEXT.md).
 
+![Diagram: pods in a cluster reach a VPC file share through the node agent over unencrypted NFS. The share holds many PVC folders. Snapshots and clones are full copies on the same share. Replication copies the share asynchronously to a destination share in another region. The VPC account quota of 300 file shares applies to all shares.](images/known-limitations.drawio.svg)
+
+[Download the diagram](images/known-limitations.drawio.svg) to open and edit it in draw.io.
+
+Bold labels are where a limitation applies. Grey labels have no limitation of their own.
+
+1. Quota Enforcement: PVC sizes are advisory.
+2. Snapshots and Clones: they are full copies, not instant.
+3. Cross-Region Replication and Disaster Recovery: copies are asynchronous.
+4. NFS Encryption in Transit: not available on bare metal servers or RHCOS nodes.
+5. VPC Account Quota: every share counts against the account limit.
+
 ## Quota Enforcement
 
 **What:** Per-PVC quotas are advisory only. The driver records a requested size in the SubVolume CR and reports it via `NodeGetVolumeStats`, but does not enforce a hard capacity limit per subdirectory.
@@ -200,7 +212,7 @@ Earlier versions of this document said that CDI is incompatible with this driver
 
 **Copy pod memory limit:** The controller keeps the memory limit of CDI's copy pods at least 8Gi, through `HyperConverged` `spec.resourceRequirements.storageWorkloads` (the setting Red Hat documents). It checks at start-up and every 5 minutes. If `storageWorkloads` is not set, it sets CDI's defaults with the memory raised (limits CPU 750m and memory 8Gi, requests CPU 100m and memory 60M). If it is set, the controller changes only `limits.memory`. It never lowers a limit. Each raise logs a warning and adds 1 to `vpc_file_pool_cdi_copy_limit_raised_total`. Helm value: `cdi.copyPodMemoryLimit`.
 
-**ROVS caveat:** IBM says the virtualization add-on is pre-configured and cannot be modified, and IBM's add-on creates the `HyperConverged` object. The driver changes one field of it. After an add-on update, check the metric and the controller log for a new warning, and check the limit again (see [TROUBLESHOOTING.md](TROUBLESHOOTING.md#cdi-copy-pod-oomkilled-when-a-vm-disk-is-copied-onto-a-pool)). Where changing `HyperConverged` is not allowed, set `cdi.copyPodMemoryLimit=""`. Then catalog copies of large disks onto the pool fail.
+**ROVS caveat:** IBM says the virtualization add-on is pre-configured and cannot be modified, and IBM's add-on creates the `HyperConverged` object. The driver changes one field of it. After an add-on update, check the metric and the controller log for a new warning, and check the limit again (see [TROUBLESHOOTING.md](TROUBLESHOOTING.md#why-is-the-cdi-copy-pod-oomkilled-when-a-vm-disk-is-copied-onto-a-pool)). Where changing `HyperConverged` is not allowed, set `cdi.copyPodMemoryLimit=""`. Then catalog copies of large disks onto the pool fail.
 
 **Golden images (hidden):** The pool's golden image syncer uses CDI registry import. It is kept for possible later use, and the console pool form no longer offers it. The standard catalog is the recommended way. See [GOLDEN-IMAGE-WORKFLOW.md](GOLDEN-IMAGE-WORKFLOW.md).
 

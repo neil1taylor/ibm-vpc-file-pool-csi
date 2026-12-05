@@ -1,25 +1,49 @@
-# Part 9: A COS bucket for backups (manual setup)
+# Create a locked COS backup bucket for File Pool CSI
+
+Create an IBM Cloud Object Storage bucket for File Pool CSI backup export: versioned and locked, with a write-only key and a rule that admits only the cluster.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | **Part 9**
 
-Make an IBM Cloud Object Storage (COS) bucket that the backup export can use: a locked, versioned bucket, a key that can only write to it, and a network rule that lets only the cluster and your admin addresses reach it. This is the setup that `kubectl backup cos-setup` does for you (see `docs/specs/2026-10-21-backup-cos-export.md`). Follow these steps by hand if you want to see each one. They are what we ran on the lab on 21 October 2026, and each one was checked. On 8 November 2026 (driver v0.19.4) we ran them again on the production lab with a new instance and a new bucket. The result is in "What the lab shows after this setup". No step needed a change except where the page now says so.
-
-> **Note:** `kubectl backup cos-setup` automates these steps (run it with `--dry-run` first; see [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-to-cos-built-proved-in-stage-18-except-the-emergency-key-and-dr-cluster-restores)). It was run against real IBM Cloud in stage 18 of the release test. The command also makes the backup key and wraps it with Key Protect. These manual steps do not. This page stays the tested manual procedure and the reference for what the command makes.
-
-**Account:** the one that holds your cluster. **Region:** the bucket is in the cluster's region (`eu-de` here).
+Run these steps in the account that holds your cluster, in the cluster's region (`eu-de` in the examples). Each step is the manual form of what `kubectl backup cos-setup` does. Use `--dry-run` first when you run that command (see [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-backups-to-ibm-cloud-object-storage)). The command also makes the backup key and wraps it with Key Protect. These manual steps do not.
 
 ![A CBR rule lets only the cluster VPC and the admin addresses reach the bucket; the export Job uses a writer-role key](images/tutorial-09-cos-bucket.drawio.svg)
 
----
+[Download the diagram](images/tutorial-09-cos-bucket.drawio.svg) to open and edit it in draw.io.
 
-## Prerequisites
+Grey labels exist before this tutorial. Bold labels are created in this tutorial.
 
-- The IBM Cloud CLI with the `cloud-object-storage`, `cbr` plugins, and your login (`ibmcloud login`). You need the right to make COS instances, IAM roles, service IDs and CBR rules. This is an owner task. The driver never does it.
-- The resource group of the cluster: `ibmcloud target -g <group>`.
-- [Kopia](https://kopia.io) on your laptop, to check the key at the end (`brew install kopia`).
-- A note of the admin addresses that should reach the bucket (your office or VPN address). Step 6 uses them.
+1. The bucket holds the backups, with versioning and object lock on.
+2. The service ID and its HMAC key can write to this bucket only.
+3. The CBR rule admits only the cluster VPC and your admin addresses.
 
-Set names once. Change them for your account:
+By the end of this tutorial you will have:
+
+- A COS instance and a bucket with versioning and object lock.
+- A custom role that writes and extends locks but cannot delete versions or skip locks.
+- A service ID and HMAC key limited to this one bucket, checked with Kopia and `rclone`.
+- A context-based restriction (CBR) rule that blocks every other address.
+
+## Terms used in this tutorial
+
+- **COS**: IBM Cloud Object Storage, the object store that holds the backup copies.
+- **Bucket**: a named container in COS. Bucket names are unique worldwide.
+- **Versioning**: COS keeps every version of an object. A delete adds a delete marker and keeps the data.
+- **Object lock**: a retention period during which nobody can delete an object version.
+- **Service ID**: an IBM Cloud identity for software. The driver's key belongs to one.
+- **HMAC key**: an S3-style access key and secret pair. Kopia uses it to reach the bucket.
+- **Kopia**: the backup tool that the export Job runs.
+- **CBR**: context-based restrictions. A CBR rule makes a service refuse requests that do not come from listed addresses or VPCs.
+- **Network zone**: the list of addresses and VPCs that a CBR rule admits.
+- **VPE**: virtual private endpoint gateway. It gives a VPC a private address for COS.
+
+## Before you begin
+
+- Install the IBM Cloud CLI with the `cloud-object-storage` and `cbr` plugins, and log in with `ibmcloud login`. You need the right to make COS instances, IAM roles, service IDs and CBR rules. This is an owner task. The driver never does it.
+- Target the resource group of the cluster: `ibmcloud target -g <group>`.
+- Install [Kopia](https://kopia.io) on your laptop to check the key at the end (`brew install kopia`).
+- Note the admin addresses that reach the bucket (your office or VPN address). Step 6 uses them.
+
+Set the names once. Change them for your account:
 
 ```bash
 export RG=rovslab-prod-eude-rg          # resource group of the cluster
@@ -29,8 +53,6 @@ export SID=pool-csi-backup-test-driver  # service ID that owns the driver's key
 export ROLE=PoolCsiBackupWriter         # custom role
 ```
 
----
-
 ## Step 1: Make a COS instance
 
 ```bash
@@ -38,7 +60,7 @@ ibmcloud resource service-instance-create $COS cloud-object-storage standard glo
   -g $RG -d premium-global-deployment-iam
 ```
 
-The CLI asks which deployment you want if you leave out `-d`. Use `premium-global-deployment-iam`. Note the instance ID and tell the COS plugin to use it:
+The CLI asks which deployment you want if you leave out `-d`. The command sets `premium-global-deployment-iam`. Note the instance ID and tell the COS plugin to use it:
 
 ```bash
 COS_GUID=$(ibmcloud resource service-instance $COS --output json | jq -r '.[0].guid')
@@ -46,8 +68,6 @@ ibmcloud cos config crn --crn "crn:v1:bluemix:public:cloud-object-storage:global
 ```
 
 Use the account ID from `ibmcloud target`. The standard plan costs nothing until you store data.
-
----
 
 ## Step 2: Make the bucket, with versioning and object lock
 
@@ -65,9 +85,7 @@ ibmcloud cos bucket-versioning-get --bucket $BUCKET --region eu-de          # St
 ibmcloud cos object-lock-configuration-get --bucket $BUCKET --region eu-de  # Object Lock Status: Enabled
 ```
 
-There is **no default keep time** on the bucket. Each backup policy sets its own (`spec.export.keepFor` and `lock`). **The shortest keep time is 25 hours:** Kopia needs the keep time to be at least its maintenance interval plus 24 hours. Use 25 hours for tests and 30 days or more for real backups. A locked object cannot be deleted by anyone before its time ends, and COS bills it until then.
-
----
+The bucket has no default keep time. Each backup policy sets its own (`spec.export.keepFor` and `lock`). The shortest keep time is 25 hours, because Kopia needs a keep time of at least its maintenance interval plus 24 hours. Use 25 hours for tests and 30 days or more for real backups. Nobody can delete a locked object before its time ends, and COS bills it until then.
 
 ## Step 3: Make a role that can write, but not delete or unlock
 
@@ -97,8 +115,6 @@ What the role leaves out on purpose:
 
 `object.delete` is kept because Kopia hides data it no longer needs. A hidden object is still there. Your restore command (run with your own login) removes the hiding marks first.
 
----
-
 ## Step 4: Make the driver's key, limited to this one bucket
 
 ```bash
@@ -118,11 +134,9 @@ ibmcloud resource service-key-create pool-csi-backup-test-hmac \
 chmod 600 ~/.config/pool-csi/cos-key.json
 ```
 
-IBM Cloud also adds a policy to the service ID by itself when it makes the HMAC key: the Writer role on the **whole** COS instance, not on one bucket. Delete it, or this key can write to every bucket in the instance (`ibmcloud iam service-policies $SID`, then `ibmcloud iam service-policy-delete $SID <policy-id>` for the one with no resource type and no resource). On 8 November 2026 this policy did not appear, even after a minute: the service ID had only the one bucket policy. Run `ibmcloud iam service-policies $SID` anyway, and delete a wide policy if you see one. `kubectl backup cos-setup` finds this one policy, which did not exist before the HMAC key, and deletes it; it leaves any other wide policy for you to remove. The secret is shown once, so `cos-setup` writes the key file at the moment the key is made.
+IBM Cloud can add a policy to the service ID by itself when it makes the HMAC key: the Writer role on the whole COS instance, not on one bucket. With that policy the key can write to every bucket in the instance. List the policies with `ibmcloud iam service-policies $SID`. The bucket policy is the only one that belongs. Delete a wide policy, the one with no resource type and no resource, with `ibmcloud iam service-policy-delete $SID <policy-id>`. `kubectl backup cos-setup` deletes this one policy when it did not exist before the HMAC key, and leaves any other wide policy for you to remove. COS shows the secret once, so `cos-setup` writes the key file at the moment it makes the key.
 
 The access key and secret are in `.credentials.cos_hmac_keys` of that file. Later they go into a Kubernetes Secret in the driver namespace (`spec.export.credentialsSecret`). Never put them in a repository or a log.
-
----
 
 ## Step 5: Check what the key can and cannot do
 
@@ -137,21 +151,19 @@ kopia repository create s3 --bucket $BUCKET --endpoint s3.eu-de.cloud-object-sto
 mkdir -p /tmp/smoke && echo hello > /tmp/smoke/a.txt && kopia snapshot create /tmp/smoke
 ```
 
-Expected: the repository is made and the snapshot is saved. Then try what must be refused. With `rclone`, giving the key through the environment (not on the command line):
+The output shows that the repository is made and the snapshot is saved. Then try what the key must not do. With `rclone`, giving the key through the environment (not on the command line):
 
 ```bash
 export RCLONE_CONFIG_T_TYPE=s3 RCLONE_CONFIG_T_PROVIDER=IBMCOS \
   RCLONE_CONFIG_T_ACCESS_KEY_ID="$AK" RCLONE_CONFIG_T_SECRET_ACCESS_KEY="$SK" \
   RCLONE_CONFIG_T_ENDPOINT=s3.eu-de.cloud-object-storage.appdomain.cloud
 rclone lsf T:$BUCKET/smoke-nolock/     # works: lists the Kopia files
-rclone rmdir T:$BUCKET                 # Expected: 403 AccessDenied (DeleteBucket)
+rclone rmdir T:$BUCKET                 # 403 AccessDenied (DeleteBucket)
 ```
 
-A delete of one object with this key adds a delete marker and removes nothing; we saw it accepted. A delete of a **version** must be refused. We did not test that one yet: the release test checks it (see the spec).
+A delete of one object with this key is accepted and adds a delete marker; it removes nothing. To check the version rule, try to delete one object version with this key and read the response. The role leaves out `object.delete_version`, so COS must refuse it.
 
-The test objects stay in the bucket. Only you can remove them, with your own login (see "Clean up").
-
----
+The test objects stay in the bucket. Only you can remove them, with your own login (see [Clean up](#clean-up)).
 
 ## Step 6: Lock the bucket to the cluster (CBR)
 
@@ -165,7 +177,7 @@ ibmcloud cbr zone-create --name backup-bucket-allowed \
   --vpc "<crn of the cluster VPC>" --addresses "<admin ip>,<another admin ip>"
 ```
 
-Find the VPC CRN with `ibmcloud is vpcs`. **Put your own admin address in the zone**, or you lose access to the bucket from your laptop (setup, list and restore run with your login, from your machine).
+Find the VPC CRN with `ibmcloud is vpcs`. Put your own admin address in the zone. Without it you lose access to the bucket from your laptop, because setup, list and restore run with your login from your machine.
 
 Make the rule. It covers this one bucket and only the data plane (the S3 calls), so IBM Cloud can still manage the instance:
 
@@ -179,24 +191,22 @@ ibmcloud cbr rule-create \
   --enforcement-mode enabled
 ```
 
-A new rule takes about a minute to apply. On 8 November 2026 the first call after we made it still worked, and the calls 80 seconds later returned `403`.
+A new rule takes about a minute to apply. A call made right after the rule exists can still work. Calls made 80 seconds later returned `403`.
 
-Check it from an address that is **not** in the zone. We did this on the lab by pointing the rule at a zone with a made-up address for a minute: the same Kopia/rclone call returned `AccessDenied` at once, and worked again at once when we put the real zone back. A rule is also checked for the **cluster**: the first export Job must still work with the rule on. Run one before you trust the bucket for real backups.
+Check the rule from an address that is not in the zone. Point the rule at a zone with a made-up address for a minute: the same Kopia or `rclone` call returns `AccessDenied` at once, and works again at once when you put the real zone back. Then check the cluster side: the first export Job must still work with the rule on. Run one before you trust the bucket for real backups.
 
 Notes:
 - `ibmcloud cbr rule-update` replaces the whole rule, so give it every flag again.
 - A VPC in a zone counts only for traffic that comes over IBM's **private** network. A cluster that reaches COS through its public gateway would be refused. Use the private (direct) endpoint, or the private endpoint gateway in the next part.
-- Use `--enforcement-mode report` first if you are unsure. COS then only records what it would refuse.
+- With `--enforcement-mode report` COS only records what it would refuse. Use it to see the effect before you enforce.
 
----
+## Optional: add a virtual private endpoint for COS
 
-## Recommended: a virtual private endpoint (VPE) for COS
+For real backups, IBM Cloud lets you give the cluster's VPC a **virtual private endpoint gateway** for COS in the same region. It gives COS a private address inside your subnet. Backup traffic then stays on IBM's private network and does not need the public gateway. With the CBR rule from Step 6, the bucket is reachable only from inside the VPC and from the admin addresses. It adds a small hourly charge and needs one security group rule (outbound HTTPS from the workers to the gateway). Make it in the console (VPC, Virtual private endpoint gateways) or with `ibmcloud is endpoint-gateway-create`. A lab test does not need it.
 
-For real backups, give the cluster's VPC a **virtual private endpoint gateway** for COS in the same region. It gives COS a private address inside your subnet. Backup traffic then stays on IBM's private network and does not need the public gateway. With the CBR rule above, the bucket is reachable only from inside the VPC and from the admin addresses. It adds a small hourly charge and one security group rule (outbound HTTPS from the workers to the gateway). Make it in the console (VPC, Virtual private endpoint gateways) or with `ibmcloud is endpoint-gateway-create`. It is not needed for a lab test.
+## Results you can expect after this setup
 
----
-
-## What the lab shows after this setup
+The table lists the checks run against a bucket made with these steps.
 
 | Check | Result |
 |-------|--------|
@@ -204,12 +214,10 @@ For real backups, give the cluster's VPC a **virtual private endpoint gateway** 
 | Delete the bucket with the key | `403 AccessDenied` |
 | Call from an address not in the CBR zone | `AccessDenied` at once |
 | Call from the admin address in the zone | Worked |
-| Call from a pod in the cluster, direct endpoint (`s3.direct.eu-de...`), 8 Nov 2026 | Listed the Kopia files |
+| Call from a pod in the cluster, direct endpoint (`s3.direct.eu-de...`) | Listed the Kopia files |
 | Same call from the pod, public endpoint (`s3.eu-de...`) | Listed the Kopia files |
 | Same call from the pod, `s3.private.eu-de...` | Timed out. Use the direct endpoint |
-| Call from a laptop whose address is not in the zone (8 Nov 2026) | `403` after about a minute |
-
----
+| Call from a laptop whose address is not in the zone | `403` after about a minute |
 
 ## Clean up
 
@@ -230,8 +238,6 @@ ibmcloud resource service-instance-delete $COS -f
 
 Delete the key file `~/.config/pool-csi/cos-key.json` too.
 
----
+## Next steps
 
-## Next
-
-The backup export itself (the `spec.export` block, `kubectl backup cos-setup`, `kubectl backup restore --from-cos`) is described in [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-to-cos-built-proved-in-stage-18-except-the-emergency-key-and-dr-cluster-restores) and in `docs/specs/2026-10-21-backup-cos-export.md`. [Part 6: Replication and Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) covers replication between sites.
+To remove everything made here, follow [Clean up](#clean-up). The backup export itself (the `spec.export` block, `kubectl backup cos-setup`, `kubectl backup restore --from-cos`) is described in [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-backups-to-ibm-cloud-object-storage) and in `docs/specs/2026-10-21-backup-cos-export.md`. [Part 6: Replication and Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) covers replication between sites.

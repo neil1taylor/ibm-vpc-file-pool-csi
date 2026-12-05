@@ -21,6 +21,6 @@ describe('GetHelpCard', () => {
 
 describe('banner links', () => {
   it('have a Troubleshooting section for each banner', () => {
-    expect(TROUBLESHOOTING.metrics).toContain('#metrics-issues');
+    expect(TROUBLESHOOTING.metrics).toContain('#problems-with-metrics');
   });
 });

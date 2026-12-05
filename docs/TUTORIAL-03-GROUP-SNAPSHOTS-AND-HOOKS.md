@@ -1,16 +1,35 @@
-# Part 3: Group Snapshots and Hooks
+# Use hooks and snapshot alternatives with File Pool CSI
+
+Group snapshots are not active in the File Pool CSI driver. Take VM or volume snapshots instead, and run exec or http hooks around replication syncs.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | **Part 3** | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md)
 
-> **Group snapshots are not active (issue #100).** The driver does not act on a `VolumeGroupSnapshot` record. Nothing watches it, its hooks never run, and the CSI group snapshot service is not registered. Kubernetes' own group snapshot API cannot reach the driver. There is no plan to turn it on. The console does not show them.
->
-> Because of this, this part has no hands-on steps for group snapshots. The old steps did nothing and are removed. What remains is what you can use today.
+The examples run on a ROKS cluster in eu-de with OpenShift Virtualization turned on.
 
-**Cluster:** ROKS eu-de (OpenShift Virtualization enabled)
+![The pre-sync hook freezes the application pod, the sync runs, and the post-sync hook thaws the pod](images/tutorial-03-sync-hooks.drawio.svg)
+
+By the end of this part you will know:
+
+- Why a `VolumeGroupSnapshot` does nothing, and which feature to use for each case.
+- Which hook types the driver runs and where.
+- How to freeze and thaw an application around a replication sync.
+
+## Terms used in this part
+
+- **VolumeGroupSnapshot**: the Kubernetes API object that asks for one snapshot of several PVCs at the same moment.
+- **Hook**: a command or web request that the driver runs before or after an operation.
+- **ReplicationPolicy**: the custom resource that copies pool volumes to a destination on a schedule.
+- **Freeze and thaw**: pause an application's writes so a copy is consistent, then let writes continue.
+
+## Group snapshots are not active
+
+The driver does not act on a `VolumeGroupSnapshot` record. Nothing watches it, its hooks never run, and the CSI group snapshot service is not registered. Kubernetes' own group snapshot API cannot reach the driver. The console does not show group snapshots.
+
+Because of this, this part has no hands-on steps for group snapshots. What remains is what you can use today.
 
 ---
 
-## What to use instead of group snapshots
+## Alternatives to group snapshots
 
 | You want | Use |
 |----------|-----|
@@ -64,9 +83,7 @@ spec:
       onError: Continue
 ```
 
-The hook runs in the first pod that matches `podSelector`.
-
-![The pre-sync hook freezes the application pod, the sync runs, and the post-sync hook thaws the pod](images/tutorial-03-sync-hooks.drawio.svg)
+The hook runs in the first pod that matches `podSelector`. The diagram at the top of this page shows the order: freeze, sync, thaw.
 
 ### Hook error handling
 
@@ -77,12 +94,12 @@ The hook runs in the first pod that matches `podSelector`.
 
 ---
 
-## What's Next
+## Next steps
 
-Explore pool configuration options:
+The remaining parts of the series are independent of each other:
 
 - **[Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md)** -- Multi-tier pools, allocation strategies, auto-expansion, and share draining
-- **[Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md)** -- Optional golden image provisioning for KubeVirt (hidden in the console)
+- **[Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md)** -- Optional golden image provisioning for KubeVirt (not shown in the console)
 - **[Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md)** -- Cross-region DR with direct NFS and driver-to-driver modes
 - **[Part 7: Monitoring](TUTORIAL-07-MONITORING.md)** -- Prometheus metrics, alerts, and Grafana dashboards
 - **[Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md)** -- PVC migration tool and OpenShift console plugin
