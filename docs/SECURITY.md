@@ -4,13 +4,14 @@ States which versions of the IBM VPC File Pool CSI driver get security fixes, ho
 
 ## Supported Versions
 
+Security fixes go into the next release, on the latest minor version only. Earlier versions get no fixes: upgrade to the latest release to receive one. The [changelog](../CHANGELOG.md) names the latest release; at the time of writing it is v0.19.5.
+
 | Version | Supported |
 |---------|-----------|
-| v0.5.x  | Yes       |
-| v0.4.x  | Yes       |
-| v0.3.x  | No        |
-| v0.2.x  | No        |
-| v0.1.x  | No        |
+| Latest minor version (v0.19.x) | Yes |
+| Earlier versions (v0.18.x and below) | No |
+
+Table 1. Which versions receive security fixes.
 
 ## Reporting a Vulnerability
 
