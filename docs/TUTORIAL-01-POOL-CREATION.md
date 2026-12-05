@@ -276,7 +276,7 @@ Verify the SubVolume and pool capacity:
 ```bash
 oc get subvolumes -o wide
 oc get filesharepools
-# ALLOCATED should show 10, PVCS should show 1
+# ALLOCATED shows 10, PVCS shows 1
 ```
 
 Clean up the test pod (keep the PVC for now):

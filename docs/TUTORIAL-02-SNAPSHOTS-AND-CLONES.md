@@ -1,15 +1,27 @@
-# Part 2: Snapshots and Clones
+# Take snapshots and clones with the File Pool CSI driver
+
+Take snapshots, restore from them and clone volumes with the File Pool CSI driver. Every clone is asynchronous: a Job copies the data in the background.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | **Part 2** | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md)
 
-Step-by-step guide to create point-in-time snapshots, restore data from them, and clone volumes. Every clone is asynchronous: a Job copies the data in the background.
+The examples run on a ROKS cluster in eu-de with OpenShift Virtualization turned on. They use the zone `eu-de-1`.
 
-**Cluster:** ROKS eu-de (OpenShift Virtualization enabled)
-**Zone:** eu-de-1
+By the end of this tutorial you will have:
 
----
+- A pool, and a PVC filled with test data.
+- A snapshot of that PVC, and a new PVC restored from the snapshot with identical checksums.
+- A small clone and a larger clone, with the larger clone's copy progress read from its SubVolume.
 
-## Prerequisites
+## Terms used in this tutorial
+
+- **Snapshot**: a read-only, point-in-time copy of a PVC. Kubernetes asks for one with a `VolumeSnapshot`, and the driver stores it as a `Snapshot` custom resource.
+- **VolumeSnapshotClass**: the Kubernetes object that names the driver that takes snapshots. The Helm chart creates `ibm-vpc-file-pool`.
+- **Clone**: a new, independent PVC made from another PVC. It names its source in `spec.dataSource`.
+- **SubVolume**: a custom resource for one subdirectory on a pool's share. Each PVC on the pool is one SubVolume.
+- **Clone Worker**: the driver component that runs a Job to copy the data into a clone.
+- **FileSharePool**: a custom resource that groups VPC file shares and hands out volumes from them.
+
+## Before you begin
 
 Verify the CSI driver is running:
 
@@ -37,11 +49,11 @@ NAME                  DRIVER                       DELETIONPOLICY   AGE
 ibm-vpc-file-pool     vpc-file-pool.csi.ibm.io     Delete           ...
 ```
 
-If missing, the CSI driver Helm chart may not have been installed with `volumeSnapshotClass.create: true`. See [INSTALL.md](INSTALL.md) for details.
+If the class is missing, the Helm chart was installed without `volumeSnapshotClass.create: true`. See [INSTALL.md](INSTALL.md) for details.
 
 ---
 
-## Step 1: Clean Up Any Previous Test Resources
+## Step 1: Remove resources from an earlier run
 
 Resources must be deleted in the right order -- VolumeSnapshots hold references to PVCs, PVCs cascade to SubVolume deletes, and pools have finalizers that block deletion while SubVolumes exist.
 
@@ -59,7 +71,7 @@ oc delete volumesnapshot --all -n ${TUTORIAL_NS} --timeout=60s --ignore-not-foun
 oc delete pvc --all -n ${TUTORIAL_NS} --timeout=60s --ignore-not-found
 
 # 4. Wait for the driver to delete the SubVolumes and Snapshots (about 35
-#    seconds in a lab run). Do not delete them by hand while this runs.
+#    seconds in one run). Do not delete them by hand while this runs.
 for i in $(seq 1 30); do
     [ -z "$(oc get subvolumes.storage.ibmcloud.io,snapshots.storage.ibmcloud.io \
         -l storage.ibmcloud.io/pool=${POOL_NAME} -o name 2>/dev/null)" ] && break
@@ -303,7 +315,7 @@ Verify the pool capacity -- the snapshot consumes allocated space:
 
 ```bash
 oc get filesharepools
-# ALLOCATED should show 20 (10 for test-data PVC + 10 for snapshot)
+# ALLOCATED shows 20 (10 for test-data PVC + 10 for snapshot)
 ```
 
 ---
@@ -391,7 +403,7 @@ oc get pod restore-reader -n ${TUTORIAL_NS} -w
 oc logs restore-reader -n ${TUTORIAL_NS}
 ```
 
-**Verify:** The checksums should match exactly what the writer pod produced in Step 3. All 4 files should be present with identical content.
+The checksums match what the writer pod produced in Step 3. All 4 files are present with identical content.
 
 Now prove the restored PVC is independent -- modify data on the restored copy and confirm the original is unchanged:
 
@@ -453,7 +465,7 @@ spec:
         - sh
         - -c
         - |
-          echo "=== Original files (should be unchanged) ==="
+          echo "=== Original files (unchanged) ==="
           ls -la /data/
           cat /data/config.txt
           echo "Done!"
@@ -519,7 +531,7 @@ spec:
         - sh
         - -c
         - |
-          echo "Clone source data - this should appear in the clone" > /data/clone-test.txt
+          echo "Clone source data - this appears in the clone" > /data/clone-test.txt
           echo "More source data" > /data/records.txt
           md5sum /data/*.txt
           echo "Done!"
@@ -599,7 +611,7 @@ spec:
           cat /data/clone-test.txt
           cat /data/records.txt
           echo ""
-          echo "=== Checksums (should match source) ==="
+          echo "=== Checksums (match source) ==="
           md5sum /data/*.txt
           echo "Done!"
       volumeMounts:
@@ -640,7 +652,7 @@ oc get subvolume ${SV_NAME} -o jsonpath='{.status.phase}'
 echo ""
 ```
 
-Expected: `sourceVolume` shows the source SubVolume name. `phase` shows `Bound` once the clone is complete (the reader pod above starts only after that).
+Expected: `sourceVolume` shows the source SubVolume name. `phase` shows `Bound` once the clone is complete (the reader pod from the previous command starts only after that).
 
 Clean up verification pods:
 
@@ -762,7 +774,7 @@ oc get subvolume ${SV_CLONE} -o json | jq '.status.cloneProgress'
 ```json
 {
   "bytesCopied": 0,
-  "startedAt": "2026-11-07T13:21:52Z",
+  "startedAt": "<start time>",
   "totalBytes": 16106127360
 }
 ```
@@ -772,8 +784,8 @@ And after completion:
 ```json
 {
   "bytesCopied": 16106127360,
-  "completedAt": "2026-11-07T13:22:12Z",
-  "startedAt": "2026-11-07T13:21:52Z",
+  "completedAt": "<end time>",
+  "startedAt": "<start time>",
   "totalBytes": 16106127360
 }
 ```
@@ -812,7 +824,7 @@ spec:
           ls -la /data/
           cat /data/large-test.txt
           echo ""
-          echo "=== Checksums (should match source) ==="
+          echo "=== Checksums (match source) ==="
           md5sum /data/large-test.txt /data/large-blob.bin
           echo "Done!"
       volumeMounts:
@@ -895,7 +907,7 @@ oc delete volumesnapshot --all -n ${TUTORIAL_NS} --timeout=60s
 oc delete pvc --all -n ${TUTORIAL_NS} --timeout=60s
 
 # 4. Wait for the driver to delete the SubVolumes and Snapshots (about 35
-#    seconds in a lab run). Do not delete them by hand while this runs.
+#    seconds in one run). Do not delete them by hand while this runs.
 for i in $(seq 1 30); do
     [ -z "$(oc get subvolumes.storage.ibmcloud.io,snapshots.storage.ibmcloud.io \
         -l storage.ibmcloud.io/pool=${POOL_NAME} -o name 2>/dev/null)" ] && break
@@ -965,13 +977,13 @@ Earlier versions had a synchronous path for small volumes; it was removed. A `cl
 
 ---
 
-## What's Next
+## Next steps
 
 Now that you can create snapshots, restore from them, and clone volumes, explore the rest of the series. Group snapshots (Part 3) are not active, so Part 3 explains why and covers hooks:
 
 - **[Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md)** -- Group snapshots are not active yet; this part explains why and covers hooks
 - **[Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md)** -- Multi-tier pools, allocation strategies, auto-expansion, and share draining
-- **[Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md)** -- Optional golden image provisioning for KubeVirt (hidden in the console)
+- **[Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md)** -- Optional golden image provisioning for KubeVirt (not shown in the console)
 - **[Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md)** -- Cross-region DR with direct NFS and driver-to-driver modes
 - **[Part 7: Monitoring](TUTORIAL-07-MONITORING.md)** -- Prometheus metrics, alerts, and Grafana dashboards
 - **[Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md)** -- PVC migration tool and OpenShift console plugin

@@ -1,22 +1,28 @@
-# Volume Group Snapshots (Phase 4c)
+# Plan coordinated volume group snapshots in File Pool CSI
 
-Design document for coordinated multi-PVC snapshots within the IBM VPC File Pool CSI Driver.
+This design for the File Pool CSI driver snapshots several PVCs as one group, with optional quiesce hooks. The feature is not active.
 
-**Status:** Not active. The code and the record type exist, but nothing acts on a `VolumeGroupSnapshot` (issue #100).
+**Status:** Not active. The code and the record type exist, but nothing acts on a `VolumeGroupSnapshot`.
 **Depends on:** Phase 4a (Volume Snapshots) -- must be complete
 **Kubernetes:** 1.27+ (VolumeGroupSnapshot API, alpha)
 
-> **Not active (issue #100).** The driver does not act on `VolumeGroupSnapshot` records: nothing watches them, the hooks below never run, and the CSI group snapshot service is not registered, so Kubernetes' own group snapshot API cannot reach the driver. There is no plan to turn it on. A running VM with several disks does not need it: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)). This page describes the design, not a working feature.
+> **Not active.** The driver does not act on `VolumeGroupSnapshot` records: nothing watches them, the hooks below never run, and the CSI group snapshot service is not registered, so Kubernetes' own group snapshot API cannot reach the driver. There is no plan to turn it on. A running VM with several disks does not need it: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)). This page describes the design, not a working feature.
 
 > **Design note (not in effect):** Quiesce hooks (`PreSnapshotHooks`/`PostSnapshotHooks`) are defined in the VolumeGroupSnapshot CRD and implemented in Phase 5. Hooks support both `exec` (pod command execution via Kubernetes exec API) and `http` (webhook callback) types, with configurable `OnError` policies (`Abort` or `Continue`). Hook execution results are recorded in `status.hookResults`. Without hooks configured, the driver provides best-effort coordinated snapshots (sequential copy without application quiesce).
 
----
+## Terms used in this page
+
+- **PVC**: PersistentVolumeClaim, the request a pod makes for storage.
+- **SubVolume**: the driver's record for one volume, stored as a subdirectory on a shared NFS file share.
+- **Quiesce and thaw**: asking an application to pause writes so its files are consistent (quiesce), then to resume (thaw).
+- **Hook**: a command (`exec`) or an HTTP call (`webhook`) that the controller runs before or after the copy to quiesce and thaw an application.
+- **WAL**: write-ahead log, the file in which a database records changes before it writes them to its data files.
 
 ## Overview
 
 ### The Problem
 
-Many real-world workloads use multiple PVCs that are logically related. A database might store data files in one PVC, write-ahead logs (WAL) in a second, and configuration in a third. A StatefulSet with per-replica PVCs needs coordinated backup across all replicas. When each PVC is snapshotted independently at different times, the resulting set of snapshots may represent an inconsistent state -- the WAL might reference transactions that are not yet reflected in the data snapshot, or vice versa.
+Many real-world workloads use multiple PVCs that are logically related. A database can store data files in one PVC, write-ahead logs (WAL) in a second, and configuration in a third. A StatefulSet with per-replica PVCs needs coordinated backup across all replicas. When each PVC is snapshotted independently at different times, the resulting set of snapshots can represent an inconsistent state -- the WAL can reference transactions that are not yet reflected in the data snapshot, or vice versa.
 
 Volume group snapshots address this by coordinating the snapshot of multiple PVCs so they represent a related point in time.
 
@@ -26,7 +32,7 @@ A volume group snapshot creates individual Snapshot CRs for each member PVC in a
 
 ### What This Is Not
 
-This is **not** an atomic multi-directory snapshot. NFS provides no mechanism to freeze multiple directories simultaneously. The best achievable consistency without application cooperation is "best-effort coordinated" -- copy all SubVolumes in rapid succession and hope for the best. With application cooperation (quiesce hooks), application-consistent snapshots are achievable.
+This is **not** an atomic multi-directory snapshot. NFS provides no mechanism to freeze multiple directories simultaneously. The best achievable consistency without application cooperation is "best-effort coordinated" -- copy all SubVolumes in rapid succession, with no guarantee of a single point in time. With application cooperation (quiesce hooks), application-consistent snapshots are achievable.
 
 ### Use Cases
 
@@ -583,14 +589,14 @@ spec:
 
 ### Labels Convention
 
-All VolumeGroupSnapshot CRs should have:
+All VolumeGroupSnapshot CRs carry this label:
 
 ```yaml
 labels:
   storage.ibmcloud.io/pool: <pool-name>
 ```
 
-Individual Snapshot CRs created as part of a group should also have:
+Individual Snapshot CRs created as part of a group also carry this label:
 
 ```yaml
 labels:
@@ -637,7 +643,7 @@ Sequence:
   verbs: ["create"]
 ```
 
-**Security consideration:** Exec hooks allow the CSI controller to run arbitrary commands in any pod it has RBAC access to. This is a powerful capability. Cluster administrators should:
+Exec hooks allow the CSI controller to run arbitrary commands in any pod it has RBAC access to. To limit the risk, cluster administrators can do the following:
 - Restrict which namespaces the controller ServiceAccount can exec into.
 - Review hook commands in VolumeGroupSnapshot specs via admission webhooks.
 - Log all hook executions for audit purposes.
@@ -698,7 +704,7 @@ Pre-snapshot hooks execute in the order listed in the spec (first to last). Post
 
 For some workloads, the order of subdirectory copies affects the consistency of the resulting snapshot set.
 
-**Example: Database with WAL and Data volumes**
+#### Example: database with WAL and data volumes
 
 If the WAL is copied before the data:
 - The WAL snapshot contains the most recent transactions.
@@ -745,7 +751,7 @@ A future enhancement could add a `copyStrategy: Parallel` option for workloads t
 
 When a member snapshot fails, the behavior depends on `failurePolicy`:
 
-**Abort (default):**
+#### Abort (default)
 
 ![With Abort, a failed copy thaws the targets, rolls back the earlier Snapshot CR and fails the group](images/volume-group-snapshots-failure-abort.drawio.svg)
 
@@ -756,7 +762,7 @@ Copy SubVolume A succeeds (Snapshot CR created). Copy SubVolume B fails. Then th
 - Marks the VolumeGroupSnapshot as Failed.
 - Returns an error to the CSI sidecar.
 
-**Continue:**
+#### Continue
 
 ![With Continue, a failed copy is logged and skipped, the targets thaw, and the group is marked PartialFailure](images/volume-group-snapshots-failure-continue.drawio.svg)
 
@@ -953,7 +959,7 @@ These tests specifically validate the consistency model claims:
 
 ### Why Not Just Snapshot Individually?
 
-Individual snapshots taken at different times have an **unbounded** inconsistency window. The operator might trigger snapshot A at 10:00:00, and snapshot B at 10:00:05, but there is no coordination or tracking of the time relationship between them.
+Individual snapshots taken at different times have an **unbounded** inconsistency window. The operator triggers snapshot A at 10:00:00, and snapshot B at 10:00:05, but there is no coordination or tracking of the time relationship between them.
 
 Group snapshots provide:
 - **Coordinated timing:** All copies happen in rapid succession within a single operation.
@@ -975,7 +981,7 @@ The disadvantage is the consistency limitations described in this document. Appl
 
 ### Why Not Block-Level Snapshots?
 
-VPC file shares do not support block-level or filesystem-level snapshots. If IBM Cloud adds native file share snapshot support in the future, this driver should adopt it -- native snapshots would be atomic, instantaneous, and space-efficient (copy-on-write). The directory-copy approach documented here is the best available option given current VPC capabilities.
+VPC file shares do not support block-level or filesystem-level snapshots. If IBM Cloud adds native file share snapshot support in the future, this driver can adopt it, and native snapshots would be atomic, instantaneous, and space-efficient (copy-on-write). The directory-copy approach documented here is the approach that current VPC capabilities allow.
 
 ---
 

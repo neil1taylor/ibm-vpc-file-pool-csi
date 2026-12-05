@@ -1,6 +1,17 @@
-# Instant VM snapshots
+# Take instant VM snapshots with the File Pool CSI driver
 
-Status: **built, Experimental.** Tested by hand on rovslab on 21 October 2026 (results below). The build plan is `docs/specs/2026-10-21-instant-vm-snapshots.md`; the limits are in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#instant-vm-disk-snapshots-experimental).
+A VM disk snapshot on the File Pool CSI driver takes seconds: QEMU writes new data to an overlay file. This page covers setup, the file chain and restore.
+
+Status: **Experimental.** The measured results are in [Measured behaviour](#measured-behaviour). The build plan is `docs/specs/2026-10-21-instant-vm-snapshots.md`; the limits are in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#instant-vm-disk-snapshots-experimental).
+
+## Terms used in this page
+
+- **QEMU**: the program that runs the VM and reads and writes its disk files.
+- **QCOW2 overlay**: a disk file that holds only the blocks changed since the file it points to (its backing file).
+- **Chain**: the ordered set of `disk.img` and overlay files that together make up one disk.
+- **Feature gate**: a switch in KubeVirt that turns on an optional, off-by-default feature. The `Sidecar` gate lets a VM pod run an extra hook container.
+- **Guest freeze**: asking the guest agent in the VM to pause filesystem writes so the snapshot is consistent. On Windows this uses VSS (Volume Shadow Copy Service).
+- **Hook**: a script in a sidecar container of the VM's pod that makes QEMU open the newest file of the chain when the VM starts.
 
 ## Turning it on
 
@@ -24,9 +35,9 @@ Three combinations of the two Helm values are possible. Pick one for each cluste
 
 | Setting | What happens | Benefit | Consequence |
 |---|---|---|---|
-| `vmSnapshots.method=copy` | Every VM disk snapshot is a full copy of the disk file. There is no VM hook webhook. | Touches nothing else on the cluster. No webhook, no feature gate. | Slow on big disks: a copy of a 30 GB disk with 2 GB used took 165 s (restore test below). Uses as much storage as the disk holds. |
+| `vmSnapshots.method=copy` | Every VM disk snapshot is a full copy of the disk file. There is no VM hook webhook. | Touches nothing else on the cluster. No webhook, no feature gate. | Slow on big disks: a copy of a 30 GB disk with 2 GB used took 165 s (restore row of the Measured behaviour table). Uses as much storage as the disk holds. |
 | `vmSnapshots.method=auto`, gate off (`enableSidecarGate=false`, the default) | Snapshots are copies, as with `copy`. The driver also adds the VM hook webhook. | None over `copy`. | One more moving part and no gain. |
-| `vmSnapshots.method=auto`, gate on (`enableSidecarGate=true`) | Snapshots are instant: a new overlay file, nothing copied. 2 s for a running Linux VM with the guest frozen (test below). | Fast, and almost no extra storage. | Red Hat does not support the gate, and `HyperConverged` reports `TaintedConfiguration=True`. The gate is cluster-wide: anyone who can create or edit a VM can add a hook sidecar container to that VM's pod (see [SECURITY.md](SECURITY.md#kubevirt-sidecar-feature-gate)). The chart never turns the gate off, not even on uninstall, because VMs with instant snapshots cannot start without it. |
+| `vmSnapshots.method=auto`, gate on (`enableSidecarGate=true`) | Snapshots are instant: a new overlay file, nothing copied. 2 s for a running Linux VM with the guest frozen (Measured behaviour table). | Fast, and almost no extra storage. | Red Hat does not support the gate, and `HyperConverged` reports `TaintedConfiguration=True`. The gate is cluster-wide: anyone who can create or edit a VM can add a hook sidecar container to that VM's pod (see [SECURITY.md](SECURITY.md#kubevirt-sidecar-feature-gate)). The chart never turns the gate off, not even on uninstall, because VMs with instant snapshots cannot start without it. |
 
 **Existing VMs.** Turning the gate on does not change a VM by itself. The driver adds its hook only to a VM whose disks have a snapshot chain, and only while the gate is on. A VM that was never snapshotted by the driver is left alone. This guide has not checked whether KubeVirt restarts its own components when the feature gate list changes.
 
@@ -41,7 +52,7 @@ To see it step by step, open [the interactive picture](diagrams/vm-snapshot-chai
 ## Why the driver does it this way
 
 - **A plain copy cannot be instant.** Today the driver copies the whole disk for each snapshot, at 20 MB/s by default: about 7 hours for 500 GB.
-- **The file share cannot clone a file instantly.** The shares accept NFS 4.2, but they refuse a file clone (`cp --reflink`: "Operation not supported", rovslab, 21 Oct).
+- **The file share cannot clone a file instantly.** The shares accept NFS 4.2, but they refuse a file clone (`cp --reflink` returns "Operation not supported").
 - **Share-level VPC snapshots are not used.** They cover every volume on the share, not one disk.
 
 ## How it works
@@ -103,33 +114,33 @@ So the driver adds a **hook** to each VM with a pool disk. A hook is a small ext
 
 A write to a frozen file would damage every snapshot built on it. So the driver makes each frozen file read-only. If a VM with a chain ever starts without the hook, QEMU cannot open `disk.img` for writing, and the VM does not start. It fails safe instead of starting on old data.
 
-## What was tested (rovslab-prod-eude, ROVS 4.21, OpenShift Virtualization 4.21.17, 21 Oct 2026)
+## Measured behaviour
 
-All tests were by hand, with `virsh` in the VM's pod and the hook from a ConfigMap. The driver code did not change.
+The results were measured by hand on ROVS with OpenShift Virtualization 4.21, using `virsh` in the VM's pod and the hook from a ConfigMap. The driver code did not change.
 
-| Test | Linux (CentOS Stream 9) | Windows Server 2022 |
+| Measurement | Linux (CentOS Stream 9) | Windows Server 2022 |
 |---|---|---|
 | Snapshot of a running VM, guest frozen | 2 s | 4.6 s (VSS) |
-| One snapshot of 2 disks at once, frozen | 2 s | not tested |
+| One snapshot of 2 disks at once, frozen | 2 s | no result |
 | Restart with the chain | data kept | data kept |
 | Live migration with the chain | succeeded | succeeded |
-| Merge a middle snapshot, VM running | 2 s | not tested |
+| Merge a middle snapshot, VM running | 2 s | no result |
 | Merge the newest file, VM running | 4 s | 2 s |
 | Restart after all merges, plain `disk.img` | data kept | data kept |
-| Restore 2 frozen disks to a new VM | booted; counters on both disks matched (106 and 106); copy of a 30 GB disk with 2 GB used: 165 s | not tested |
+| Restore 2 frozen disks to a new VM | booted; counters on both disks matched (106 and 106); copy of a 30 GB disk with 2 GB used: 165 s | no result |
 
-Also seen:
+Other measurements:
 - An OpenShift VM snapshot with today's driver: OpenShift froze the guest for 1 second, then the driver froze it again 3 seconds later for one disk only. That is the wrong-point-in-time defect this design removes.
 - libvirt writes absolute paths for the chain (`/var/run/kubevirt-private/vmi-disks/<volume>/...`). That path is the same in every VM pod. Driver Jobs that work on a chain mount the volume at the same path.
 - libvirt does not delete files after a merge. The driver must.
 
-Lab checks, also 21 Oct:
+Further checks:
 - KubeVirt keeps the read-only bits on frozen files when it starts a VM. Without the hook, a VM with a chain does not start ("Permission denied" on `disk.img`).
 - A live migration straight after a snapshot keeps the chain, even without the hook.
 - With the `Sidecar` gate off, KubeVirt refuses to start a VM that has the hook. So the driver adds the hook only to VMs that have snapshots, and only while the gate is on.
 - A merge into a read-only file fails, so the driver makes that file writable for the merge.
 
-Not tested yet: Windows with two disks, and the driver code end to end (the tests above ran the same commands by hand).
+Windows with two disks, and the driver code end to end, have no measured result. The Measured behaviour table comes from running the same commands by hand.
 
 ## How the driver does it
 

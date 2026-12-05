@@ -1,14 +1,16 @@
-# Tutorial Series — IBM VPC File Pool CSI Driver
+# Choose a tutorial for the IBM VPC File Pool CSI driver
 
-New to the driver? Start with [Getting started](START-HERE.md). Hands-on tutorials covering every major capability of the pool CSI driver. Each part is self-contained with its own setup and cleanup — follow them in any order after Part 1. The words used here are defined in [CONTEXT.md](CONTEXT.md).
+Pick a File Pool CSI tutorial. Each of the 17 parts has its own setup and cleanup, and Part 1 creates the first pool, PVCs and a VM on NFS-backed storage.
 
-**Cluster:** ROKS (OpenShift Virtualization enabled)
+New to the driver? Start with [Getting started](START-HERE.md). The words used here are defined in [CONTEXT.md](CONTEXT.md). Follow the parts in any order after Part 1.
+
+The tutorials run on a ROKS cluster with OpenShift Virtualization turned on.
 
 ---
 
 ## Tutorials
 
-| Part | Tutorial | What You'll Learn |
+| Part | Tutorial | What you do |
 |------|----------|-------------------|
 | 1 | [Pool Creation, PVCs, and KubeVirt VMs](TUTORIAL-01-POOL-CREATION.md) | Create a pool, provision PVCs, launch a VM with NFS-backed boot and data disks |
 | 2 | [Snapshots and Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | Point-in-time snapshots, restore from snapshot, clones (asynchronous, Job-based) |
