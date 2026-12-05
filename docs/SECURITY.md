@@ -1,4 +1,6 @@
-# Security Policy
+# Security policy for the IBM VPC File Pool CSI driver
+
+States which versions of the IBM VPC File Pool CSI driver get security fixes, how to report a vulnerability privately, and how the driver is built to be secure.
 
 ## Supported Versions
 
@@ -12,14 +14,14 @@
 
 ## Reporting a Vulnerability
 
-**Do not open a public GitHub issue for security vulnerabilities.**
+Report security vulnerabilities in private. A public GitHub issue exposes them before a fix exists.
 
 To report a vulnerability:
 
 1. **GitHub Private Advisory** (preferred) — go to the repository's **Security** tab and click **Report a vulnerability** to open a private advisory.
 2. **Email** — send details to the repository maintainers. Include a description of the vulnerability, steps to reproduce, and the potential impact.
 
-You should receive an acknowledgment within 48 hours. We will work with you to understand the issue and coordinate a fix before any public disclosure.
+You receive an acknowledgment within 48 hours. We will work with you to understand the issue and coordinate a fix before any public disclosure.
 
 ## Security Design
 

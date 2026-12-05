@@ -1,0 +1,30 @@
+{
+ "width": 1440,
+ "height": 720,
+ "title": "Tutorial 8: migrate a PVC to a pool and manage pools in the console",
+ "frames": [
+  {"id": "cluster", "type": "cloud", "label": "OpenShift cluster, ROKS eu-de", "x": 40, "y": 160, "w": 1360, "h": 400}
+ ],
+ "nodes": [
+  {"id": "pool", "icon": "FileStorage", "label": "FileSharePool\nops-pool", "x": 1180, "y": 380, "new": true, "callout": 1},
+  {"id": "old", "icon": "FileStorage", "label": "PVC legacy-app-data\nStorageClass\nibmc-vpc-file-1000-iops", "x": 120, "y": 380, "new": true, "callout": 2},
+  {"id": "mig", "icon": "Code", "label": "kubectl migrate", "x": 520, "y": 380, "new": true, "callout": 3},
+  {"id": "new", "icon": "FileStorage", "label": "PVC legacy-app-data-pooled\nStorageClass ops-pool", "x": 860, "y": 380, "new": true, "callout": 4},
+  {"id": "plugin", "icon": "Monitoring", "label": "Console plugin\nibm-vpc-file-pool-csi", "x": 520, "y": 200, "new": true, "callout": 5}
+ ],
+ "edges": [
+  {"from": "mig", "to": "old", "label": "reads data from", "exit": "left", "entry": "right"},
+  {"from": "mig", "to": "new", "label": "copies data to", "exit": "right", "entry": "left"},
+  {"from": "new", "to": "pool", "label": "stored in", "exit": "right", "entry": "left"},
+  {"from": "plugin", "to": "pool", "label": "shows and manages", "exit": "right", "entry": "top", "waypoints": [[1204, 224]]}
+ ],
+ "legend": [
+  "Bold: created in this tutorial.",
+  "1  The pool that receives the migrated data",
+  "2  A test PVC on the stock IBM VPC File driver",
+  "3  The migration command: plan, dry run, execute",
+  "4  The new PVC on the pool StorageClass",
+  "5  The OpenShift Console plugin for pools"
+ ],
+ "legend_width": 470
+}

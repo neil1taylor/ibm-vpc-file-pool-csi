@@ -1,6 +1,6 @@
-# Helm Values Reference
+# Helm values reference for the File Pool CSI driver
 
-Complete reference for all configurable parameters in the `ibm-vpc-file-pool-csi` Helm chart.
+Look up every setting of the `ibm-vpc-file-pool-csi` Helm chart: its type, default value and effect. Use it when you install, upgrade or tune the driver.
 
 ## General
 
@@ -88,7 +88,7 @@ Controls how the IBM Cloud API key is injected into the controller.
 
 ## Golden Image Syncer
 
-> **Hidden feature.** The code is kept for possible later use. The recommended way to make VMs is the standard OpenShift Virtualization catalog.
+> **Hidden feature.** The code is kept for possible later use. VMs are made from the standard OpenShift Virtualization catalog.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
