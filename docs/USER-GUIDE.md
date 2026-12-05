@@ -1,6 +1,16 @@
-# User Guide — IBM VPC File Pool CSI Driver
+# Create and use volumes with the IBM VPC File Pool CSI driver
+
+Use pools, PVCs, snapshots and clones with the IBM VPC File Pool CSI driver on ROKS, ROVS or IKS. This guide is for application and cluster users.
 
 For the meaning of project words such as pool, share, SubVolume and snapshot, see [CONTEXT.md](CONTEXT.md).
+
+## Terms used in this guide
+
+- **Pool** (`FileSharePool`): a group of VPC file shares that the driver manages. Each volume is a folder on one share.
+- **Share**: an IBM Cloud VPC file share.
+- **SubVolume**: the record the driver keeps for each volume.
+- **StorageClass**: the Kubernetes object that a claim names to pick a storage backend. The driver makes one for each pool.
+- **PVC**: a PersistentVolumeClaim, a request for a volume.
 
 ## How It Works
 
@@ -109,7 +119,7 @@ general-purpose   us-south-1   dp2      1       2000      0          0     Ready
 | Shared team storage | dp2 | 4000+ GB | 1,000 or more | spread |
 
 Rules of thumb:
-- **shareSizeGB** should be large enough to hold 50-200 PVCs without needing a new share. If most PVCs are 1-5 GB, a 1 TB share gives you 200-1000 PVCs per share.
+- A `shareSizeGB` that holds 50-200 PVCs avoids adding a share often. If most PVCs are 1-5 GB, a 1 TB share gives you 200-1000 PVCs per share.
 - **maxShares** controls your maximum VPC file share quota usage per pool. With 300 shares per account, budget across your pools and the stock IBM CSI driver.
 - **expandThresholdPercent** at 80% means a new share is created when 80% of the pool's total capacity is allocated. This gives a buffer so PVCs don't fail while the new share is being created (30-90 seconds).
 - **allocationStrategy**: `spread` distributes PVCs evenly across shares (better fault isolation); `binpack` fills shares before starting new ones (fewer shares used, but higher blast radius if one fails).
@@ -482,7 +492,7 @@ Every clone is asynchronous, whatever the volume size. The PVC binds immediately
 
 ### Clone Consistency
 
-- **Best practice:** Scale down the application or pause writes before cloning for full consistency.
+- For full consistency, scale down the application or pause writes before cloning.
 - If the source is being actively written to, each file is individually consistent (NFS close-to-open), but cross-file relationships are not guaranteed.
 - **Do not clone running VM disk images** — the clone will be corrupt.
 
@@ -557,7 +567,7 @@ Both StorageClasses can exist at the same time. Pods pick which driver to use by
 
 The controller exposes metrics on `:8080/metrics`. Scrape this endpoint with Prometheus or use the ServiceMonitor if your cluster runs the Prometheus Operator.
 
-**Key metrics:**
+The table lists the key metrics.
 
 | Metric | Type | Description |
 |--------|------|-------------|
@@ -566,7 +576,7 @@ The controller exposes metrics on `:8080/metrics`. Scrape this endpoint with Pro
 | `vpc_file_pool_pvc_count` | Gauge | Number of active PVCs in a pool |
 | `vpc_file_pool_share_count` | Gauge | Number of VPC file shares in a pool |
 | `vpc_file_pool_allocations_total` | Counter | Cumulative PVC allocations (by pool; status `success`, `error`, `deallocate_success` or `deallocate_error`) |
-| `vpc_file_pool_allocation_duration_seconds` | Histogram | Time to allocate a PVC (should be <1s in steady state) |
+| `vpc_file_pool_allocation_duration_seconds` | Histogram | Time to allocate a PVC (under 1 second in steady state) |
 | `vpc_file_pool_api_calls_total` | Counter | VPC API calls (by operation, success/error) |
 | `vpc_file_pool_api_call_duration_seconds` | Histogram | VPC API call duration |
 

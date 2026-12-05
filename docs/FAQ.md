@@ -1,6 +1,19 @@
-# Frequently Asked Questions — IBM VPC File Pool CSI Driver
+# Find answers about the IBM VPC File Pool CSI driver
 
-Quick answers with links to authoritative documentation for deeper reading. For the meaning of project words such as pool, share, restore point and snapshot pool, see [CONTEXT.md](CONTEXT.md).
+Answers to common questions about the IBM VPC File Pool CSI driver: how it differs from the stock driver, sizing, VMs, performance, backups and errors.
+
+![Diagram: workload pods and VMs mount PVCs. The CSI Controller and Pool Manager serve each PVC as one folder from a FileSharePool, which holds VPC file shares and adds more when it fills.](images/faq-driver.drawio.svg)
+
+[Download the diagram](images/faq-driver.drawio.svg) to open and edit it in draw.io.
+
+The diagram shows how a claim becomes a folder on a shared file share. The answers use these words. For the project's other words, such as restore point and snapshot pool, see [CONTEXT.md](CONTEXT.md).
+
+## Terms used in this page
+
+- **Pool** (`FileSharePool`): a group of VPC file shares that the driver manages. Each volume is a folder on one share.
+- **Share**: an IBM Cloud VPC file share.
+- **PVC**: a PersistentVolumeClaim, a request for a volume.
+- **CDI**: the Containerized Data Importer, the KubeVirt component that imports and copies VM disk images.
 
 ---
 

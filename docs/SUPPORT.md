@@ -1,6 +1,12 @@
-# Help and Support
+# Get help with the IBM VPC File Pool CSI driver
 
 Start here when something does not work, or when you do not know where to look. This guide is for the cluster administrator who runs the driver.
+
+![Diagram: the cluster administrator checks the IBM VPC File Pools console page first. The collect-diagnostics.sh script reads the logs and events of the driver pods and writes a csi-diagnostics file, which is attached to a GitHub issue.](images/support-driver.drawio.svg)
+
+[Download the diagram](images/support-driver.drawio.svg) to open and edit it in draw.io.
+
+The diagram shows the order of the sections: check the console page, collect diagnostics from the driver pods, and report with the file.
 
 ## 1. Where to start
 
@@ -61,4 +67,4 @@ Say in the issue:
 ## 5. Known limits
 
 - [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) lists what the driver cannot do.
-- [FEATURES.md](FEATURES.md) shows the maturity of each feature. A feature marked **Experimental** can change, and you should test it before you rely on it.
+- [FEATURES.md](FEATURES.md) shows the maturity of each feature. A feature marked **Experimental** can change, so test it before you rely on it.
