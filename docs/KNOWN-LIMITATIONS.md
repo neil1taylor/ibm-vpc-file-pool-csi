@@ -1,6 +1,6 @@
-# Known Limitations
+# Known limitations of the File Pool CSI driver
 
-Explicit list of what the IBM VPC File Pool CSI Driver does not support, why, and available workarounds. For the meaning of project words, see [CONTEXT.md](CONTEXT.md).
+Lists what the IBM VPC File Pool CSI driver does not support, why, and the workaround for each. For the meaning of project words, see [CONTEXT.md](CONTEXT.md).
 
 ## Quota Enforcement
 
@@ -18,10 +18,10 @@ Explicit list of what the IBM VPC File Pool CSI Driver does not support, why, an
 
 **Limitations:**
 - Snapshots and clones are not instantaneous — they are full data copies proportional to the source volume size.
-- A snapshot of a volume that is being written is not one point in time: files can change while the copy runs. Stop or freeze the workload before the snapshot if you need a consistent copy. The exception is a disk that a running KubeVirt VM uses: that snapshot is a QEMU copy at one point in time, with the guest frozen for a moment (see below).
+- A snapshot of a volume that is being written is not one point in time: files can change while the copy runs. Stop or freeze the workload before the snapshot if you need a consistent copy. The exception is a disk that a running KubeVirt VM uses: that snapshot is a QEMU copy at one point in time, with the guest frozen for a moment (see "VM snapshots" in this page).
 - A snapshot of a running VM is made for each disk (each claim) as KubeVirt asks for it, but the driver copies all the pool disks of the VM at one point in time, so the snapshots of the disks fit each other. A snapshot of one disk of a multi-disk VM therefore also copies the other disks to temporary files; the files of a disk that no snapshot claims within 10 minutes are deleted, and each share needs room for them. A disk that is not on a pool is not part of the restore point. The copy starts at 15 MB/s and adapts to the load on the share, so the time a disk takes depends on that load; set `vmCopySpeedLimitMBps` on the VolumeSnapshotClass for the highest speed, or `vmCopyAdaptive: "false"` for a fixed speed (default 20 MB/s). Red Hat does not support the QEMU commands this uses.
 - Cross-share clones require the async path (no same-share optimization).
-- Per-PVC quota enforcement limitations (see above) also apply to cloned volumes.
+- Per-PVC quota enforcement limitations (see "Quota Enforcement") also apply to cloned volumes.
 - No incremental or COW snapshots — each snapshot is a full copy.
 
 **Workaround:** For very large volumes where copy time is unacceptable, consider application-level backup/restore tools.
@@ -45,9 +45,9 @@ Where the KubeVirt `Sidecar` feature gate is on, a VM disk snapshot is instant i
 
 **What:** Volume group snapshots (`VolumeGroupSnapshot`) are **not active**. The code and the record type exist, but nothing watches a `VolumeGroupSnapshot`, the hooks never run, and the CSI group snapshot service is not registered, so Kubernetes' group snapshot API cannot reach the driver. There is no plan to turn it on (issue #100). The console does not show them.
 
-**Not needed for VMs:** a snapshot of a running VM with several disks already shows one restore point (see the VM snapshot section above). KubeVirt does not use group snapshots.
+**Not needed for VMs:** a snapshot of a running VM with several disks already shows one restore point (see "Snapshots and Clones"). KubeVirt does not use group snapshots.
 
-The notes below describe the design, not a working feature.
+The notes in the rest of this section describe the design, not a working feature.
 
 **How it works:** Group snapshots iterate through the source PVCs sequentially, creating individual snapshots for each member. The order can be controlled via the `csi.ibm.com/copy-order` parameter (comma-separated PVC names). Two failure policies are supported:
 
@@ -62,7 +62,7 @@ The notes below describe the design, not a working feature.
 
 **Workaround:** For applications requiring point-in-time consistency across volumes, quiesce writes at the application level before triggering the group snapshot.
 
-**Not working on ROVS (tested 19 Oct 2026, ROVS 4.21):** nothing calls these RPCs. The chart runs `csi-snapshotter` without group snapshots turned on, and that sidecar only knows the upstream `groupsnapshot.storage.k8s.io` API. OpenShift has its own `groupsnapshot.storage.openshift.io` API, and only on clusters with a non-default feature set. See GitHub issue #14.
+**Not working on ROVS 4.21:** nothing calls these RPCs. The chart runs `csi-snapshotter` without group snapshots turned on, and that sidecar only knows the upstream `groupsnapshot.storage.k8s.io` API. OpenShift has its own `groupsnapshot.storage.openshift.io` API, and only on clusters with a non-default feature set. See GitHub issue #14.
 
 **Roadmap:** None. The code stays, and there is no plan to turn it on (issue #100).
 
@@ -152,9 +152,9 @@ The tool creates a new PVC on the pool driver, launches a temporary pod that rsy
 
 **What:** The driver supports graceful share draining via `spec.drainShares`. Adding a share ID to this list marks it as "draining," which excludes it from new allocations. The reconciler tracks drain progress in `status.drainStatus`, reporting remaining SubVolumes per share. Once all SubVolumes are removed (via application redeployment with new PVCs or manual PVC deletion), the share is reported as fully drained.
 
-**Note:** Draining prevents new allocations to the share but does not automatically migrate existing data. Applications must be redeployed or PVCs manually deleted to complete the drain.
+Draining prevents new allocations to the share but does not automatically migrate existing data. Applications must be redeployed or PVCs manually deleted to complete the drain.
 
-**Usage:**
+Usage:
 ```yaml
 spec:
   drainShares:
@@ -171,9 +171,9 @@ Monitor progress via `status.drainStatus` or the `DrainComplete` condition.
 
 **Override:** If your workload requires `hard` mounts (e.g., applications that must not see transient I/O errors), add `hard` to the StorageClass `mountOptions`. This will replace the `soft` default. Use with caution — a VPC file share outage will cause all pods using hard-mounted shares to hang until the share recovers.
 
-**Safe customization:** Adding options like `noatime`, `rsize=1048576`, or `timeo=300` to the StorageClass will merge with the defaults without removing `soft`. Only `hard` explicitly replaces `soft`.
+Safe customization: adding options like `noatime`, `rsize=1048576`, or `timeo=300` to the StorageClass will merge with the defaults without removing `soft`. Only `hard` explicitly replaces `soft`.
 
-**Roadmap:** No change planned — `soft` remains the recommended and default setting.
+**Roadmap:** No change planned — `soft` remains the default setting.
 
 ## Cross-Zone Node Failover
 
@@ -189,7 +189,7 @@ Monitor progress via `status.drainStatus` or the `DrainComplete` condition.
 
 **What:** VMs come from the standard OpenShift Virtualization catalog. You pick a catalog image and choose the pool's StorageClass for the boot disk. CDI copies the image onto the pool. CDI registry import also works with the pool CSI driver.
 
-**Measured on rovslab, 20 October 2026:**
+Measured results:
 
 - CDI's copy pods have a default memory limit of 600 MB. A copy of RHEL 9 from Ceph onto a pool was killed for lack of memory, 3 of 3 times (also onto IBM VPC File). With a 2 GB limit it finished in 77 s.
 - A 25 GB copy from Ceph with a 2Gi limit was killed 6 times and never finished. With an 8Gi limit it finished in 134 s and the checksum matched. Memory sat at the limit, so a much larger disk is not proven.
@@ -206,7 +206,7 @@ Earlier versions of this document said that CDI is incompatible with this driver
 
 > **Important:** KubeVirt requires **raw format** disk images for filesystem-mode PVCs. It passes them to QEMU with `"driver":"file"` (no qcow2 format layer). If a qcow2 image is written to the PVC without conversion, the VM shows "No bootable device". CDI converts the image automatically. Convert by hand (`qemu-img convert -f qcow2 -O raw`) only if you write images to the pool yourself.
 
-**StorageProfile:** The controller automatically patches CDI's `StorageProfile` CR for each pool StorageClass, setting `claimPropertySets: [{accessModes: ["ReadWriteMany"], volumeMode: Filesystem}]` and `cloneStrategy: csi-clone`, so CDI asks the driver to make clones. CDI's snapshot clone does not work with this driver, and CDI's host-assisted copy pods need a memory limit above their 600 MB default when they write onto NFS (see above). The patch sets `claimPropertySets` only when it is empty, but it sets `cloneStrategy` to `csi-clone` whenever it has any other value, so a change you make to `cloneStrategy` is overwritten on the next reconcile. The patching is non-fatal (errors are logged but don't block reconciliation). CDI detection is cached — if CDI is not installed, the check runs once and is skipped on subsequent reconciles.
+The StorageProfile: the controller automatically patches CDI's `StorageProfile` CR for each pool StorageClass, setting `claimPropertySets: [{accessModes: ["ReadWriteMany"], volumeMode: Filesystem}]` and `cloneStrategy: csi-clone`, so CDI asks the driver to make clones. CDI's snapshot clone does not work with this driver, and CDI's host-assisted copy pods need a memory limit over their 600 MB default when they write onto NFS (see "Measured results" in this section). The patch sets `claimPropertySets` only when it is empty, but it sets `cloneStrategy` to `csi-clone` whenever it has any other value, so a change you make to `cloneStrategy` is overwritten on the next reconcile. The patching is non-fatal (errors are logged but don't block reconciliation). CDI detection is cached — if CDI is not installed, the check runs once and is skipped on subsequent reconciles.
 
 **Golden Image Automation (hidden):** The driver includes a golden image syncer that automates OS image provisioning for KubeVirt. Two modes are supported:
 
@@ -276,7 +276,7 @@ The driver runs in `kube-system`, which OpenShift's platform monitoring does not
 
 **Limitations:**
 - A volume stays on the share it was first backed up to. Backups are not moved when a share is added or fills up, and a share that holds backups must not be removed from the pool.
-- Above 85% full, the policies stop new backups of that share and never delete backups to make room. Free space with `kubectl backup delete` or a shorter `keepFor`.
+- Over 85% full, the policies stop new backups of that share and never delete backups to make room. Free space with `kubectl backup delete` or a shorter `keepFor`.
 - Backups of a deleted volume stay on the share, and can be restored, until the keep time has passed since the last backup. `kubectl backup delete` removes the backups of a volume.
 - A backup of a volume that is not a VM disk is a file copy. It is as consistent as the files are.
 - Backups are in the same VPC as the data, and are not encrypted or locked beyond what the file share does. Export to a COS bucket with a lock (`spec.export`) is built. Export and restore into the same cluster were proved against real IBM Cloud in stage 18 of the release test. Not yet proved: the emergency-key restore and a restore in the other (DR) cluster.

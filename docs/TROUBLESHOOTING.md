@@ -1,5 +1,7 @@
 # Troubleshooting Guide — IBM VPC File Pool CSI Driver
 
+Find the symptom, cause and fix for problems with PVCs, pools, mounts, snapshots, clones, replication and VMs on the IBM VPC File Pool CSI driver.
+
 ## Quick Diagnostic Checklist
 
 Run these five commands first when investigating any issue:
@@ -34,7 +36,7 @@ kubectl logs -n kube-system ${NODE_POD} -c csi-node --tail=100
 
 **Cause:** The `pool` parameter in the StorageClass doesn't match any `FileSharePool` CR name.
 
-**Fix:**
+Fix:
 ```bash
 # List available pools
 kubectl get filesharepools
@@ -53,7 +55,7 @@ Ensure the pool name in the StorageClass's `parameters.pool` exactly matches the
 
 **Cause:** All shares in the pool are fully allocated and the pool cannot auto-expand (either `autoExpand: false` or `maxShares` reached).
 
-**Fix:**
+Fix:
 ```bash
 # Check pool utilization
 kubectl get filesharepools
@@ -95,7 +97,7 @@ Common sub-causes for prolonged expansion:
 
 **Cause:** The StorageClass references a `tier` parameter that doesn't match any tier defined in the pool's `spec.tiers` list.
 
-**Fix:**
+Fix:
 ```bash
 # Check available tiers in the pool
 kubectl get filesharepool <pool-name> -o jsonpath='{.spec.tiers[*].name}'
@@ -114,7 +116,7 @@ Ensure the tier name in the StorageClass matches a tier defined in the `FileShar
 
 **Cause:** The API key secret is missing, invalid, or expired.
 
-**Fix:**
+Fix:
 ```bash
 # Verify the secret exists
 kubectl get secret -n kube-system storage-secret-store
@@ -142,7 +144,7 @@ On managed clusters (ROKS/ROVS/IKS), the `storage-secret-store` secret is mainta
 
 This happens when cloud images (distributed as qcow2) are written directly to the PVC without converting to raw. CDI converts the image automatically, and the pool's golden images are made by CDI.
 
-**Diagnosis:**
+Diagnosis:
 ```bash
 # Check the disk format from the virt-launcher pod
 LAUNCHER=$(kubectl get pods -n <namespace> -l kubevirt.io/domain=<vm-name> -o name)
@@ -165,13 +167,13 @@ See [TUTORIAL-01-POOL-CREATION.md](TUTORIAL-01-POOL-CREATION.md#step-8b-download
 
 ### VM with instant snapshots does not start
 
-**Symptoms and causes:**
+Symptoms and causes:
 - `admission webhook "vm-hook.storage.ibmcloud.io" denied the request: ... need the KubeVirt Sidecar feature gate`: the VM's disks have instant snapshots and the `Sidecar` gate is off. Turn it on (see [VM-INSTANT-SNAPSHOTS.md](VM-INSTANT-SNAPSHOTS.md)), or remove the snapshots with `kubectl pool-snapshots flatten <vm> -n <namespace>`.
 - `... a snapshot Job changes the disk now`: a Job adds or merges a snapshot file of the stopped VM. KubeVirt starts the VM when it is done.
-- `sidecar feature gate is not enabled in kubevirt-config, invalid entry metadata.annotations.hooks.kubevirt.io/hookSidecars`: the gate was turned off after the VM got its hook. As above.
+- `sidecar feature gate is not enabled in kubevirt-config, invalid entry metadata.annotations.hooks.kubevirt.io/hookSidecars`: the gate was turned off after the VM got its hook. The cause and fix are the same as the first entry in this list.
 - `Could not open '/var/run/kubevirt-private/vmi-disks/<volume>/disk.img': Permission denied` (VMI event `SyncFailed`): the VM started without the hook, so it tried to write a frozen snapshot file. This is the safety stop: nothing was written. Check that the controller and its webhook run (`kubectl get mutatingwebhookconfiguration | grep vm-hook`), and that the ConfigMap `ibm-vpc-file-pool-vm-hook` exists in the VM's namespace, then restart the VM.
 
-**Diagnosis:**
+Diagnosis:
 ```bash
 kubectl get subvolume <pv-name> -o jsonpath='{.status.diskChain}{"\n"}{.status.chainOperation}{"\n"}'
 kubectl get vmi <vm> -n <ns> -o jsonpath='{.metadata.annotations.storage\.ibmcloud\.io/disk-tops}{"\n"}'
@@ -188,13 +190,13 @@ kubectl get vmi <vm> -n <ns> -o jsonpath='{.metadata.annotations.storage\.ibmclo
 
 **Automatic fix (v0.11.0+):** The controller detects CDI at startup and automatically patches the StorageProfile with `claimPropertySets: [{accessModes: ["ReadWriteMany"], volumeMode: Filesystem}]` during reconciliation. No manual step required.
 
-**Manual workaround (pre-v0.11.0):**
+Manual workaround (pre-v0.11.0):
 ```bash
 kubectl patch storageprofile ibm-vpc-file-pool --type merge \
   -p '{"spec":{"claimPropertySets":[{"accessModes":["ReadWriteMany"],"volumeMode":"Filesystem"}]}}'
 ```
 
-**Verification:**
+Verification:
 ```bash
 kubectl get storageprofile ibm-vpc-file-pool -o jsonpath='{.spec.claimPropertySets}'
 # Should output: [{"accessModes":["ReadWriteMany"],"volumeMode":"Filesystem"}]
@@ -211,7 +213,7 @@ kubectl get storageprofile ibm-vpc-file-pool -o jsonpath='{.spec.claimPropertySe
 
 **Note:** The pool CSI controller only auto-patches StorageProfiles for its own pool StorageClasses. Third-party or stock StorageClasses must be patched manually.
 
-**Fix:**
+Fix:
 ```bash
 # Patch the stock IBM VPC File CSI StorageProfiles
 kubectl patch storageprofile ibmc-vpc-file-1000-iops --type merge \
@@ -222,7 +224,7 @@ kubectl patch storageprofile ibmc-vpc-file-5-iops --type merge \
   -p '{"spec":{"claimPropertySets":[{"accessModes":["ReadWriteMany"],"volumeMode":"Filesystem"}]}}'
 ```
 
-**Verification:**
+Verification:
 ```bash
 kubectl get storageprofile <name> -o jsonpath='{.spec.claimPropertySets}'
 # Should output: [{"accessModes":["ReadWriteMany"],"volumeMode":"Filesystem"}]
@@ -234,7 +236,7 @@ kubectl get storageprofile <name> -o jsonpath='{.spec.claimPropertySets}'
 
 **Cause:** CDI's copy pods have a default memory limit of 600 MB. When they write onto NFS, the file cache counts against that limit, so the pod is killed. The controller keeps the limit at least 8Gi through `HyperConverged` `spec.resourceRequirements.storageWorkloads`. The limit is too low if the check is off (`cdi.copyPodMemoryLimit` is empty), if the controller cannot patch `HyperConverged`, or if something put the old value back, such as an update of IBM's add-on on ROVS.
 
-**Check:**
+Check:
 ```bash
 # The limit CDI uses (should show limits.memory of 8Gi or more)
 oc get cdi -o jsonpath='{.items[0].spec.config.podResourceRequirements}'
@@ -248,7 +250,7 @@ oc get hyperconverged -n openshift-cnv kubevirt-hyperconverged \
 kubectl logs -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.kubernetes.io/component=controller -c csi-controller | grep -i "CDI copy pod memory limit"
 ```
 
-**Fix:**
+Fix:
 1. Check that `cdi.copyPodMemoryLimit` is not empty (default `8Gi`).
 2. Check the controller's ClusterRole allows `get`, `list` and `patch` on `hco.kubevirt.io` `hyperconvergeds`.
 3. The controller corrects the limit within 5 minutes. Restart the controller to make it check at once.
@@ -267,7 +269,7 @@ kubectl logs -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.
 
 **Automatic recovery:** The reconciler finds stable shares with no mount target and creates one in security group access mode, in the worker subnet of the pool's zone. If that fails, it tries again on the next reconcile and logs `Failed to create mount target for share`.
 
-**Manual check:**
+Manual check:
 ```bash
 # Shares and their mount target addresses
 kubectl get fsp <pool-name> -o jsonpath='{range .status.shares[*]}{.shareID}{"\t"}{.mountTargetIP}{"\t"}{.exportPath}{"\t"}{.state}{"\n"}{end}'
@@ -277,7 +279,7 @@ kubectl get fsp <pool-name> -o jsonpath='{.status.conditions[?(@.type=="SharesRe
 ibmcloud is share <share-id> --output json | jq '.access_control_mode, .mount_targets'
 ```
 
-**Common causes of a failed mount target:**
+Common causes of a failed mount target:
 - No worker subnet in the pool's zone. The controller log says `no cluster subnet in the pool's zone`. Set `spec.zone` to a zone that has workers.
 - The cluster security group cannot be found (`security group "kube-<id>" not found`). Set `spec.securityGroupIDs` on the pool.
 - The share uses **VPC access mode** (`access_control_mode` is `vpc`). IBM no longer allows new VPC-mode mount targets. The share must be converted to security group mode.
@@ -311,8 +313,7 @@ kubectl delete pvc <pvc-name> -n <namespace>
 
 **Cause:** The node agent cannot mount the NFS share. Almost always a networking issue.
 
-**Fix:**
-
+Fix:
 1. **Check security groups** — TCP port 2049 must be allowed between worker nodes and VPC file share mount targets:
 ```bash
 # Find the security group attached to your worker nodes
@@ -348,7 +349,7 @@ ibmcloud is subnet <subnet-id> --output json | jq '.network_acl'
 
 **Fix:** Upgrade to v0.9.0+. The driver now correctly parses and uses the export path from the VPC API's `MountPath` field. Existing shares are automatically backfilled during health checks.
 
-**Verification:**
+Verification:
 ```bash
 # Check the PV volume context — "share" should NOT be "/"
 kubectl get pv <pv-name> -o jsonpath='{.spec.csi.volumeAttributes.share}'
@@ -366,7 +367,7 @@ kubectl get filesharepool <pool-name> -o jsonpath='{.status.shares[0].exportPath
 
 **Cause:** The UID/GID in the pod's `securityContext` doesn't match the subdirectory ownership set by the StorageClass.
 
-**Fix:**
+Fix:
 ```bash
 # Check what UID/GID the subdirectory was created with
 PV=$(kubectl get pvc <pvc-name> -n <namespace> -o jsonpath='{.spec.volumeName}')
@@ -387,9 +388,9 @@ Solutions:
 
 **Symptom:** Pod gets `Stale file handle` errors after a VPC file share was temporarily unavailable.
 
-**Cause:** The NFS client kernel handle is stale. Since the driver uses `soft` mount options, the mount should eventually time out, but the kernel can cache the stale handle.
+**Cause:** The NFS client kernel handle is stale. Since the driver uses `soft` mount options, the mount times out eventually, but the kernel can cache the stale handle.
 
-**Fix:**
+Fix:
 ```bash
 # Identify the node where the pod runs
 NODE=$(kubectl get pod <pod-name> -o jsonpath='{.spec.nodeName}')
@@ -412,7 +413,7 @@ If many pods on the same node are affected, the node agent will detect the stale
 
 **Cause:** The node DaemonSet is not running with `hostPID: true`, so the nsenter mount wrapper cannot access the host's mount namespace via `/proc/1`.
 
-**Fix:**
+Fix:
 ```bash
 # Verify hostPID is enabled on the DaemonSet
 kubectl get daemonset -n kube-system ibm-vpc-file-pool-csi-node -o jsonpath='{.spec.template.spec.hostPID}'
@@ -456,7 +457,7 @@ kubectl delete pod <pod-name> --force --grace-period=0
 
 **Cause:** The initial VPC file share creation is failing.
 
-**Fix:**
+Fix:
 ```bash
 # Check pool events
 kubectl describe filesharepool <pool-name>
@@ -482,7 +483,7 @@ Common causes:
 
 **Cause:** One or more VPC file shares in the pool are unhealthy (the VPC API reports their lifecycle state as something other than `stable`).
 
-**Fix:**
+Fix:
 ```bash
 # Identify the unhealthy share(s)
 kubectl get filesharepool <pool-name> -o jsonpath='{range .status.shares[*]}{.shareID}{"\t"}{.state}{"\n"}{end}'
@@ -503,7 +504,7 @@ If the share is permanently failed, the pool manager will eventually need to mig
 
 **Cause:** A new VPC file share is being created but the creation is taking longer than expected, or the VPC API call failed silently.
 
-**Fix:**
+Fix:
 ```bash
 # Check controller logs for the expansion status
 kubectl logs -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.kubernetes.io/component=controller -c csi-controller --tail=200 | grep -i "expand\|share\|create"
@@ -522,7 +523,7 @@ The controller retries share creation automatically. If it's stuck, check VPC AP
 
 **Cause:** The pool has created the maximum number of shares (`maxShares`) and all are fully allocated.
 
-**Options:**
+Options:
 ```bash
 # Option 1: Increase maxShares (check your VPC quota first)
 ibmcloud is shares --output json | jq length  # Current total shares
@@ -551,7 +552,7 @@ kubectl get snapshots.storage.ibmcloud.io -o json |
 
 A `Snapshot` that failed or never finished, and whose VolumeSnapshot is already deleted, is removed by the controller within a few minutes. A `Snapshot` that is ready is never removed this way: delete its VolumeSnapshot.
 
-**Fix:**
+Fix:
 ```bash
 # List SubVolumes in the pool
 kubectl get subvolumes -l storage.ibmcloud.io/pool=<pool-name>
@@ -576,7 +577,7 @@ If SubVolumes are stuck in a finalizer loop, check the controller logs for error
 
 **Symptom:** Controller pod is in `CrashLoopBackOff`.
 
-**Fix:**
+Fix:
 ```bash
 # Check the previous crash logs
 kubectl logs -n kube-system <controller-pod> -c csi-controller --previous
@@ -602,7 +603,7 @@ Common causes:
 
 **Cause:** Leader election failed or is stuck. Only the leader processes requests.
 
-**Fix:**
+Fix:
 ```bash
 # Check which pod holds the leader lease
 kubectl get lease -n kube-system ibm-vpc-file-pool-csi-leader -o yaml
@@ -624,7 +625,7 @@ kubectl delete lease -n kube-system ibm-vpc-file-pool-csi-leader
 
 **Cause:** The CSI provisioner sidecar can't communicate with the driver's gRPC socket.
 
-**Fix:**
+Fix:
 ```bash
 # Check sidecar logs
 kubectl logs -n kube-system <controller-pod> -c csi-provisioner --tail=50
@@ -644,7 +645,7 @@ kubectl get pod -n kube-system <controller-pod> -o jsonpath='{range .status.cont
 
 **Concern:** Can pods access data from other PVCs on the same share?
 
-**Answer:** No, under normal operation. Each PVC is bind-mounted at its own subdirectory (`/pvcs/pvc-<uuid>`). The kernel enforces bind-mount boundaries — a process cannot traverse above the mount point.
+**Answer:** No, under normal operation. Each PVC is bind-mounted at its own subdirectory (`/pvcs/pvc-<uuid>`). The kernel enforces bind-mount boundaries — a process cannot traverse out of the mount point.
 
 **However:** A privileged pod (`privileged: true`) with host filesystem access could theoretically access the NFS staging mount and see all subdirectories. Mitigations:
 - Use `PodSecurityAdmission` (Kubernetes) or `SecurityContextConstraints` (OpenShift) to prevent privileged pods in tenant namespaces
@@ -659,7 +660,7 @@ kubectl get pod -n kube-system <controller-pod> -o jsonpath='{range .status.cont
 
 **Cause:** The PVC deletion event was missed by the controller (e.g., controller was down during deletion), or the `DeleteVolume` gRPC call failed.
 
-**Fix:**
+Fix:
 ```bash
 # Find orphaned SubVolumes (SubVolume exists but PVC doesn't)
 for sv in $(kubectl get subvolumes -o jsonpath='{.items[*].metadata.name}'); do
@@ -683,9 +684,9 @@ kubectl get subvolume <name> -o jsonpath='Share: {.spec.shareID}, Path: {.spec.s
 
 **Symptom:** Subdirectories exist on the NFS share but no corresponding SubVolume or PVC exists.
 
-**Cause:** The SubVolume CR was deleted (perhaps manually) but the subdirectory cleanup failed or was skipped.
+**Cause:** The SubVolume CR was deleted (for example by hand) but the subdirectory cleanup failed or was skipped.
 
-**Detection:**
+Detection:
 ```bash
 # Mount the share and list subdirectories (from a debug pod)
 kubectl debug node/<node-name> -it --image=busybox -- sh
@@ -708,8 +709,7 @@ kubectl get subvolumes -l storage.ibmcloud.io/share-id=<share-id> -o jsonpath='{
 
 **Cause:** The API key's IAM role doesn't have sufficient VPC Infrastructure permissions.
 
-**Fix:**
-
+Fix:
 Required IAM roles:
 - **VPC Infrastructure Services: Editor** — minimum for creating/managing file shares
 - **VPC Infrastructure Services: Administrator** — needed if managing security groups
@@ -730,7 +730,7 @@ ibmcloud iam service-policy-create <service-id> --roles Editor --service-name is
 
 **Cause:** VPC accounts have a default limit of 300 file shares. This includes shares from all sources (pool CSI, stock CSI, manually created).
 
-**Fix:**
+Fix:
 ```bash
 # Check current share count
 ibmcloud is shares --output json | jq length
@@ -810,8 +810,7 @@ kubectl get replicationpolicy <name> -o jsonpath='{.status.phase}{"\n"}{.status.
 
 **Symptom:** No `vpc_file_pool_*` metrics in Prometheus.
 
-**Fix:**
-
+Fix:
 1. **Verify the metrics endpoint is up:**
 ```bash
 kubectl port-forward -n kube-system svc/ibm-vpc-file-pool-csi-metrics 8080:8080
@@ -849,7 +848,7 @@ kubectl get servicemonitor -n kube-system ibm-vpc-file-pool-csi
 
 **Cause:** Metrics are updated during the reconciliation loop. If reconciliation is paused or failing, metrics become stale.
 
-**Fix:**
+Fix:
 ```bash
 # Check the last reconciliation time
 kubectl get filesharepool <pool-name> -o jsonpath='{.status.lastReconcileTime}'
@@ -875,21 +874,21 @@ The driver uses `klog/v2` structured logging. Control verbosity with the `--v` f
 
 ### Enabling verbose logging
 
-**Helm:**
+Helm:
 ```bash
 helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi/ \
   --namespace kube-system \
   --set logLevel=4
 ```
 
-**Raw manifests:**
+Raw manifests:
 ```bash
 # Edit the controller deployment
 kubectl edit deployment -n kube-system ibm-vpc-file-pool-csi-controller
 # Add --v=4 to the container args
 ```
 
-**Temporarily (no restart):**
+Temporarily (no restart):
 ```bash
 # Not supported — klog doesn't support runtime level changes.
 # You must restart the pod with the new --v flag.
