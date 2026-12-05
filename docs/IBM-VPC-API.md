@@ -1,4 +1,14 @@
-# IBM VPC API Reference
+# Call the IBM VPC API from the File Pool CSI driver
+
+Look up how the File Pool CSI driver calls the IBM VPC file share API: authentication, share operations, error handling, rate limits and the test fake.
+
+## Terms used in this page
+
+- **IBM VPC API**: the REST API that creates and manages VPC resources, including file shares and their mount targets.
+- **secret-common-lib**: the IBM library that the stock IBM CSI drivers also use to read credentials and get IAM tokens.
+- **IAM token**: the short-lived bearer token that IBM Cloud Identity and Access Management issues for an API key or pod identity.
+- **Mount target**: the VPC object that gives a file share an NFS address in a subnet.
+- **Trusted Profile**: an IBM Cloud IAM identity that a pod can assume, so no long-lived API key is stored in the cluster.
 
 ## SDK
 
@@ -82,7 +92,7 @@ The library and our driver also read these ConfigMaps (pre-populated on managed 
 
 On ROKS/ROVS/IKS clusters, use managed mode. On self-managed clusters, use unmanaged mode.
 
-### Client Initialization
+## Client initialization
 
 ```go
 package ibmcloud
@@ -179,7 +189,7 @@ func (c *Client) withAuth(ctx context.Context, operation string) error {
 }
 ```
 
-### Pod Identity Setup (for clusters that use Trusted Profiles)
+## Set up pod identity with a Trusted Profile
 
 If the cluster uses pod identity instead of API keys, the controller Deployment needs a projected service account token volume:
 
@@ -201,7 +211,7 @@ containers:
 
 The `secret-common-lib` managed provider automatically uses this projected token when `IBMCLOUD_AUTHTYPE=pod-identity`.
 
-### Fallback: Standalone API Key (Self-Managed Clusters)
+## Fallback: standalone API key on self-managed clusters
 
 On self-managed clusters that don't have the IBM CSI add-on installed, there won't be a `storage-secret-store` or `ibm-cloud-credentials` secret. In that case, the operator creates the `ibm-cloud-credentials` secret manually:
 
@@ -221,7 +231,6 @@ rm /tmp/ibm-credentials.env
 ```
 
 The `secret-common-lib` will find and use this secret automatically.
-```
 
 ---
 
@@ -233,7 +242,7 @@ Called by the Pool Manager when a new share is needed in a pool.
 
 **This is a SLOW operation (30-90+ seconds).** Never call this in the CSI CreateVolume hot path.
 
-Every share is created in **security group access mode** with one inline mount target. IBM ended new VPC-mode mount targets: the API returns HTTP 501 `shares_not_implemented` for them (seen in eu-de, October 2026), and VPC access mode reaches End of Support on 6 May 2027.
+Every share is created in **security group access mode** with one inline mount target. IBM ended new VPC-mode mount targets: the API returns HTTP 501 `shares_not_implemented` for them, and VPC access mode reaches End of Support on 6 May 2027.
 
 ```go
 type CreateShareInput struct {
@@ -608,7 +617,7 @@ IBM VPC API has rate limits. The client uses `withAuth()` before every API call,
 
 ```go
 // withAuth wraps every VPC API call with rate limiting + token refresh.
-// Defined in the Authentication section above.
+// Defined in the Client initialization section.
 func (c *Client) withAuth(ctx context.Context, operation string) error { ... }
 
 // Usage pattern in every API method:
@@ -638,4 +647,4 @@ The IBM VPC client reads configuration from the cluster's existing secrets and c
 | `subnetIDs` | `--subnet-id` (comma-separated), or ConfigMap `ibm-cloud-provider-data` key `vpc_subnet_ids` | Worker subnets. Each mount target goes in the one in the pool's zone |
 | `securityGroupIDs` | `FileSharePool.spec.securityGroupIDs`, or the cluster group `kube-<cluster_id>` (ConfigMap `kube-system/cluster-info` key `cluster_id`) | The cluster group already allows all traffic between workers and the mount target |
 
-The client should be created once per FileSharePool (since different pools could be in different regions), cached by the Pool Manager. Token refresh is handled by `secret-common-lib` — the client calls `refreshToken()` before each API operation.
+The Pool Manager creates one client for each FileSharePool, because different pools can be in different regions, and caches it. Token refresh is handled by `secret-common-lib` — the client calls `refreshToken()` before each API operation.
