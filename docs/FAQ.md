@@ -101,7 +101,7 @@ Under normal operation, no. Each PVC is bind-mounted at its own subdirectory, an
 
 ### Is NFS traffic encrypted?
 
-NFS traffic is not encrypted in transit on ROKS or ROVS clusters because IBM Cloud's encryption-in-transit (IPsec) is not supported on RHCOS-based worker nodes. VPC network traffic is already isolated at the hypervisor level, and data at rest is always encrypted (provider-managed or customer-managed keys). See [KNOWN-LIMITATIONS.md — NFS Encryption in Transit](KNOWN-LIMITATIONS.md#nfs-encryption-in-transit) and [SECURITY.md](SECURITY.md).
+No. The driver mounts every share with `sec=sys` and does not set up IPsec, TLS or Kerberos, so NFS traffic is not encrypted in transit. IBM documents IPsec for zonal shares and TLS for regional shares, both set up on the compute host with its Mount Helper utility ([IBM, Encryption in transit](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit)). Data at rest is encrypted with provider-managed or customer-managed keys. See [KNOWN-LIMITATIONS.md — NFS Encryption in Transit](KNOWN-LIMITATIONS.md#nfs-encryption-in-transit) and [SECURITY.md](SECURITY.md).
 
 ---
 

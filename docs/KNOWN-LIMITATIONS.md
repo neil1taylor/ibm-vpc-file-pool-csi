@@ -11,7 +11,7 @@ Bold labels are where a limitation applies. Grey labels have no limitation of th
 1. Quota Enforcement: PVC sizes are advisory.
 2. Snapshots and Clones: they are full copies, not instant.
 3. Cross-Region Replication and Disaster Recovery: copies are asynchronous.
-4. NFS Encryption in Transit: not available on bare metal servers or RHCOS nodes.
+4. NFS Encryption in Transit: the driver does not encrypt NFS traffic.
 5. VPC Account Quota: every share counts against the account limit.
 
 ## Quota Enforcement
@@ -251,22 +251,18 @@ If you write boot disk images to the pool yourself, convert qcow2 to raw format 
 
 ## NFS Encryption in Transit
 
-**What:** IBM Cloud VPC File Storage supports optional encryption in transit (IPsec) for NFS connections, but this feature is **not available** on bare metal servers or RHCOS-based virtual server instances.
+**What:** The driver does not encrypt NFS traffic in transit. It mounts every share with `sec=sys`.
 
-**Why:** IBM Cloud's encryption in transit implementation uses IPsec between the compute host and the file share mount target. This mechanism is not supported on:
+**Why:** IBM documents two ways to encrypt NFS traffic between a compute host and a file share: IPsec for zonal shares and TLS through stunnel for regional shares ([IBM, Encryption in transit](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit)). The [Mount Helper utility](https://cloud.ibm.com/docs/vpc?topic=vpc-fs-mount-helper-utility) sets up either one on the compute host, and IBM lists RHCOS 4.1 and newer, and bare metal servers, among the hosts it supports. The driver does not run Mount Helper and mounts every share with `sec=sys`, so its NFS traffic is not encrypted in transit. Setting `spec.encryptionInTransit: true` on a pool creates the mount target with `transit_encryption` set to `user_managed`. It does not change the mount options, and the driver sets up no Kerberos, IPsec or TLS.
 
-- **Bare metal servers** — IPsec for file shares is not available on VPC bare metal.
-- **RHCOS-based virtual server instances** — Red Hat Enterprise Linux CoreOS (used by ROKS, ROVS and other OpenShift worker nodes) is explicitly unsupported.
-- **Only supported on** regular VPC virtual server instances running non-RHCOS Linux distributions.
-
-Since ROKS and ROVS worker nodes run RHCOS, encryption in transit cannot be enabled for this driver on ROKS or ROVS clusters. NFS traffic travels unencrypted within the VPC network.
+**How to encrypt:** Setting up encryption on the worker nodes is a host task that the driver does not do. Whether Mount Helper works on ROKS or ROVS worker nodes with this driver's mounts has not been tested.
 
 **Mitigations:**
 - Data at rest is always encrypted (provider-managed or customer-managed keys via Key Protect / HPCS).
 - VPC network traffic is isolated to your VPC — it does not traverse the public internet.
 - Use VPC security groups to restrict NFS traffic (TCP 2049) to only your worker node subnets (see `SECURITY.md` hardening checklist).
 
-**Roadmap:** No change planned — this is an IBM Cloud platform limitation. Monitor the [VPC file storage documentation](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit) for updates to supported compute types.
+**Roadmap:** No change planned. See [IBM, Encryption in transit](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit).
 
 ## VPC Account Quota
 

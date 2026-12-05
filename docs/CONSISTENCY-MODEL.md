@@ -159,7 +159,7 @@ These workloads will produce corrupted, unusable copies. Do not use driver snaps
 
 | Workload | Why It Fails |
 |----------|-------------|
-| **Running VM boot/data disks** (qcow2, vmdk, raw) | Intra-file block-level inconsistency. See [VM Disk Images: Why They Are Unsafe](#vm-disk-images-why-they-are-unsafe). |
+| **Running VM boot/data disks** (qcow2, vmdk, raw), copied as files | Intra-file block-level inconsistency. See [VM Disk Images: Why They Are Unsafe](#vm-disk-images-why-they-are-unsafe). The driver's QEMU copy of a running VM does not copy the file this way. |
 | **Databases relying on WAL + data file relationships** | WAL and data files must be consistent with each other. Copy has no cross-file guarantee. |
 | **Any workload requiring cross-file transactional consistency** | Config + data, output + completion marker, model weights + optimizer state -- all require atomic multi-file capture. |
 | **Applications with memory-mapped files** | mmap writes may not be flushed to NFS before cp reads the file. |
@@ -168,7 +168,7 @@ These workloads will produce corrupted, unusable copies. Do not use driver snaps
 
 ## VM Disk Images: Why They Are Unsafe
 
-This section explains in detail why copying a VM disk image while the VM is running produces a broken copy. This applies to all VM disk formats (raw, qcow2, vmdk) and all copy mechanisms (cp -a, rsync, tar).
+This section explains in detail why copying a VM disk image while the VM is running produces a broken copy. This applies to all VM disk formats (raw, qcow2, vmdk) and to every copy that reads the disk file while the guest writes to it (cp -a, rsync, tar). The driver's own copy of a running VM is different: it asks QEMU to copy every disk at one moment, and it freezes the guest file systems first with KubeVirt's `virt-freezer`. When the freeze fails, the copy goes ahead and is crash consistent.
 
 ### The Core Problem
 
@@ -198,7 +198,7 @@ Our copy has **no single point in time**. The journal entries at the start of th
 
 ![Safe: stop the VM, then snapshot, clone or replicate, then start it. Unsafe: do it while the VM runs](images/consistency-model-vm-rule.drawio.svg)
 
-This applies regardless of disk format (raw, qcow2, vmdk) and regardless of which driver feature is used (snapshot, clone, group snapshot, DR replication).
+This applies regardless of disk format (raw, qcow2, vmdk) to any file-level copy of a running VM's disk image. The QEMU copy of a running VM, described at the top of this page, is the exception.
 
 ---
 
@@ -226,7 +226,7 @@ Quiesce hooks have these limitations:
 
 - Requires application support (not all apps expose freeze/thaw)
 - I/O pause duration equals the copy duration (can be minutes for large data)
-- Does not help with VM disk images (you cannot `fsfreeze` a guest filesystem from outside the VM over NFS)
+- Does not help with VM disk images that are copied as files: a hook cannot run `fsfreeze` on the guest file system from the NFS side. For a running VM, the QEMU copy freezes the guest with `virt-freezer` instead.
 
 ### Block-Level Replication
 

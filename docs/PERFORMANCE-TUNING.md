@@ -76,16 +76,10 @@ IBM VPC File Storage supports NFS over TLS (encryption in transit). Enable it in
 ```yaml
 mountOptions:
   - nfsvers=4.1
-  - sec=sys          # Default: no encryption (fastest)
-  # - sec=krb5p      # Kerberos with privacy (encrypted) — requires setup
+  - sec=sys          # The driver's mount option; NFS traffic is not encrypted in transit
 ```
 
-**Throughput impact:** Encryption in transit reduces throughput by approximately 20-30% due to TLS overhead. Use it when:
-- Data traverses untrusted network segments
-- Compliance requirements mandate encryption in transit
-- The workload is not throughput-sensitive
-
-For most in-VPC workloads, `sec=sys` is sufficient — VPC network traffic is already isolated at the hypervisor level.
+The driver does not encrypt NFS traffic in transit. IBM states that encryption in transit can affect performance and that workloads with synchronous writes can see a substantial impact, and that the impact is found by benchmarking with and without it ([IBM, Encryption in transit](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit)).
 
 ---
 

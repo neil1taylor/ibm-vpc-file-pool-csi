@@ -385,7 +385,7 @@ The controller ServiceAccount needs:
 
 ### NFS Security
 - Shares use VPC security group rules (TCP 2049).
-- Mount options: `nfsvers=4.1,sec=sys` (or `sec=krb5p` if encryption-in-transit is enabled).
+- Mount options: `nfsvers=4.1,sec=sys`. The driver does not encrypt NFS traffic in transit.
 - Subdirectories created with specific UID/GID/permissions per StorageClass config.
 - Node agent validates all paths before mount/unmount to prevent traversal attacks.
 

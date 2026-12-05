@@ -13,3 +13,7 @@ Not run in any recorded test (kept as the original documented steps, not verifie
 Removed because it was not run and is probably wrong: `ibmcloud iam tp-rule-create --type Profile-SAML --conditions <conditions-json>`. SAML claim rules do not link a Kubernetes service account. The page now points to the IBM Trusted profiles documentation for the link; the URL `https://cloud.ibm.com/docs/account?topic=account-create-trusted-profile` was not opened in this pass.
 
 Changes: new title and short description; added Terms section; two bold lines turned into sentences; "should" turned into an instruction; "That's it" removed. No facts added.
+
+## pod-identity-wording
+- **Statement:** pod identity stores no static credential; the service account token expires after 600 seconds, so there is no API key to rotate or leak.
+- **Source:** this page's own statement about the 600-second token (section on rotation). No IBM page was cited for a recommendation, so the page states the property and gives no recommendation.

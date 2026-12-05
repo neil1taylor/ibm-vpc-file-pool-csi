@@ -63,7 +63,7 @@ Three measures protect NFS traffic between worker nodes and the file shares: the
 
 ### NFS Encryption in Transit
 
-IBM Cloud VPC File Storage offers optional encryption in transit (IPsec), but it is **not supported** on bare metal servers or RHCOS-based instances (including ROKS and ROVS worker nodes). NFS traffic within the VPC is unencrypted. Rely on VPC network isolation and security groups to protect NFS traffic. See `KNOWN-LIMITATIONS.md` for details.
+IBM documents two ways to encrypt NFS traffic between a compute host and a file share: IPsec for zonal shares and TLS through stunnel for regional shares ([IBM, Encryption in transit](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit)). The [Mount Helper utility](https://cloud.ibm.com/docs/vpc?topic=vpc-fs-mount-helper-utility) sets up either one on the compute host, and IBM lists RHCOS 4.1 and newer, and bare metal servers, among the hosts it supports. The driver does not run Mount Helper and mounts every share with `sec=sys`, so its NFS traffic is not encrypted in transit. Setting `spec.encryptionInTransit: true` on a pool creates the mount target with `transit_encryption` set to `user_managed`. It does not change the mount options, and the driver sets up no Kerberos, IPsec or TLS. NFS traffic between the worker nodes and the share is unencrypted. VPC network isolation and security groups limit who can reach the share. See `KNOWN-LIMITATIONS.md` for details.
 
 ### Network Policies
 
