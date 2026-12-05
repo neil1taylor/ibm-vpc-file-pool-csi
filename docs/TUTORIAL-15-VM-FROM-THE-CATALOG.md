@@ -1,18 +1,39 @@
-# Part 15: Make a VM from the Catalog on a Pool
+# Create a VM from the catalog on a File Pool CSI pool
+
+Create a virtual machine from the OpenShift Virtualization catalog with its boot disk on a File Pool CSI pool. CDI copies the catalog image onto the pool.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | **Part 15**
 
-Make a virtual machine (VM) from the OpenShift Virtualization catalog, with its boot disk on a pool. You pick an image and an instance type, and you choose the pool's StorageClass for the boot disk. CDI (the Containerized Data Importer) copies the image onto the pool. Then the VM starts. This is the recommended way to make a VM on a pool. The driver needs no special image setup.
+You pick an image and an instance type, and you choose the pool's StorageClass for the boot disk. CDI copies the image onto the pool, and then the VM starts. The driver needs no special image setup. This page takes about 15 minutes. It is a Beta feature (see [FEATURES.md](FEATURES.md), the CDI copy limit feature).
 
-![CDI copies the catalog image onto the pool as disk.img, and the VM boots from it](images/tutorial-15-vm-from-catalog.drawio.svg)
+![Diagram: CDI copies the catalog image onto the pool as disk.img, and the VM boots from it](images/tutorial-15-vm-from-catalog.drawio.svg)
 
-**Time:** about 15 minutes. On the DR lab (5 November 2026, driver v0.17.1, OpenShift 4.21), the copy of the CentOS Stream 9 image onto a 3000-IOPS share took about 2 minutes for the VM made in the console and about 80 seconds for the VM made with YAML. On the production lab (8 November 2026, driver v0.19.4) both took about 80 seconds. A share with fewer IOPS is slower: on a 100-IOPS share (24 October 2026) the first copy took about 13 minutes.
-**Status:** Beta. See [FEATURES.md](FEATURES.md) (the CDI copy limit feature). This page was run end to end on the DR lab on 5 November 2026 and again on the production lab on 8 November 2026 (driver v0.19.4), both in the console and with YAML. The second run changed no step. The screenshots show the namespace `tutc-vm` and the pool `tutc-data`, where the steps say `pool-tutorial-vm` and `my-pool`. Use the names of your own cluster.
-**Scope:** this page makes a VM from a catalog image. It does not use the pool's golden images, which are hidden. See [FEATURES.md](FEATURES.md).
+[Download the diagram](images/tutorial-15-vm-from-catalog.drawio.svg) to open and edit it in draw.io.
+
+This page makes a VM from a catalog image. It does not use the pool's golden images, which are hidden. See [FEATURES.md](FEATURES.md). The screenshots show the namespace `tutc-vm` and the pool `tutc-data`, where the steps say `pool-tutorial-vm` and `my-pool`. Use the names of your own cluster.
+
+By the end of this tutorial you will have:
+
+- A pool that sets the owner and permissions KubeVirt needs.
+- A VM created from a catalog image, with its boot disk on that pool.
+- Found the boot disk file, `disk.img`, on the pool's share.
+
+## Terms used in this tutorial
+
+- **CDI**: the Containerized Data Importer, the OpenShift Virtualization component that copies an image into a PVC.
+- **DataVolume**: a CDI object that describes a disk to import or clone and tracks the copy.
+- **StorageProfile**: a CDI object, one per StorageClass, that tells CDI which access mode and volume mode to request.
+- **Instance type**: a named CPU and memory size for a VM, such as `u1.medium`.
+- **Guest agent**: a service inside the VM that reports its state to KubeVirt.
+- **virt-launcher**: the pod that runs one VM's QEMU process.
+
+Image copy time depends on the share's IOPS. The copy of the CentOS Stream 9 image onto a 3000-IOPS share took about 80 seconds to 2 minutes. On a 100-IOPS share the first copy took about 13 minutes.
 
 ---
 
-## Prerequisites
+## Before you begin
+
+You need:
 
 - The driver runs on the cluster ([Part 1](TUTORIAL-01-POOL-CREATION.md)).
 - OpenShift Virtualization is installed. Check that its `HyperConverged` object exists:
@@ -21,7 +42,7 @@ Make a virtual machine (VM) from the OpenShift Virtualization catalog, with its 
 oc get hyperconverged -n openshift-cnv
 ```
 
-**Expected:**
+The output lists `kubevirt-hyperconverged`:
 
 ```
 NAME                      AGE
@@ -44,7 +65,7 @@ oc get filesharepool ${POOL_NAME} \
   -o jsonpath='{.spec.defaultUID}{" "}{.spec.defaultGID}{" "}{.spec.defaultPermissions}{"\n"}'
 ```
 
-**Expected:**
+The output is the owner, group and permissions:
 
 ```
 107 107 0777
@@ -76,7 +97,7 @@ EOF
 oc get filesharepools -w
 ```
 
-**Expected:** `PHASE` shows `Ready` after the first share is made. On the DR lab this took under two minutes. [Part 1](TUTORIAL-01-POOL-CREATION.md) explains each field.
+`PHASE` shows `Ready` after the first share is made. The first share took under two minutes. [Part 1](TUTORIAL-01-POOL-CREATION.md) explains each field.
 
 ```
 NAME        ZONE      PROFILE   SHARES   CAPACITY   ALLOCATED   PVCS   PHASE
@@ -93,7 +114,7 @@ The controller makes a StorageClass with the name of the pool. A pool with tiers
 oc get sc ${POOL_NAME}
 ```
 
-**Expected:** one StorageClass with the provisioner `vpc-file-pool.csi.ibm.io`.
+The output shows one StorageClass with the provisioner `vpc-file-pool.csi.ibm.io`.
 
 ```
 NAME        PROVISIONER                RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
@@ -106,7 +127,7 @@ CDI makes a StorageProfile for each StorageClass. A StorageProfile tells CDI whi
 oc get storageprofile ${POOL_NAME} -o jsonpath='{.spec}{"\n"}'
 ```
 
-**Expected:** the output holds `"claimPropertySets":[{"accessModes":["ReadWriteMany"],"volumeMode":"Filesystem"}]` and `"cloneStrategy":"csi-clone"`:
+The output holds `"claimPropertySets":[{"accessModes":["ReadWriteMany"],"volumeMode":"Filesystem"}]` and `"cloneStrategy":"csi-clone"`:
 
 ```
 {"claimPropertySets":[{"accessModes":["ReadWriteMany"],"volumeMode":"Filesystem"}],"cloneStrategy":"csi-clone"}
@@ -132,7 +153,7 @@ oc get hyperconverged -n openshift-cnv kubevirt-hyperconverged \
 oc get cdi -o jsonpath='{.items[0].spec.config.podResourceRequirements}{"\n"}'
 ```
 
-**Expected:** both outputs show `limits.memory` of `8Gi` or more:
+Both outputs show `limits.memory` of `8Gi` or more:
 
 ```
 {"limits":{"cpu":"750m","memory":"8Gi"},"requests":{"cpu":"100m","memory":"60M"}}
@@ -145,7 +166,7 @@ On ROVS, IBM manages the virtualization add-on, and IBM says it cannot be modifi
 
 ## Step 4: Make the VM in the console
 
-1. Make a project (namespace) for the VM. The steps below use `pool-tutorial-vm`.
+1. Make a project (namespace) for the VM. The steps in this section use `pool-tutorial-vm`.
 
 ```bash
 export NS=pool-tutorial-vm
@@ -251,7 +272,7 @@ spec:
 EOF
 ```
 
-**Expected:** `virtualmachine.kubevirt.io/catalog-vm created`. On the DR lab the DataSource `centos-stream9` has the default instance type `u1.medium` and the default preference `centos.stream9`. If the instance type is namespaced rather than cluster-wide in your cluster, add `kind: VirtualMachineInstancetype` under `instancetype`, and the same for the preference. Check the fields against the `VirtualMachine` CRD with `oc explain virtualmachine.spec.instancetype`.
+`virtualmachine.kubevirt.io/catalog-vm created`. The DataSource `centos-stream9` has the default instance type `u1.medium` and the default preference `centos.stream9`. If the instance type is namespaced rather than cluster-wide in your cluster, add `kind: VirtualMachineInstancetype` under `instancetype`, and the same for the preference. Check the fields against the `VirtualMachine` CRD with `oc explain virtualmachine.spec.instancetype`.
 
 ---
 
@@ -261,7 +282,7 @@ EOF
 oc get datavolume -n ${NS} -w
 ```
 
-**Expected:** the DataVolume of the VM is in the phase `CloneInProgress`, and the `PROGRESS` column rises until the phase is `Succeeded`. In the console, the VM page shows the same progress. This is the output for the VM of Step 5. The VM of Step 4 took about 2 minutes, and its DataVolume is named `console-vm-volume`:
+The DataVolume of the VM is in the phase `CloneInProgress`, and the `PROGRESS` column rises until the phase is `Succeeded`. In the console, the VM page shows the same progress. This is the output for the VM of Step 5. The VM of Step 4 took about 2 minutes, and its DataVolume is named `console-vm-volume`:
 
 ```
 catalog-vm-rootdisk   CloneInProgress   N/A       5s
@@ -278,7 +299,7 @@ Look at the pods and the PVC while it runs:
 oc get pods,pvc -n ${NS}
 ```
 
-**Expected:** the PVC of the VM is `Pending` while the copy runs, and becomes `Bound` when the DataVolume is `Succeeded` (the PVC and the DataVolume have the same name). CDI copies into a temporary claim on the pool, then hands the volume to your PVC. This is the console VM 17 seconds after it was made:
+The PVC of the VM is `Pending` while the copy runs, and becomes `Bound` when the DataVolume is `Succeeded` (the PVC and the DataVolume have the same name). CDI copies into a temporary claim on the pool, then hands the volume to your PVC. This is the console VM 17 seconds after it was made:
 
 ```
 NAME                                      STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
@@ -308,7 +329,7 @@ oc get vmi -n ${NS} ${VM} \
   -o jsonpath='{.status.conditions[?(@.type=="AgentConnected")].status}{"\n"}'
 ```
 
-**Expected:** the VMI is `Running`, and the second command prints `True`. The guest agent starts a little after the guest boots, so repeat the second command if it prints nothing. If you used the console, change `VM` to the name of your VM.
+The VMI is `Running`, and the second command prints `True`. The guest agent starts a little after the guest boots, so repeat the second command if it prints nothing. If you used the console, change `VM` to the name of your VM.
 
 ```
 NAME         AGE   PHASE     IP           NODENAME                                              READY
@@ -336,7 +357,7 @@ export PV=$(oc get pvc -n ${NS} ${PVC} -o jsonpath='{.spec.volumeName}')
 oc get subvolume ${PV} -o jsonpath='{.spec.poolName}{" "}{.spec.shareID}{" "}{.spec.subPath}{" "}{.status.phase}{"\n"}'
 ```
 
-**Expected:** the name of your pool, a share ID, a folder such as `/pvcs/pvc-<uuid>`, and the phase `Bound`. The disk is the file `disk.img` in that folder, on that share.
+The output shows the name of your pool, a share ID, a folder such as `/pvcs/pvc-<uuid>`, and the phase `Bound`. The disk is the file `disk.img` in that folder, on that share.
 
 ```
 tutc-data r010-ea7495e9-ed90-4f19-bbab-811328ca4a85 /pvcs/pvc-4a9bc6e6-4b28-4311-a0e6-78ef6a02131b Bound
@@ -349,7 +370,7 @@ LAUNCHER=$(oc get pods -n ${NS} -l vm.kubevirt.io/name=${VM} -o name | head -1)
 oc exec -n ${NS} ${LAUNCHER} -c compute -- ls -l /var/run/kubevirt-private/vmi-disks/
 ```
 
-**Expected:** one folder for each disk. For the YAML of Step 5, and for a VM made in the console, it is `rootdisk`:
+The output lists one folder for each disk. For the YAML of Step 5, and for a VM made in the console, it is `rootdisk`:
 
 ```
 total 4
@@ -362,7 +383,7 @@ List that folder to see `disk.img`:
 oc exec -n ${NS} ${LAUNCHER} -c compute -- ls -l /var/run/kubevirt-private/vmi-disks/rootdisk/
 ```
 
-**Expected:** a file `disk.img`, 30 GiB. CDI wrote it in raw format.
+The output shows a file `disk.img`, 30 GiB. CDI wrote it in raw format.
 
 ```
 total 1913584
@@ -413,7 +434,7 @@ oc get pvc -n ${NS}
 oc get subvolume ${PV}
 ```
 
-**Expected:** the PVC list is empty. The last command says the SubVolume is not found. If you made the VM in the console, delete it there, or use the name of your VM.
+The PVC list is empty. The last command says the SubVolume is not found. If you made the VM in the console, delete it there, or use the name of your VM.
 
 ```
 No resources found in tutc-vm namespace.

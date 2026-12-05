@@ -1,17 +1,33 @@
-# Part 1: Pool Creation, PVCs, and KubeVirt VMs
+# Create a File Pool CSI pool, PVCs and a KubeVirt VM
+
+Create a FileSharePool with the File Pool CSI driver, check its VPC file share, provision PVCs and run a KubeVirt VM with NFS-backed boot and data disks.
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | **Part 1** | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md)
 
-Step-by-step guide to create a file share pool, inspect it via IBM Cloud CLI, and attach NFS-backed storage to a KubeVirt VM as a shared data disk.
+The examples run on a ROKS cluster in eu-de with OpenShift Virtualization turned on. They use the zone `eu-de-1`.
 
-**Cluster:** ROKS eu-de (OpenShift Virtualization enabled)
-**Zone:** eu-de-1
+By the end of this tutorial you will have:
 
----
+- A `FileSharePool` that owns one VPC file share, and the StorageClass that the controller created for it.
+- PVCs on the pool, and a pod that wrote to one of them.
+- A KubeVirt VM with a boot disk and a data disk that are both PVCs on the pool.
+- A pool that shows three PVCs sharing one VPC file share.
 
-## Prerequisites
+## Terms used in this tutorial
 
-Verify the CSI driver is running:
+- **FileSharePool**: a custom resource that groups one or more VPC file shares and hands out volumes from them.
+- **VPC file share**: an NFS file share in IBM Cloud VPC. A pool creates it.
+- **Mount target**: the NFS endpoint of a share, an IP address in the cluster's VPC that worker nodes connect to.
+- **SubVolume**: a custom resource for one subdirectory on a pool's share. Each PVC on the pool is one SubVolume.
+- **StorageClass**: the Kubernetes object that names a provisioner and its parameters. The controller creates one for each pool.
+- **PVC**: PersistentVolumeClaim, a request for a volume.
+- **KubeVirt**: the project that runs virtual machines as pods. OpenShift Virtualization is built on it.
+- **VMI**: VirtualMachineInstance, the running copy of a VM.
+- **root_squash**: an NFS setting that maps root (UID 0) to the user `nobody` (UID 65534). VPC file shares enforce it.
+
+## Before you begin
+
+Check that the File Pool CSI driver is installed and running (see [Install](INSTALL.md)):
 
 ```bash
 # Controller pod (6/6 Running)
@@ -24,50 +40,11 @@ oc get pods -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.k
 oc get csidriver vpc-file-pool.csi.ibm.io
 ```
 
----
-
-## Step 1: Clean Up Any Previous Test Resources
-
-Resources must be deleted in the right order — VMs hold PVC mounts, PVCs cascade to SubVolume deletes, and pools have finalizers that block deletion while SubVolumes exist.
-
-```bash
-POOL_NAME=my-pool
-TUTORIAL_NS=pool-tutorial
-
-# 1. Delete VMs first (releases PVC mounts)
-oc delete vm --all -n ${TUTORIAL_NS} --timeout=30s --ignore-not-found
-
-# 2. Delete pods, PVCs, and other resources
-oc delete pods --all -n ${TUTORIAL_NS} --force --grace-period=0 --ignore-not-found
-oc delete pvc --all -n ${TUTORIAL_NS} --timeout=60s --ignore-not-found
-
-# 3. Wait for the driver to delete the SubVolumes (about 35 seconds in a lab run).
-#    Do not delete SubVolumes by hand while this runs.
-for i in $(seq 1 30); do
-    [ -z "$(oc get subvolumes.storage.ibmcloud.io \
-        -l storage.ibmcloud.io/pool=${POOL_NAME} -o name 2>/dev/null)" ] && break
-    sleep 5
-done
-
-# 5. Delete pool (force-remove finalizer if stuck)
-oc delete filesharepool ${POOL_NAME} --timeout=60s --ignore-not-found || {
-    oc patch filesharepools.storage.ibmcloud.io ${POOL_NAME} \
-        --type=merge -p '{"metadata":{"finalizers":null}}'
-    oc delete filesharepool ${POOL_NAME} --ignore-not-found
-}
-
-# 6. Delete namespace
-oc delete namespace ${TUTORIAL_NS} --timeout=60s --ignore-not-found
-
-# 7. Verify VPC shares are being deleted
-ibmcloud is shares
-```
-
-> **Stuck namespace?** If the namespace is stuck in `Terminating` for more than 60 seconds, clear PVC and SubVolume finalizers — see [Stuck Namespace Recovery](#stuck-namespace-recovery) below.
+The tutorial creates a pool named `my-pool` and a namespace named `pool-tutorial`. If either exists from an earlier run, remove them first. Delete the resources in this order: VMs hold PVC mounts, PVCs cascade to SubVolume deletes, and a pool has a finalizer that blocks deletion while SubVolumes exist. The [Cleanup](#cleanup) section lists the commands.
 
 ---
 
-## Step 2: Set Up Variables and Namespace
+## Step 1: Set up variables and a namespace
 
 Choose a name for your pool. The controller automatically creates a StorageClass named after the pool when it reaches `Ready`.
 
@@ -80,11 +57,11 @@ export TUTORIAL_NS=pool-tutorial
 oc create namespace ${TUTORIAL_NS}
 ```
 
-Use `ibmcloud is shares` to see existing VPC file shares before creating the pool.
+Run `ibmcloud is shares` to list the existing VPC file shares before you create the pool.
 
 ---
 
-## Step 3: Create a FileSharePool
+## Step 2: Create a FileSharePool
 
 The examples use the zone `eu-de-1`. Use the zone of your workers instead: `oc get nodes -L topology.kubernetes.io/zone`.
 
@@ -120,7 +97,7 @@ EOF
 - `defaultPermissions: "0777"` — ensures the QEMU user (UID 107) can access subdirectories
 - `defaultUID: 107` / `defaultGID: 107` — PVC subdirectories are chowned to the QEMU user, so KubeVirt's virt-handler skips its own chown (see [KubeVirt NFS Permissions](#kubevirt-nfs-permissions) below)
 
-Watch the pool initialize. VPC share creation took 30 seconds to 2 minutes in a lab run (the time varies). The phase shows `Expanding` while the first share is made:
+Watch the pool initialize. VPC share creation took 30 seconds to 2 minutes in one run (the time varies). The phase shows `Expanding` while the first share is made:
 
 ```bash
 oc get filesharepools -w
@@ -137,7 +114,7 @@ Use `ibmcloud is shares` to see the new VPC file share that was created.
 
 ---
 
-## Step 4: Verify the Auto-Created StorageClass
+## Step 3: Check the auto-created StorageClass
 
 When a FileSharePool reaches `Ready`, the controller **automatically creates** a matching StorageClass. You do not need to create one manually.
 
@@ -181,7 +158,7 @@ EOF
 
 ---
 
-## Step 5: Inspect the Pool via Kubernetes
+## Step 4: Inspect the pool and its VPC file share
 
 ```bash
 # Summary view
@@ -201,13 +178,9 @@ Key things to note in the output:
 - `status.shares[0].state: stable` — share is healthy
 - `status.totalCapacityGB` / `status.totalAllocatedGB` — capacity tracking
 
-Copy the **shareID** from the output — you'll use it in the next step.
+Copy the `shareID` from the output.
 
----
-
-## Step 6: Verify the VPC File Share via IBM Cloud CLI
-
-Use the share ID from Step 5 (replace `<SHARE_ID>` with your actual one):
+Then check the same share in VPC. Replace `<SHARE_ID>` with the `shareID`:
 
 ```bash
 # List all file shares in the account
@@ -243,7 +216,7 @@ This is the NFS server that worker nodes connect to when pods use PVCs from this
 
 ---
 
-## Step 7: Test PVC Provisioning with a Simple Pod
+## Step 5: Test PVC provisioning with a pod
 
 Create a PVC and a pod to verify NFS storage works end-to-end:
 
@@ -286,7 +259,7 @@ Watch the PVC bind and pod start:
 
 ```bash
 oc get pvc vm-shared-data -n ${TUTORIAL_NS} -w
-# Should show STATUS=Bound within seconds
+# STATUS shows Bound within seconds
 
 oc get pod pool-test-writer -n ${TUTORIAL_NS} -w
 # Wait for STATUS=Running, then:
@@ -314,7 +287,7 @@ oc delete pod pool-test-writer -n ${TUTORIAL_NS}
 
 ---
 
-## Step 8: Create a VM with a Pool-Backed Data Disk
+## Step 6: Create a VM with a pool-backed data disk
 
 KubeVirt VMs work with the pool CSI driver. The driver mounts NFS with `sec=sys` (matching the stock IBM VPC File CSI driver), which enables proper Unix UID/GID ownership. Configure the pool with `defaultUID: 107` and `defaultGID: 107` so subdirectories are owned by the QEMU user.
 
@@ -322,7 +295,7 @@ KubeVirt VMs work with the pool CSI driver. The driver mounts NFS with `sec=sys`
 
 ![The VM mounts a boot PVC and a data PVC, and each PVC is a SubVolume on the pool's file share](images/tutorial-01-vm-disks.drawio.svg)
 
-### Step 8a: Create the Boot and Data PVCs
+### Create the boot and data PVCs
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -354,14 +327,14 @@ spec:
 EOF
 ```
 
-Both PVCs should bind immediately:
+Both PVCs bind immediately:
 
 ```bash
 oc get pvc pool-test-vm-boot pool-test-vm-data -n ${TUTORIAL_NS}
-# Both should show STATUS=Bound, STORAGECLASS=${POOL_NAME}
+# Both show STATUS=Bound and STORAGECLASS=${POOL_NAME}
 ```
 
-### Step 8b: Download the OS Image to the Boot PVC
+### Download the OS image to the boot PVC
 
 KubeVirt expects a **raw format** disk image named `disk.img` in a filesystem-mode PVC. Cloud images are distributed as qcow2, so we must convert to raw — CDI does this automatically, but here we do it by hand:
 
@@ -403,7 +376,7 @@ spec:
 EOF
 ```
 
-Wait for the download and conversion to complete (about 1.2 GB download, then conversion. This took 12 minutes in a lab run, because writing the raw image to a 100 IOPS share is slow. Expect 2 to 15 minutes):
+Wait for the download and conversion to complete (about 1.2 GB download, then conversion. This took 12 minutes in one run, because writing the raw image to a 100 IOPS share is slow. Expect 2 to 15 minutes):
 
 ```bash
 # Watch pod status
@@ -439,7 +412,7 @@ Clean up the downloader pod:
 oc delete pod image-downloader -n ${TUTORIAL_NS}
 ```
 
-### Step 8c: Create the VM
+### Create the VM
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -494,7 +467,7 @@ EOF
 ```
 
 **What this creates:**
-- **Boot disk** (`rootdisk`): CentOS Stream 9 image on the NFS pool (downloaded in Step 8b)
+- **Boot disk** (`rootdisk`): CentOS Stream 9 image on the NFS pool (downloaded in "Download the OS image to the boot PVC")
 - **Data disk** (`datadisk`): 10 Gi blank disk on the NFS pool
 - **Both disks on NFS** — no ODF/Ceph dependency, no CDI dependency
 - **Instance type**: `u1.medium` (1 vCPU, 4 Gi RAM)
@@ -502,7 +475,7 @@ EOF
 
 ---
 
-## Step 9: Wait for the VM to Start
+## Step 7: Start the VM and use the data disk
 
 ```bash
 # Watch VM status
@@ -512,7 +485,7 @@ oc get vm pool-test-vm -n ${TUTORIAL_NS} -w
 oc get vmi pool-test-vm -n ${TUTORIAL_NS} -w
 ```
 
-Both PVCs are already provisioned, so the VM should start quickly (13 seconds in a lab run, up to a minute):
+Both PVCs are already provisioned, so the VM starts quickly: 13 seconds in one run, and up to a minute:
 
 ```bash
 # Verify both PVCs are Bound on ${POOL_NAME}
@@ -521,11 +494,7 @@ oc get pvc pool-test-vm-boot pool-test-vm-data -n ${TUTORIAL_NS}
 
 Wait until `VM STATUS` shows `Running` and `VMI PHASE` shows `Running`.
 
----
-
-## Step 10: Access the VM and Use the Data Disk
-
-Connect to the VM console:
+Then connect to the VM console:
 
 ```bash
 virtctl console pool-test-vm -n ${TUTORIAL_NS}
@@ -534,7 +503,7 @@ virtctl console pool-test-vm -n ${TUTORIAL_NS}
 Login with `centos` / `pooltest123`, then:
 
 ```bash
-# See all disks — the data disk should appear as /dev/vdb or similar
+# See all disks — the data disk appears as /dev/vdb or similar
 lsblk
 
 # Format and mount the data disk
@@ -554,14 +523,14 @@ Press `Ctrl+]` to exit the console.
 
 ---
 
-## Step 11: Verify Pool State After Allocations
+## Step 8: Check the pool after the allocations
 
-The manually created PVC (Step 7) and the VM's boot and data PVCs should all appear:
+The pod's PVC (Step 5) and the VM's boot and data PVCs all count against the pool:
 
 ```bash
 # Pool shows total allocated capacity and PVC count
 oc get filesharepools
-# Expected: ALLOCATED=35 (10 from Step 7, 15 boot disk, 10 data disk), PVCS=3
+# Expected: ALLOCATED=35 (10 from Step 5, 15 boot disk, 10 data disk), PVCS=3
 
 # Both SubVolumes point to the same underlying VPC file share
 oc get subvolumes -o wide
@@ -575,7 +544,7 @@ This demonstrates the pooling model: **3 PVCs share 1 VPC file share**, saving V
 
 ---
 
-## Step 12: Create a Second Manual PVC to See Capacity Grow
+## Step 9: Add a second PVC and watch capacity grow
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -626,7 +595,7 @@ oc delete pods --all -n ${TUTORIAL_NS} --force --grace-period=0
 oc delete pvc --all -n ${TUTORIAL_NS} --timeout=60s
 
 # 4. Wait for the driver to delete the SubVolumes. This took about 35 seconds
-#    in a lab run. Do not delete SubVolumes by hand while this runs: the driver
+#    in one run. Do not delete SubVolumes by hand while this runs: the driver
 #    is still removing their data.
 for i in $(seq 1 30); do
     [ -z "$(oc get subvolumes.storage.ibmcloud.io \
@@ -691,7 +660,7 @@ done
 # their finalizers unless you know the volume is already gone.
 ```
 
-The namespace should delete within a few seconds after clearing finalizers.
+The namespace deletes within a few seconds after the finalizers are cleared.
 
 ---
 
@@ -718,7 +687,7 @@ KubeVirt's virt-handler calls `chown(mountDir, 107, 107)` on every filesystem-mo
 
 The CSI driver includes `sec=sys` in its default NFS mount options (matching the stock IBM VPC File CSI driver). VPC file shares also enforce `root_squash` — root (UID 0) is mapped to nobody (UID 65534) — but non-root UIDs pass through correctly with `sec=sys`.
 
-**Required pool configuration for KubeVirt:**
+KubeVirt needs this pool configuration:
 
 ```yaml
 spec:
@@ -748,14 +717,14 @@ When a FileSharePool reaches `Ready`, the controller **auto-creates** a StorageC
 
 ---
 
-## What's Next
+## Next steps
 
 Now that you have a working pool with PVCs and a VM, explore the rest of the tutorial series:
 
 - **[Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md)** — Create point-in-time snapshots, restore from them, and clone volumes (async)
 - **[Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md)** — Group snapshots are not active yet; this part explains why and covers hooks
 - **[Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md)** — Multi-tier pools, allocation strategies, auto-expansion, and share draining
-- **[Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md)** — Optional golden image provisioning for KubeVirt (hidden in the console)
+- **[Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md)** — Optional golden image provisioning for KubeVirt (not shown in the console)
 - **[Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md)** — Cross-region DR with direct NFS and driver-to-driver modes
 - **[Part 7: Monitoring](TUTORIAL-07-MONITORING.md)** — Prometheus metrics, alerts, and Grafana dashboards
 - **[Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md)** — PVC migration tool and OpenShift console plugin
