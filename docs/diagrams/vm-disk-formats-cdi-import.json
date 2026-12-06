@@ -1,64 +1,55 @@
 {
- "width": 1056,
- "height": 792,
- "title": "VM disk formats CDI import",
+ "title": "CDI converts any source image to raw disk.img on the PVC",
  "frames": [
-  {
-   "id": "g_d",
-   "type": "generic",
-   "label": "PVC on the NFS share",
-   "x": 543,
-   "y": 359,
-   "w": 240,
-   "h": 168
-  },
   {
    "id": "g_s",
    "type": "generic",
-   "label": "Source image (any format)",
-   "x": 213,
-   "y": 159,
-   "w": 280,
-   "h": 568
+   "label": "Source image (any format)"
+  },
+  {
+   "id": "g_d",
+   "type": "generic",
+   "label": "PVC on the NFS share"
   },
   {
    "id": "band_dd",
    "type": "generic",
    "label": "/pvcs/pvc-vm-001/",
-   "x": 187,
-   "y": 103,
-   "w": 622,
-   "h": 646
+   "in": "g_d"
   }
  ],
  "nodes": [
   {
-   "id": "n_f1",
+   "id": "f1",
    "icon": "NFSStorage",
    "label": "my-vm.qcow2",
-   "x": 329,
-   "y": 217
+   "x": 0,
+   "y": 0,
+   "in": "g_s"
   },
   {
-   "id": "n_f2",
+   "id": "f2",
    "icon": "KubeVirtVM",
    "label": "my-vm.vmdk",
-   "x": 329,
-   "y": 417
+   "x": 0,
+   "y": 150,
+   "in": "g_s"
   },
   {
-   "id": "n_f3",
+   "id": "f3",
    "icon": "KubeVirtVM",
    "label": "my-vm.iso",
-   "x": 329,
-   "y": 633
+   "x": 0,
+   "y": 300,
+   "in": "g_s"
   },
   {
-   "id": "n_o",
+   "id": "o",
    "icon": "NFSStorage",
    "label": "disk.img\nraw format",
-   "x": 639,
-   "y": 417
+   "x": 461,
+   "y": 150,
+   "in": "band_dd"
   }
  ],
  "edges": [

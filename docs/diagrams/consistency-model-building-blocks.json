@@ -1,70 +1,43 @@
 {
- "width": 1440,
- "height": 1080,
- "title": "Consistency model: building blocks",
+ "title": "Consistency building blocks: every phase is a copy, a window or a replication",
  "frames": [
   {
    "id": "p1",
    "type": "generic",
-   "label": "Phase 4a: Snapshot",
-   "x": 40,
-   "y": 90,
-   "w": 680,
-   "h": 230
+   "label": "Phase 4a: Snapshot"
   },
   {
    "id": "p2",
    "type": "generic",
-   "label": "Phase 4b: Clone",
-   "x": 760,
-   "y": 90,
-   "w": 640,
-   "h": 230
+   "label": "Phase 4b: Clone"
   },
   {
    "id": "p3",
    "type": "generic",
-   "label": "Phase 4c: Group snapshot",
-   "x": 40,
-   "y": 350,
-   "w": 1360,
-   "h": 390
+   "label": "Phase 4c: Group snapshot"
   },
   {
    "id": "w",
    "type": "generic",
    "label": "Copy window: one snapshot per volume, in order",
-   "x": 330,
-   "y": 400,
-   "w": 780,
-   "h": 310
+   "in": "p3"
   },
   {
    "id": "p4",
    "type": "generic",
-   "label": "Phase 4d: DR replication",
-   "x": 40,
-   "y": 770,
-   "w": 1360,
-   "h": 260
+   "label": "Phase 4d: DR replication"
   },
   {
    "id": "r1",
    "type": "region",
    "label": "Source region",
-   "x": 90,
-   "y": 820,
-   "w": 420,
-   "h": 190
+   "in": "p4"
   },
   {
    "id": "r2",
    "type": "region",
    "label": "Destination region",
-   "x": 930,
-   "y": 820,
-   "w": 420,
-   "h": 190
+   "in": "p4"
   }
  ],
  "nodes": [
@@ -72,136 +45,148 @@
    "id": "a1",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-aaa/\nsource",
-   "x": 166,
-   "y": 176
+   "x": 0,
+   "y": 0,
+   "in": "p1"
   },
   {
    "id": "a2",
    "icon": "Snapshot",
    "label": "/pvcs/.snapshots/snap-001/pvc-aaa/\nsnapshot, read-only",
-   "x": 536,
-   "y": 176
+   "x": 235,
+   "y": 0,
+   "in": "p1"
   },
   {
    "id": "b1",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-aaa/\nsource",
-   "x": 876,
-   "y": 176
+   "x": 611,
+   "y": 0,
+   "in": "p2"
   },
   {
    "id": "b2",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-bbb/\nclone, fully independent",
-   "x": 1236,
-   "y": 176
+   "x": 846,
+   "y": 0,
+   "in": "p2"
   },
   {
    "id": "h1",
    "icon": "Code",
    "label": "Hook: FREEZE",
-   "x": 116,
-   "y": 516
+   "x": 0,
+   "y": 363
   },
   {
    "id": "w1",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-aaa/",
-   "x": 476,
-   "y": 456
+   "x": 305,
+   "y": 313,
+   "in": "w"
   },
   {
    "id": "w3",
    "icon": "Snapshot",
    "label": ".snapshots/snap-g1/aaa/",
-   "x": 916,
-   "y": 456
+   "x": 540,
+   "y": 313,
+   "in": "w"
   },
   {
    "id": "w2",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-bbb/",
-   "x": 476,
-   "y": 551
+   "x": 305,
+   "y": 445,
+   "in": "w"
   },
   {
    "id": "w4",
    "icon": "Snapshot",
    "label": ".snapshots/snap-g1/bbb/",
-   "x": 916,
-   "y": 551
+   "x": 540,
+   "y": 445,
+   "in": "w"
   },
   {
    "id": "w5",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-ccc/",
-   "x": 476,
-   "y": 646
+   "x": 305,
+   "y": 577,
+   "in": "w"
   },
   {
    "id": "w6",
    "icon": "Snapshot",
    "label": ".snapshots/snap-g1/ccc/",
-   "x": 916,
-   "y": 646
+   "x": 540,
+   "y": 577,
+   "in": "w"
   },
   {
    "id": "h2",
    "icon": "Code",
    "label": "Hook: THAW",
-   "x": 1276,
-   "y": 516
+   "x": 846,
+   "y": 445
   },
   {
    "id": "d1",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-aaa/",
-   "x": 276,
-   "y": 876
+   "x": 188,
+   "y": 874,
+   "in": "r1"
   },
   {
    "id": "d2",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-aaa/",
-   "x": 1116,
-   "y": 876
+   "x": 564,
+   "y": 874,
+   "in": "r2"
   }
  ],
  "edges": [
   {
    "from": "a1",
    "to": "a2",
+   "label": "cp\u00a0-a",
    "exit": "right",
-   "entry": "left",
-   "label": "cp\u00a0\u2011a"
+   "entry": "left"
   },
   {
    "from": "b1",
    "to": "b2",
+   "label": "cp\u00a0-a\u00a0in\u00a0a\u00a0Job",
    "exit": "right",
-   "entry": "left",
-   "label": "cp\u00a0\u2011a\u00a0in\u00a0a\u00a0Job"
+   "entry": "left"
   },
   {
    "from": "w1",
    "to": "w3",
+   "label": "cp\u00a0-a",
    "exit": "right",
-   "entry": "left",
-   "label": "cp\u00a0\u2011a"
+   "entry": "left"
   },
   {
    "from": "w2",
    "to": "w4",
+   "label": "cp\u00a0-a",
    "exit": "right",
-   "entry": "left",
-   "label": "cp\u00a0\u2011a"
+   "entry": "left"
   },
   {
    "from": "w5",
    "to": "w6",
+   "label": "cp\u00a0-a",
    "exit": "right",
-   "entry": "left",
-   "label": "cp\u00a0\u2011a"
+   "entry": "left"
   },
   {
    "from": "h1",
@@ -218,9 +203,9 @@
   {
    "from": "d1",
    "to": "d2",
+   "label": "rsync\u00a0over\u00a0Transit\u00a0Gateway",
    "exit": "right",
-   "entry": "left",
-   "label": "rsync\u00a0over\u00a0Transit\u00a0Gateway"
+   "entry": "left"
   }
  ]
 }

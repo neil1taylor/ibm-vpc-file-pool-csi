@@ -1,156 +1,148 @@
 {
- "width": 1472,
- "height": 736,
- "title": "Consistency model quiesce",
+ "title": "Quiesce hooks: the app is frozen while cp -a reads every file",
  "frames": [
   {
-   "id": "band_lc",
+   "id": "la",
    "type": "generic",
-   "label": "cp -a",
-   "x": 289,
-   "y": 378,
-   "w": 585,
-   "h": 304
+   "label": "App"
   },
   {
-   "id": "band_la",
+   "id": "lc",
    "type": "generic",
-   "label": "App",
-   "x": 41,
-   "y": 114,
-   "w": 1329,
-   "h": 152
+   "label": "cp -a"
   }
  ],
  "nodes": [
   {
-   "id": "n_w1",
+   "id": "w1",
    "icon": "KubernetesPod",
    "label": "App writes",
-   "x": 90,
-   "y": 172
+   "x": 0,
+   "y": 0,
+   "in": "la",
+   "callout": 1
   },
   {
-   "id": "n_fr",
+   "id": "fr",
    "icon": "Microservices",
    "label": "FREEZE",
-   "x": 338,
-   "y": 172
+   "x": 150,
+   "y": 0,
+   "in": "la",
+   "callout": 2
   },
   {
-   "id": "n_th",
+   "id": "th",
    "icon": "Microservices",
    "label": "THAW",
-   "x": 1085,
-   "y": 172
+   "x": 690,
+   "y": 0,
+   "in": "la",
+   "callout": 5
   },
   {
-   "id": "n_w2",
+   "id": "w2",
    "icon": "KubernetesPod",
    "label": "App writes",
-   "x": 1273,
-   "y": 172
+   "x": 840,
+   "y": 0,
+   "in": "la",
+   "callout": 6
   },
   {
-   "id": "n_r1",
+   "id": "r1",
    "icon": "Microservices",
    "label": "read file1",
-   "x": 338,
-   "y": 436
+   "x": 240,
+   "y": 300,
+   "in": "lc",
+   "callout": 3
   },
   {
-   "id": "n_r2",
+   "id": "r2",
    "icon": "Microservices",
    "label": "read file2",
-   "x": 587,
-   "y": 436
+   "x": 420,
+   "y": 300,
+   "in": "lc"
   },
   {
-   "id": "n_r3",
+   "id": "r3",
    "icon": "Microservices",
    "label": "read file3",
-   "x": 777,
-   "y": 436
+   "x": 600,
+   "y": 300,
+   "in": "lc",
+   "callout": 4
   },
   {
-   "id": "n_res",
+   "id": "res",
    "icon": "Microservices",
-   "label": "All files from the same\nstate",
-   "x": 587,
-   "y": 572
+   "label": "All files from the\nsame state",
+   "x": 420,
+   "y": 495,
+   "in": "lc"
   }
  ],
  "edges": [
   {
-   "from": "n_w1",
-   "to": "n_fr",
+   "from": "w1",
+   "to": "fr",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_fr",
-   "to": "n_th",
+   "from": "fr",
+   "to": "th",
    "label": "app\u00a0frozen",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_th",
-   "to": "n_w2",
+   "from": "th",
+   "to": "w2",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_fr",
-   "to": "n_r1",
+   "from": "fr",
+   "to": "r1",
    "label": "then",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     439,
-     196
-    ],
-    [
-     439,
-     460
-    ]
-   ]
+   "entry": "top"
   },
   {
-   "from": "n_r1",
-   "to": "n_r2",
+   "from": "r1",
+   "to": "r2",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_r2",
-   "to": "n_r3",
+   "from": "r2",
+   "to": "r3",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_r3",
-   "to": "n_th",
+   "from": "r3",
+   "to": "th",
    "label": "copies\u00a0done",
    "exit": "top",
    "entry": "left"
   },
   {
-   "from": "n_r2",
-   "to": "n_res",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     734,
-     460
-    ],
-    [
-     734,
-     596
-    ]
-   ]
+   "from": "r2",
+   "to": "res",
+   "exit": "left",
+   "entry": "left"
   }
+ ],
+ "legend": [
+  "1  The app writes normally",
+  "2  The FREEZE hook stops writes",
+  "3  cp -a reads file1, file2 and file3 while the app is frozen",
+  "4  The copies are done",
+  "5  The THAW hook lets the app write again",
+  "6  The app resumes; every copied file is from the same state"
  ]
 }

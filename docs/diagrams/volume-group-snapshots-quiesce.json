@@ -1,166 +1,148 @@
 {
- "width": 1448,
- "height": 724,
- "title": "Volume group snapshots quiesce",
+ "title": "Quiesce: all three copies are taken while the app is frozen",
  "frames": [
   {
-   "id": "band_la",
+   "id": "la",
    "type": "generic",
-   "label": "App",
-   "x": 105,
-   "y": 100,
-   "w": 1177,
-   "h": 152
+   "label": "App"
   },
   {
-   "id": "band_lc",
+   "id": "lc",
    "type": "generic",
-   "label": "Copies",
-   "x": 334,
-   "y": 364,
-   "w": 719,
-   "h": 320
+   "label": "Copies"
   }
  ],
  "nodes": [
   {
-   "id": "n_w1",
+   "id": "w1",
    "icon": "KubernetesPod",
    "label": "App writes",
-   "x": 154,
-   "y": 158
+   "x": 0,
+   "y": 0,
+   "in": "la",
+   "callout": 1
   },
   {
-   "id": "n_fr",
+   "id": "fr",
    "icon": "Microservices",
    "label": "FREEZE",
-   "x": 404,
-   "y": 158
+   "x": 150,
+   "y": 0,
+   "in": "la",
+   "callout": 2
   },
   {
-   "id": "n_th",
+   "id": "th",
    "icon": "Microservices",
    "label": "THAW",
-   "x": 935,
-   "y": 158
+   "x": 690,
+   "y": 0,
+   "in": "la",
+   "callout": 5
   },
   {
-   "id": "n_w2",
+   "id": "w2",
    "icon": "KubernetesPod",
    "label": "App writes",
-   "x": 1185,
-   "y": 158
+   "x": 840,
+   "y": 0,
+   "in": "la",
+   "callout": 6
   },
   {
-   "id": "n_c1",
+   "id": "c1",
    "icon": "KubernetesCRD",
    "label": "Copy SubVolume A\nWAL",
-   "x": 404,
-   "y": 422
+   "x": 240,
+   "y": 300,
+   "in": "lc",
+   "callout": 3
   },
   {
-   "id": "n_c2",
+   "id": "c2",
    "icon": "KubernetesCRD",
    "label": "Copy SubVolume B\ndata",
-   "x": 670,
-   "y": 422
+   "x": 420,
+   "y": 300,
+   "in": "lc"
   },
   {
-   "id": "n_c3",
+   "id": "c3",
    "icon": "KubernetesCRD",
    "label": "Copy SubVolume C\nconfig",
-   "x": 935,
-   "y": 422
+   "x": 600,
+   "y": 300,
+   "in": "lc",
+   "callout": 4
   },
   {
-   "id": "n_res",
+   "id": "res",
    "icon": "KubernetesPod",
    "label": "All copies consistent\nthe app was frozen",
-   "x": 670,
-   "y": 574
+   "x": 420,
+   "y": 495,
+   "in": "lc"
   }
  ],
  "edges": [
   {
-   "from": "n_w1",
-   "to": "n_fr",
+   "from": "w1",
+   "to": "fr",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_fr",
-   "to": "n_th",
+   "from": "fr",
+   "to": "th",
    "label": "app\u00a0frozen",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_th",
-   "to": "n_w2",
+   "from": "th",
+   "to": "w2",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_fr",
-   "to": "n_c1",
+   "from": "fr",
+   "to": "c1",
    "label": "then",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     526,
-     182
-    ],
-    [
-     526,
-     446
-    ]
-   ]
+   "entry": "top"
   },
   {
-   "from": "n_c1",
-   "to": "n_c2",
+   "from": "c1",
+   "to": "c2",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c2",
-   "to": "n_c3",
+   "from": "c2",
+   "to": "c3",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c3",
-   "to": "n_th",
+   "from": "c3",
+   "to": "th",
    "label": "copies\u00a0done",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     1057,
-     446
-    ],
-    [
-     1057,
-     182
-    ]
-   ]
+   "exit": "top",
+   "entry": "left"
   },
   {
-   "from": "n_c2",
-   "to": "n_res",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     810,
-     446
-    ],
-    [
-     810,
-     598
-    ]
-   ]
+   "from": "c2",
+   "to": "res",
+   "exit": "left",
+   "entry": "left"
   }
+ ],
+ "legend": [
+  "1  The app writes normally",
+  "2  The FREEZE hook stops writes",
+  "3  The copies of SubVolumes A, B and C run in order while the app is frozen",
+  "4  The last copy finishes",
+  "5  The THAW hook lets the app write again",
+  "6  The app resumes; all copies are from the same state"
  ]
 }

@@ -1,151 +1,119 @@
 {
- "width": 1272,
- "height": 636,
- "title": "CRD spec relationships",
+ "title": "How the File Pool resources point at each other",
  "nodes": [
   {
-   "id": "n_vgs",
+   "id": "vgs",
    "icon": "Snapshot",
    "label": "VolumeGroupSnapshot\nnot active",
-   "x": 404,
-   "y": 100
+   "x": 0,
+   "y": 0
   },
   {
-   "id": "n_sn",
+   "id": "sn",
    "icon": "Snapshot",
    "label": "Snapshot",
-   "x": 594,
-   "y": 100
+   "x": 215,
+   "y": 0
   },
   {
-   "id": "n_sv",
+   "id": "sv",
    "icon": "KubernetesCRD",
    "label": "SubVolume",
-   "x": 594,
-   "y": 252
+   "x": 430,
+   "y": 0
   },
   {
-   "id": "n_fsp",
-   "icon": "KubernetesCRD",
-   "label": "FileSharePool",
-   "x": 594,
-   "y": 388
-  },
-  {
-   "id": "n_sc",
-   "icon": "KubernetesStorageClass",
-   "label": "StorageClass",
-   "x": 784,
-   "y": 388
-  },
-  {
-   "id": "n_rp",
+   "id": "rp",
    "icon": "KubernetesCRD",
    "label": "ReplicationPolicy",
-   "x": 404,
-   "y": 388
+   "x": 215,
+   "y": 221
   },
   {
-   "id": "n_bp",
-   "icon": "Backup",
-   "label": "BackupPolicy",
-   "x": 404,
-   "y": 524
+   "id": "fsp",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool",
+   "x": 430,
+   "y": 221
   },
   {
-   "id": "n_br",
+   "id": "sc",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass",
+   "x": 645,
+   "y": 221
+  },
+  {
+   "id": "br",
    "icon": "Backup",
    "label": "BackupRestore",
-   "x": 594,
-   "y": 524
+   "x": 0,
+   "y": 442
+  },
+  {
+   "id": "bp",
+   "icon": "Backup",
+   "label": "BackupPolicy",
+   "x": 215,
+   "y": 442
   }
  ],
  "edges": [
   {
-   "from": "n_vgs",
-   "to": "n_sn",
+   "from": "vgs",
+   "to": "sn",
    "label": "members",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_sn",
-   "to": "n_sv",
+   "from": "sn",
+   "to": "sv",
    "label": "sourceSubVolume",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     692,
-     124
-    ],
-    [
-     692,
-     276
-    ]
-   ]
+   "entry": "right"
   },
   {
-   "from": "n_sv",
-   "to": "n_fsp",
+   "from": "sv",
+   "to": "fsp",
    "label": "poolName",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     706,
-     276
-    ],
-    [
-     706,
-     412
-    ]
-   ]
+   "exit": "left",
+   "entry": "left"
   },
   {
-   "from": "n_fsp",
-   "to": "n_sc",
+   "from": "fsp",
+   "to": "sc",
    "label": "creates,\u00a0owns",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_rp",
-   "to": "n_fsp",
+   "from": "rp",
+   "to": "fsp",
    "label": "sourcePoolName",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_bp",
-   "to": "n_rp",
+   "from": "bp",
+   "to": "rp",
    "label": "creates,\u00a0owns",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     530,
-     548
-    ],
-    [
-     530,
-     412
-    ]
-   ]
-  },
-  {
-   "from": "n_bp",
-   "to": "n_fsp",
-   "label": "snapshotPool",
-   "exit": "top",
+   "exit": "left",
    "entry": "left"
   },
   {
-   "from": "n_br",
-   "to": "n_bp",
+   "from": "bp",
+   "to": "fsp",
+   "label": "snapshotPool",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "br",
+   "to": "bp",
    "label": "policy",
-   "exit": "left",
-   "entry": "right"
+   "exit": "right",
+   "entry": "left"
   }
  ]
 }

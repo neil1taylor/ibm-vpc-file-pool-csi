@@ -1,24 +1,103 @@
 {
- "width": 1440,
- "height": 720,
- "title": "Tutorial 5: golden images on a File Pool CSI pool",
+ "title": "The syncer imports a golden image onto the pool and makes a Template for VMs",
  "frames": [
-  {"id": "cluster", "type": "cloud", "label": "OpenShift cluster, ROKS eu-de", "x": 40, "y": 160, "w": 1360, "h": 480}
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift cluster, ROKS eu-de"
+  }
  ],
  "nodes": [
-  {"id": "cron", "icon": "OpenShiftVirtualization", "label": "DataImportCron\ncentos-stream9-image-cron", "x": 100, "y": 260},
-  {"id": "syncer", "icon": "Code", "label": "Golden image syncer\nin the controller", "x": 520, "y": 260, "new": true, "callout": 1},
-  {"id": "dv", "icon": "FileStorage", "label": "DataVolume and golden PVC\ngolden-centos-stream9-image-cron", "x": 940, "y": 260, "new": true, "callout": 2},
-  {"id": "pool", "icon": "FileStorage", "label": "FileSharePool\ngolden-pool", "x": 940, "y": 500, "new": true, "callout": 3},
-  {"id": "tpl", "icon": "KubernetesConfigMap", "label": "OpenShift Template\ncentos-stream9-nfs-pool", "x": 520, "y": 500, "new": true, "callout": 4},
-  {"id": "vm", "icon": "KubeVirtVM", "label": "Virtual machine\nfrom the Template", "x": 100, "y": 500, "new": true, "callout": 5}
+  {
+   "id": "cron",
+   "icon": "OpenShiftVirtualization",
+   "label": "DataImportCron\ncentos-stream9-image-cron",
+   "x": 0,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "syncer",
+   "icon": "Code",
+   "label": "Golden image syncer\nin the controller",
+   "x": 215,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "tpl",
+   "icon": "KubernetesConfigMap",
+   "label": "OpenShift Template\ncentos-stream9-nfs-pool",
+   "x": 430,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "vm",
+   "icon": "KubeVirtVM",
+   "label": "Virtual machine\nfrom the Template",
+   "x": 645,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "dv",
+   "icon": "FileStorage",
+   "label": "DataVolume and golden PVC\ngolden-centos-stream9-image-cron",
+   "x": 215,
+   "y": 240,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "pool",
+   "icon": "FileStorage",
+   "label": "FileSharePool\ngolden-pool",
+   "x": 430,
+   "y": 240,
+   "in": "cluster",
+   "new": true
+  }
  ],
  "edges": [
-  {"from": "syncer", "to": "cron", "label": "discovers", "exit": "left", "entry": "right"},
-  {"from": "syncer", "to": "dv", "label": "imports with", "exit": "right", "entry": "left"},
-  {"from": "dv", "to": "pool", "label": "stored on", "exit": "bottom", "entry": "top"},
-  {"from": "syncer", "to": "tpl", "label": "creates", "exit": "bottom", "entry": "top"},
-  {"from": "vm", "to": "tpl", "label": "made from", "exit": "right", "entry": "left"}
+  {
+   "from": "syncer",
+   "to": "cron",
+   "label": "discovers",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "syncer",
+   "to": "dv",
+   "label": "imports\u00a0with",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "dv",
+   "to": "pool",
+   "label": "stored\u00a0on",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "syncer",
+   "to": "tpl",
+   "label": "creates",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "vm",
+   "to": "tpl",
+   "label": "made\u00a0from",
+   "exit": "left",
+   "entry": "right"
+  }
  ],
  "legend": [
   "Bold: created in this tutorial. Grey: already on the cluster.",
@@ -27,6 +106,5 @@
   "3  The pool whose StorageClass holds the disk",
   "4  The Template for new VMs",
   "5  A VM created from the Template"
- ],
- "legend_width": 470
+ ]
 }

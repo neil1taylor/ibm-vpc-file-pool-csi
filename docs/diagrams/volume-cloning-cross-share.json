@@ -1,61 +1,55 @@
 {
- "width": 1056,
- "height": 528,
- "title": "Volume cloning cross share",
+ "title": "A clone on another share is copied by a Job",
  "frames": [
   {
    "id": "g_s1",
    "type": "generic",
-   "label": "VPC file share pool-1-a",
-   "x": 211,
-   "y": 142,
-   "w": 264,
-   "h": 304
+   "label": "VPC file share pool-1-a"
   },
   {
    "id": "g_s2",
    "type": "generic",
-   "label": "VPC file share pool-1-b",
-   "x": 521,
-   "y": 142,
-   "w": 264,
-   "h": 304
+   "label": "VPC file share pool-1-b"
   }
  ],
  "nodes": [
   {
-   "id": "n_a",
-   "icon": "KubernetesPVC",
-   "label": "/pvcs/pvc-aaaa\nsource",
-   "x": 319,
-   "y": 200
-  },
-  {
-   "id": "n_c",
+   "id": "c",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-cccc",
-   "x": 319,
-   "y": 352
+   "x": 0,
+   "y": 0,
+   "in": "g_s1"
   },
   {
-   "id": "n_b",
+   "id": "a",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaaa\nsource",
+   "x": 220,
+   "y": 0,
+   "in": "g_s1"
+  },
+  {
+   "id": "b",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-bbbb\nclone",
-   "x": 629,
-   "y": 200
+   "x": 594,
+   "y": 0,
+   "in": "g_s2"
   },
   {
-   "id": "n_e",
+   "id": "e",
    "icon": "KubernetesPVC",
    "label": "/pvcs/pvc-eeee",
-   "x": 629,
-   "y": 352
+   "x": 814,
+   "y": 0,
+   "in": "g_s2"
   }
  ],
  "edges": [
   {
-   "from": "n_a",
-   "to": "n_b",
+   "from": "a",
+   "to": "b",
    "label": "copied\u00a0by\u00a0a\u00a0Job",
    "exit": "right",
    "entry": "left"

@@ -1,34 +1,21 @@
 {
- "width": 1440,
- "height": 720,
- "title": "User guide: pooling",
+ "title": "Pooling: PVCs become folders on a few shared shares instead of one share each",
  "frames": [
   {
    "id": "l",
    "type": "generic",
-   "label": "Traditional: 5 shares, 50 GB billed",
-   "x": 40,
-   "y": 90,
-   "w": 640,
-   "h": 590
+   "label": "Traditional: 5 shares, 50 GB billed"
   },
   {
    "id": "r",
    "type": "generic",
-   "label": "Pool-based: 1 to 2 shares, capacity shared",
-   "x": 720,
-   "y": 90,
-   "w": 680,
-   "h": 590
+   "label": "Pool-based: 1 to 2 shares, capacity shared"
   },
   {
    "id": "s1",
    "type": "generic",
    "label": "Share-1 (2 TB)",
-   "x": 1060,
-   "y": 140,
-   "w": 300,
-   "h": 330
+   "in": "r"
   }
  ],
  "nodes": [
@@ -36,134 +23,153 @@
    "id": "lp0",
    "icon": "KubernetesPVC",
    "label": "PVC-1",
-   "x": 166,
-   "y": 166
-  },
-  {
-   "id": "ls0",
-   "icon": "NFSStorage",
-   "label": "Share-1 (10 GB)",
-   "x": 496,
-   "y": 166
+   "x": 0,
+   "y": 0,
+   "in": "l"
   },
   {
    "id": "lp1",
    "icon": "KubernetesPVC",
    "label": "PVC-2",
-   "x": 166,
-   "y": 266
-  },
-  {
-   "id": "ls1",
-   "icon": "NFSStorage",
-   "label": "Share-2 (10 GB)",
-   "x": 496,
-   "y": 266
+   "x": 312,
+   "y": 0,
+   "in": "l"
   },
   {
    "id": "lp2",
    "icon": "KubernetesPVC",
    "label": "PVC-3",
-   "x": 166,
-   "y": 366
-  },
-  {
-   "id": "ls2",
-   "icon": "NFSStorage",
-   "label": "Share-3 (10 GB)",
-   "x": 496,
-   "y": 366
+   "x": 624,
+   "y": 0,
+   "in": "l"
   },
   {
    "id": "lp3",
    "icon": "KubernetesPVC",
    "label": "PVC-4",
-   "x": 166,
-   "y": 466
-  },
-  {
-   "id": "ls3",
-   "icon": "NFSStorage",
-   "label": "Share-4 (10 GB)",
-   "x": 496,
-   "y": 466
+   "x": 0,
+   "y": 154,
+   "in": "l"
   },
   {
    "id": "lp4",
    "icon": "KubernetesPVC",
    "label": "PVC-5",
-   "x": 166,
-   "y": 566
+   "x": 312,
+   "y": 154,
+   "in": "l"
+  },
+  {
+   "id": "ls0",
+   "icon": "NFSStorage",
+   "label": "Share-1 (10 GB)",
+   "x": 143,
+   "y": 0,
+   "in": "l"
+  },
+  {
+   "id": "ls1",
+   "icon": "NFSStorage",
+   "label": "Share-2 (10 GB)",
+   "x": 455,
+   "y": 0,
+   "in": "l"
+  },
+  {
+   "id": "ls2",
+   "icon": "NFSStorage",
+   "label": "Share-3 (10 GB)",
+   "x": 767,
+   "y": 0,
+   "in": "l"
+  },
+  {
+   "id": "ls3",
+   "icon": "NFSStorage",
+   "label": "Share-4 (10 GB)",
+   "x": 143,
+   "y": 154,
+   "in": "l"
   },
   {
    "id": "ls4",
    "icon": "NFSStorage",
    "label": "Share-5 (10 GB)",
-   "x": 496,
-   "y": 566
-  },
-  {
-   "id": "dirs",
-   "icon": "NFSStorage",
-   "label": "/pvcs/pvc-1/\n\u2026\n/pvcs/pvc-5/",
-   "x": 1186,
-   "y": 276
-  },
-  {
-   "id": "s2",
-   "icon": "NFSStorage",
-   "label": "Share-2 (2 TB)",
-   "x": 1186,
-   "y": 551
+   "x": 455,
+   "y": 154,
+   "in": "l"
   },
   {
    "id": "rp0",
    "icon": "KubernetesPVC",
    "label": "PVC-1",
-   "x": 816,
-   "y": 136
+   "x": 0,
+   "y": 396,
+   "in": "s1"
   },
   {
    "id": "rp1",
    "icon": "KubernetesPVC",
    "label": "PVC-2",
-   "x": 816,
-   "y": 206
+   "x": 143,
+   "y": 396,
+   "in": "s1"
   },
   {
    "id": "rp2",
    "icon": "KubernetesPVC",
    "label": "PVC-3",
-   "x": 816,
-   "y": 276
+   "x": 286,
+   "y": 396,
+   "in": "s1"
   },
   {
    "id": "rp3",
    "icon": "KubernetesPVC",
    "label": "PVC-4",
-   "x": 816,
-   "y": 346
+   "x": 0,
+   "y": 528,
+   "in": "s1"
   },
   {
    "id": "rp4",
    "icon": "KubernetesPVC",
    "label": "PVC-5",
-   "x": 816,
-   "y": 416
+   "x": 143,
+   "y": 528,
+   "in": "s1"
+  },
+  {
+   "id": "dirs",
+   "icon": "NFSStorage",
+   "label": "/pvcs/pvc-1/\n...\n/pvcs/pvc-5/",
+   "x": 468,
+   "y": 462,
+   "in": "s1"
   },
   {
    "id": "rp5",
    "icon": "KubernetesPVC",
    "label": "PVC-6",
-   "x": 816,
-   "y": 516
+   "x": 754,
+   "y": 396,
+   "in": "r"
   },
   {
    "id": "rp6",
    "icon": "KubernetesPVC",
    "label": "PVC-7",
-   "x": 816,
-   "y": 586
+   "x": 754,
+   "y": 528,
+   "in": "r"
+  },
+  {
+   "id": "s2",
+   "icon": "NFSStorage",
+   "label": "Share-2 (2 TB)",
+   "x": 910,
+   "y": 462,
+   "in": "r"
   }
  ],
  "edges": [
@@ -200,34 +206,14 @@
   {
    "from": "rp0",
    "to": "dirs",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     980,
-     160
-    ],
-    [
-     980,
-     300
-    ]
-   ]
+   "exit": "top",
+   "entry": "top"
   },
   {
    "from": "rp1",
    "to": "dirs",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     980,
-     230
-    ],
-    [
-     980,
-     300
-    ]
-   ]
+   "exit": "top",
+   "entry": "top"
   },
   {
    "from": "rp2",
@@ -238,66 +224,26 @@
   {
    "from": "rp3",
    "to": "dirs",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     980,
-     370
-    ],
-    [
-     980,
-     300
-    ]
-   ]
+   "exit": "top",
+   "entry": "left"
   },
   {
    "from": "rp4",
    "to": "dirs",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     980,
-     440
-    ],
-    [
-     980,
-     300
-    ]
-   ]
+   "exit": "top",
+   "entry": "left"
   },
   {
    "from": "rp5",
    "to": "s2",
    "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     980,
-     540
-    ],
-    [
-     980,
-     575
-    ]
-   ]
+   "entry": "top"
   },
   {
    "from": "rp6",
    "to": "s2",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     980,
-     610
-    ],
-    [
-     980,
-     575
-    ]
-   ]
+   "exit": "top",
+   "entry": "left"
   }
  ]
 }

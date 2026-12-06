@@ -2,7 +2,7 @@
 
 ## Testing Pyramid
 
-![The testing pyramid: unit tests at the base, integration tests in the middle, E2E tests on a live cluster at the top](images/testing-pyramid.drawio.svg)
+![The three test levels from fastest to most realistic: unit tests, integration tests with fakes for the cluster and VPC, and E2E tests on a live cluster](images/testing-pyramid.drawio.svg)
 
 **Claude Code operates in the bottom two layers.** Every piece of code must have unit tests that run with `go test ./...` — no cluster, no NFS server, no IBM Cloud credentials. Integration tests are also fully runnable locally via `make test-integration` — they use in-memory fakes, not Docker or real NFS.
 

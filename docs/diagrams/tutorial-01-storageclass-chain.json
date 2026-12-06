@@ -1,99 +1,91 @@
 {
- "width": 1056,
- "height": 528,
- "title": "Tutorial 01: storageclass chain",
+ "title": "How a PVC reaches a folder on a VPC file share",
  "nodes": [
   {
-   "id": "n_sc",
-   "icon": "KubernetesStorageClass",
-   "label": "StorageClass my-pool\nparameters.pool",
-   "x": 248,
-   "y": 158
-  },
-  {
-   "id": "n_pool",
-   "icon": "KubernetesCRD",
-   "label": "FileSharePool my-pool\ndp2, shareSizeGB 100",
-   "x": 468,
-   "y": 158
-  },
-  {
-   "id": "n_sh",
-   "icon": "NFSStorage",
-   "label": "VPC file share\nmy-pool-share-1\n100 GB, dp2, NFS mount\ntarget",
-   "x": 694,
-   "y": 158
-  },
-  {
-   "id": "n_pvc",
+   "id": "pvc",
    "icon": "KubernetesPVC",
    "label": "PVC my-app-data\n10Gi RWX",
-   "x": 248,
-   "y": 342
+   "x": 0,
+   "y": 0,
+   "callout": 1
   },
   {
-   "id": "n_sv",
+   "id": "sc",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass my-pool\nparameters.pool",
+   "x": 240,
+   "y": 0,
+   "callout": 2
+  },
+  {
+   "id": "pool",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool my-pool\ndp2, shareSizeGB 100",
+   "x": 480,
+   "y": 0,
+   "callout": 3,
+   "label_side": "top"
+  },
+  {
+   "id": "sh",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nmy-pool-share-1\n100 GB, dp2",
+   "x": 740,
+   "y": 0,
+   "callout": 4,
+   "label_side": "right"
+  },
+  {
+   "id": "sv",
    "icon": "KubernetesCRD",
    "label": "SubVolume\n/pvcs/pvc-xxxx",
-   "x": 468,
-   "y": 342
+   "x": 480,
+   "y": 200,
+   "callout": 5
   }
  ],
  "edges": [
   {
-   "from": "n_sc",
-   "to": "n_pool",
-   "label": "references",
+   "from": "pvc",
+   "to": "sc",
    "exit": "right",
-   "entry": "left"
+   "entry": "left",
+   "label": "names"
   },
   {
-   "from": "n_pool",
-   "to": "n_sh",
-   "label": "manages",
+   "from": "sc",
+   "to": "pool",
    "exit": "right",
-   "entry": "left"
+   "entry": "left",
+   "label": "references"
   },
   {
-   "from": "n_sc",
-   "to": "n_pvc",
-   "label": "PVC\u00a0request",
+   "from": "pool",
+   "to": "sh",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     384,
-     182
-    ],
-    [
-     384,
-     366
-    ]
-   ]
+   "entry": "left",
+   "label": "manages"
   },
   {
-   "from": "n_pool",
-   "to": "n_sv",
-   "label": "allocates",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     608,
-     182
-    ],
-    [
-     608,
-     366
-    ]
-   ]
+   "from": "pool",
+   "to": "sv",
+   "exit": "bottom",
+   "entry": "top",
+   "label": "allocates"
   },
   {
-   "from": "n_pvc",
-   "to": "n_sv",
-   "label": "creates",
+   "from": "sv",
+   "to": "sh",
    "exit": "right",
-   "entry": "left"
+   "entry": "bottom",
+   "label": "is\u00a0a\u00a0folder\u00a0on"
   }
+ ],
+ "legend": [
+  "1  The PVC asks for the StorageClass",
+  "2  The StorageClass names one pool in parameters.pool",
+  "3  The pool manages one or more VPC file shares",
+  "4  The share is shared by many PVCs",
+  "5  Each PVC gets a SubVolume, a subdirectory on the share"
  ]
 }

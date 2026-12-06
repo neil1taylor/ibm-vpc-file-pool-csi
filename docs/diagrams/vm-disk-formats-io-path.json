@@ -1,133 +1,132 @@
 {
- "width": 1224,
- "height": 612,
- "title": "VM disk formats io path",
+ "title": "Why raw is faster than qcow2 on NFS: one mapping step less",
  "frames": [
   {
-   "id": "band_L1",
+   "id": "L1",
    "type": "generic",
-   "label": "qcow2 on NFS: double indirection",
-   "x": 42,
-   "y": 112,
-   "w": 1080,
-   "h": 168
+   "label": "qcow2 on NFS: double indirection"
   },
   {
-   "id": "band_L2",
+   "id": "L2",
    "type": "generic",
-   "label": "raw on NFS: single indirection",
-   "x": 42,
-   "y": 392,
-   "w": 1080,
-   "h": 168
+   "label": "raw on NFS: single indirection"
   }
  ],
  "nodes": [
   {
-   "id": "n_a0",
+   "id": "a0",
    "icon": "KubeVirtVM",
    "label": "VM I/O",
-   "x": 82,
-   "y": 170
+   "x": 0,
+   "y": 0,
+   "in": "L1"
   },
   {
-   "id": "n_a1",
+   "id": "a1",
    "icon": "Microservices",
    "label": "QEMU",
-   "x": 272,
-   "y": 170
+   "x": 190,
+   "y": 0,
+   "in": "L1"
   },
   {
-   "id": "n_a2",
+   "id": "a2",
    "icon": "NFSStorage",
    "label": "qcow2 mapping\nL1/L2 tables",
-   "x": 522,
-   "y": 170
+   "x": 380,
+   "y": 0,
+   "in": "L1"
   },
   {
-   "id": "n_a3",
+   "id": "a3",
    "icon": "NFSStorage",
    "label": "NFS client\nfile offset to RPC",
-   "x": 794,
-   "y": 170
+   "x": 570,
+   "y": 0,
+   "in": "L1"
   },
   {
-   "id": "n_a4",
+   "id": "a4",
    "icon": "NFSStorage",
    "label": "VPC file share\nTCP 2049",
-   "x": 1010,
-   "y": 170
+   "x": 760,
+   "y": 0,
+   "in": "L1"
   },
   {
-   "id": "n_b0",
+   "id": "b0",
    "icon": "KubeVirtVM",
    "label": "VM I/O",
-   "x": 82,
-   "y": 450
+   "x": 0,
+   "y": 300,
+   "in": "L2"
   },
   {
-   "id": "n_b1",
+   "id": "b1",
    "icon": "Microservices",
    "label": "QEMU",
-   "x": 272,
-   "y": 450
+   "x": 190,
+   "y": 300,
+   "in": "L2"
   },
   {
-   "id": "n_b3",
+   "id": "b3",
    "icon": "NFSStorage",
    "label": "NFS client\nguest offset = file offset",
-   "x": 794,
-   "y": 450
+   "x": 570,
+   "y": 300,
+   "in": "L2"
   },
   {
-   "id": "n_b4",
+   "id": "b4",
    "icon": "NFSStorage",
    "label": "VPC file share\nTCP 2049",
-   "x": 1010,
-   "y": 450
+   "x": 760,
+   "y": 300,
+   "in": "L2"
   }
  ],
  "edges": [
   {
-   "from": "n_a0",
-   "to": "n_a1",
+   "from": "a0",
+   "to": "a1",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_a1",
-   "to": "n_a2",
+   "from": "a1",
+   "to": "a2",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_a2",
-   "to": "n_a3",
+   "from": "a2",
+   "to": "a3",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_a3",
-   "to": "n_a4",
+   "from": "a3",
+   "to": "a4",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_b0",
-   "to": "n_b1",
+   "from": "b0",
+   "to": "b1",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_b1",
-   "to": "n_b3",
+   "from": "b1",
+   "to": "b3",
    "label": "1:1",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_b3",
-   "to": "n_b4",
+   "from": "b3",
+   "to": "b4",
    "exit": "right",
    "entry": "left"
   }

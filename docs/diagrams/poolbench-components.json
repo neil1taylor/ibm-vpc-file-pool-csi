@@ -1,16 +1,10 @@
 {
- "width": 1440,
- "height": 720,
- "title": "PoolBench components",
+ "title": "How PoolBench runs a test and feeds the graphs",
  "frames": [
   {
    "id": "area",
    "type": "generic",
-   "label": "Test namespace (one per run)",
-   "x": 880,
-   "y": 300,
-   "w": 480,
-   "h": 360
+   "label": "Test namespace (one per run)"
   }
  ],
  "nodes": [
@@ -18,142 +12,111 @@
    "id": "con",
    "icon": "Browser",
    "label": "Console\nPoolBench pages",
-   "x": 146,
-   "y": 306
+   "x": 0,
+   "y": 0
   },
   {
    "id": "obj",
    "icon": "KubernetesCRD",
    "label": "PoolBench object",
-   "x": 536,
-   "y": 126
+   "x": 220,
+   "y": 0
   },
   {
    "id": "svc",
    "icon": "KubernetesDeployment",
    "label": "PoolBench service\nrunner, collector",
-   "x": 976,
-   "y": 126
-  },
-  {
-   "id": "prom",
-   "icon": "Monitoring",
-   "label": "Prometheus",
-   "x": 536,
-   "y": 396
-  },
-  {
-   "id": "node",
-   "icon": "KubernetesDaemonSet",
-   "label": "Node agents",
-   "x": 536,
-   "y": 596
+   "x": 440,
+   "y": 0,
+   "in": "area"
   },
   {
    "id": "vms",
    "icon": "KubeVirtVM",
    "label": "Test VMs",
-   "x": 1106,
-   "y": 406
+   "x": 660,
+   "y": 0,
+   "in": "area"
   },
   {
    "id": "share",
    "icon": "NFSStorage",
    "label": "Test pool share",
-   "x": 1186,
-   "y": 536
+   "x": 660,
+   "y": 240,
+   "in": "area"
+  },
+  {
+   "id": "prom",
+   "icon": "Monitoring",
+   "label": "Prometheus",
+   "x": 220,
+   "y": 240
+  },
+  {
+   "id": "node",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agents",
+   "x": 440,
+   "y": 240
   }
  ],
  "edges": [
   {
    "from": "con",
    "to": "obj",
-   "exit": "top",
-   "entry": "left",
-   "label": "creates,\u00a0controls"
+   "label": "creates,\u00a0controls",
+   "exit": "left",
+   "entry": "left"
   },
   {
    "from": "obj",
    "to": "svc",
+   "label": "spec,\u00a0status",
    "exit": "right",
-   "entry": "left",
-   "label": "spec,\u00a0status"
+   "entry": "left"
   },
   {
    "from": "svc",
    "to": "vms",
+   "label": "creates,\u00a0deletes",
    "exit": "right",
-   "entry": "top",
-   "label": "creates,\u00a0deletes"
+   "entry": "left"
   },
   {
    "from": "vms",
    "to": "svc",
-   "exit": "right",
-   "entry": "top",
    "label": "results",
-   "waypoints": [
-    [
-     1290,
-     430
-    ],
-    [
-     1290,
-     70
-    ],
-    [
-     1000,
-     70
-    ]
-   ]
+   "exit": "left",
+   "entry": "right"
   },
   {
    "from": "vms",
    "to": "share",
+   "label": "disk\u00a0I/O",
    "exit": "right",
-   "entry": "top",
-   "label": "disk\u00a0I/O"
+   "entry": "right"
   },
   {
    "from": "svc",
    "to": "prom",
-   "exit": "left",
-   "entry": "right",
    "label": "metrics",
-   "waypoints": [
-    [
-     760,
-     150
-    ],
-    [
-     760,
-     420
-    ]
-   ]
+   "exit": "left",
+   "entry": "right"
   },
   {
    "from": "node",
    "to": "prom",
-   "exit": "right",
-   "entry": "right",
    "label": "share\u00a0counters",
-   "waypoints": [
-    [
-     700,
-     620
-    ],
-    [
-     700,
-     420
-    ]
-   ]
+   "exit": "left",
+   "entry": "right"
   },
   {
    "from": "prom",
    "to": "con",
+   "label": "graphs",
    "exit": "left",
-   "entry": "right",
-   "label": "graphs"
+   "entry": "right"
   }
  ]
 }

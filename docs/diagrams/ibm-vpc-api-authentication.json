@@ -1,116 +1,98 @@
 {
- "width": 1440,
- "height": 720,
- "title": "IBM VPC API authentication",
+ "title": "How the controller gets a token and calls the IBM VPC API",
  "nodes": [
   {
    "id": "ctl",
    "icon": "KubernetesDeployment",
    "label": "Pool CSI controller",
-   "x": 146,
-   "y": 346
+   "x": 0,
+   "y": 102,
+   "callout": 1
   },
   {
    "id": "lib",
    "icon": "KubernetesSecret",
    "label": "secret-common-lib",
-   "x": 536,
-   "y": 346
+   "x": 210,
+   "y": 102,
+   "callout": 2
   },
   {
    "id": "s1",
    "icon": "KubernetesSecret",
    "label": "Secret ibm-cloud-credentials\nkey ibm-credentials.env\npreferred",
-   "x": 1036,
-   "y": 126
+   "x": 462,
+   "y": 0,
+   "callout": 3
   },
   {
    "id": "s2",
    "icon": "KubernetesSecret",
    "label": "Secret storage-secret-store\nkey slclient.toml\nlegacy fallback",
-   "x": 1036,
-   "y": 346
+   "x": 462,
+   "y": 237,
+   "callout": 4
   },
   {
    "id": "iam",
    "icon": "IdentityAccessManagement",
    "label": "IBM Cloud IAM",
-   "x": 1036,
-   "y": 566
+   "x": 210,
+   "y": 357,
+   "callout": 5
   },
   {
    "id": "api",
    "icon": "APIManagement",
    "label": "IBM VPC API",
-   "x": 146,
-   "y": 566
+   "x": 0,
+   "y": 357,
+   "callout": 6
   }
  ],
  "edges": [
   {
    "from": "ctl",
    "to": "lib",
+   "label": "asks\u00a0for\u00a0client",
    "exit": "right",
-   "entry": "left",
-   "label": "asks\u00a0for\u00a0client"
+   "entry": "left"
   },
   {
    "from": "lib",
    "to": "s1",
-   "exit": "right",
-   "entry": "left",
    "label": "reads\u00a0first",
-   "waypoints": [
-    [
-     690,
-     370
-    ],
-    [
-     690,
-     150
-    ]
-   ]
+   "exit": "top",
+   "entry": "left"
   },
   {
    "from": "lib",
    "to": "s2",
+   "label": "reads\u00a0if\u00a0absent",
    "exit": "right",
-   "entry": "left",
-   "label": "reads\u00a0if\u00a0absent"
+   "entry": "top"
   },
   {
    "from": "lib",
    "to": "iam",
-   "exit": "right",
-   "entry": "left",
    "label": "gets\u00a0token",
-   "waypoints": [
-    [
-     690,
-     370
-    ],
-    [
-     690,
-     590
-    ]
-   ]
+   "exit": "right",
+   "entry": "right"
   },
   {
    "from": "ctl",
    "to": "api",
-   "exit": "left",
-   "entry": "left",
    "label": "calls\u00a0with\u00a0token",
-   "waypoints": [
-    [
-     70,
-     370
-    ],
-    [
-     70,
-     590
-    ]
-   ]
+   "exit": "left",
+   "entry": "left"
   }
+ ],
+ "legend": [
+  "1  The controller asks secret-common-lib for a client",
+  "2  The library looks for credentials",
+  "3  It reads Secret ibm-cloud-credentials first",
+  "4  If that is absent it reads the legacy Secret storage-secret-store",
+  "5  It gets a token from IBM Cloud IAM",
+  "6  The controller calls the IBM VPC API with the token"
  ]
 }

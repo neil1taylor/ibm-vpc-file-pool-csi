@@ -1,25 +1,106 @@
 {
- "width": 1440,
- "height": 720,
- "title": "Where the File Pool CSI driver limits apply",
+ "title": "Where the driver limits apply",
  "frames": [
-  {"id": "cluster", "type": "cloud", "label": "Cluster", "x": 40, "y": 170, "w": 440, "h": 450},
-  {"id": "vpcone", "type": "vpc", "label": "IBM Cloud VPC, source region", "x": 520, "y": 170, "w": 560, "h": 450},
-  {"id": "vpctwo", "type": "vpc", "label": "IBM Cloud VPC, destination region", "x": 1120, "y": 170, "w": 280, "h": 450}
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "Cluster"
+  },
+  {
+   "id": "vpcone",
+   "type": "vpc",
+   "label": "IBM Cloud VPC, source region"
+  },
+  {
+   "id": "vpctwo",
+   "type": "vpc",
+   "label": "IBM Cloud VPC, destination region"
+  }
  ],
  "nodes": [
-  {"id": "pod", "icon": "KubernetesPod", "label": "Pods with PVCs", "x": 80, "y": 300},
-  {"id": "node", "icon": "KubernetesDaemonSet", "label": "Node agent", "x": 300, "y": 300, "new": true, "callout": 4},
-  {"id": "share", "icon": "FileStorage", "label": "VPC file share\nmany PVC folders", "x": 600, "y": 300, "new": true, "callout": 1},
-  {"id": "snap", "icon": "Snapshot", "label": "Snapshots and clones\nfull copies on the share", "x": 600, "y": 480, "new": true, "callout": 2},
-  {"id": "quota", "icon": "IBMCloud", "label": "VPC Account Quota\n300 file shares", "x": 880, "y": 480, "new": true, "callout": 5},
-  {"id": "dest", "icon": "FileStorage", "label": "Destination share\nasynchronous copy", "x": 1200, "y": 300, "new": true, "callout": 3}
+  {
+   "id": "pod",
+   "icon": "KubernetesPod",
+   "label": "Pods with PVCs",
+   "x": 0,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "node",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agent",
+   "x": 215,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "share",
+   "icon": "FileStorage",
+   "label": "VPC file share\nmany PVC folders",
+   "x": 430,
+   "y": 0,
+   "in": "vpcone",
+   "new": true
+  },
+  {
+   "id": "snap",
+   "icon": "Snapshot",
+   "label": "Snapshots and clones\nfull copies on the share",
+   "x": 430,
+   "y": 210,
+   "in": "vpcone",
+   "new": true
+  },
+  {
+   "id": "quota",
+   "icon": "IBMCloud",
+   "label": "VPC Account Quota\n300 file shares",
+   "x": 645,
+   "y": 0,
+   "in": "vpcone",
+   "new": true
+  },
+  {
+   "id": "dest",
+   "icon": "FileStorage",
+   "label": "Destination share\nasynchronous copy",
+   "x": 430,
+   "y": 435,
+   "in": "vpctwo",
+   "new": true
+  }
  ],
  "edges": [
-  {"from": "pod", "to": "node", "label": "bind mount", "exit": "right", "entry": "left"},
-  {"from": "node", "to": "share", "label": "NFS, not encrypted", "exit": "right", "entry": "left"},
-  {"from": "share", "to": "snap", "label": "copy", "exit": "left", "entry": "left", "waypoints": [[560, 324], [560, 504]]},
-  {"from": "share", "to": "dest", "label": "replication", "exit": "right", "entry": "left"}
+  {
+   "from": "pod",
+   "to": "node",
+   "label": "bind\u00a0mount",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "node",
+   "to": "share",
+   "label": "NFS,\u00a0not\u00a0encrypted",
+   "exit": "top",
+   "entry": "top"
+  },
+  {
+   "from": "share",
+   "to": "snap",
+   "label": "copy",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "share",
+   "to": "dest",
+   "label": "replication",
+   "exit": "right",
+   "entry": "right"
+  }
  ],
  "legend": [
   "Bold: where a limitation applies. Grey: components without a limitation of their own.",
@@ -28,6 +109,5 @@
   "3  Cross-Region Replication and Disaster Recovery: asynchronous",
   "4  NFS Encryption in Transit: not available on these nodes",
   "5  VPC Account Quota: shares count against the account limit"
- ],
- "legend_width": 560
+ ]
 }

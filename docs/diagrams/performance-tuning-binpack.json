@@ -1,93 +1,118 @@
 {
- "width": 1504,
- "height": 752,
- "title": "Performance tuning binpack",
+ "title": "Binpack: new PVCs fill the fullest share that still fits",
  "frames": [
   {
-   "id": "g_s2",
+   "id": "g_s0",
    "type": "generic",
-   "label": "Share-3: 0% used",
-   "x": 1193,
-   "y": 462,
-   "w": 208,
-   "h": 152
+   "label": "Share-1: 90% used"
   },
   {
    "id": "g_s1",
    "type": "generic",
-   "label": "Share-2: 25% used",
-   "x": 733,
-   "y": 198,
-   "w": 318,
-   "h": 152
+   "label": "Share-2: 25% used"
   },
   {
-   "id": "g_s0",
+   "id": "g_s2",
    "type": "generic",
-   "label": "Share-1: 90% used",
-   "x": 43,
-   "y": 198,
-   "w": 508,
-   "h": 416
+   "label": "Share-3: 0% used"
   }
  ],
  "nodes": [
   {
-   "id": "n_s0p0",
+   "id": "pm",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager\nnew PVC request",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "a0",
    "icon": "KubernetesPVC",
    "label": "PVC-1",
-   "x": 83,
-   "y": 256
+   "x": 300,
+   "y": 0,
+   "in": "g_s0"
   },
   {
-   "id": "n_s0p1",
+   "id": "a1",
    "icon": "KubernetesPVC",
    "label": "PVC-2",
-   "x": 273,
-   "y": 256
+   "x": 430,
+   "y": 0,
+   "in": "g_s0"
   },
   {
-   "id": "n_s0p2",
+   "id": "a2",
    "icon": "KubernetesPVC",
    "label": "PVC-3",
-   "x": 463,
-   "y": 256
+   "x": 560,
+   "y": 0,
+   "in": "g_s0"
   },
   {
-   "id": "n_s0p3",
+   "id": "a3",
    "icon": "KubernetesPVC",
    "label": "PVC-4",
-   "x": 83,
-   "y": 520
+   "x": 690,
+   "y": 0,
+   "in": "g_s0"
   },
   {
-   "id": "n_s0p4",
+   "id": "a4",
    "icon": "KubernetesPVC",
    "label": "PVC-5",
-   "x": 273,
-   "y": 520
+   "x": 820,
+   "y": 0,
+   "in": "g_s0"
   },
   {
-   "id": "n_s1p0",
+   "id": "b0",
    "icon": "KubernetesPVC",
    "label": "PVC-6",
-   "x": 773,
-   "y": 256
+   "x": 300,
+   "y": 200,
+   "in": "g_s1"
   },
   {
-   "id": "n_s1p1",
+   "id": "b1",
    "icon": "KubernetesPVC",
    "label": "PVC-7",
-   "x": 963,
-   "y": 256
+   "x": 430,
+   "y": 200,
+   "in": "g_s1"
   },
   {
-   "id": "n_s2e",
+   "id": "e",
    "icon": "Microservices",
-   "label": "empty",
-   "x": 1273,
-   "y": 520
+   "label": "empty, no PVCs",
+   "x": 300,
+   "y": 400,
+   "in": "g_s2"
   }
  ],
- "edges": []
+ "edges": [
+  {
+   "from": "pm",
+   "to": "g_s0",
+   "exit": "right",
+   "entry": "left",
+   "label": "1 fullest share that fits"
+  },
+  {
+   "from": "pm",
+   "to": "g_s1",
+   "exit": "right",
+   "entry": "left",
+   "label": "2 next, once Share-1 is full",
+   "dashed": true
+  },
+  {
+   "from": "pm",
+   "to": "g_s2",
+   "exit": "right",
+   "entry": "left",
+   "label": "3 only when needed",
+   "dashed": true
+  }
+ ]
 }

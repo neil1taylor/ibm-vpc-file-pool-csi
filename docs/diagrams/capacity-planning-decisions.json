@@ -1,505 +1,132 @@
 {
- "width": 1440,
- "height": 1080,
- "title": "Capacity planning decisions",
- "nodes": [
+ "title": "Capacity planning: answer four questions, read off the pool design",
+ "frames": [
   {
-   "id": "q0",
-   "icon": "ITServiceManagement",
-   "label": "What workload type?",
-   "x": 96,
-   "y": 326
+   "id": "f1",
+   "type": "generic",
+   "label": "1  What workload type? Sets profile, share size and strategy"
   },
+  {
+   "id": "f2",
+   "type": "generic",
+   "label": "2  How many trust boundaries? Sets how many pools"
+  },
+  {
+   "id": "f3",
+   "type": "generic",
+   "label": "3  How many zones? Sets where pools live"
+  },
+  {
+   "id": "f4",
+   "type": "generic",
+   "label": "4  Need DR?"
+  }
+ ],
+ "nodes": [
   {
    "id": "c0",
    "icon": "KubernetesPod",
-   "label": "General (configs,\nlogs, small apps)",
-   "x": 346,
-   "y": 126
-  },
-  {
-   "id": "r0",
-   "icon": "NFSStorage",
-   "label": "Profile dp2, share 1-2\nTB, spread",
-   "x": 616,
-   "y": 126
+   "label": "General (configs, logs, small apps)\nProfile dp2, share 1-2 TB, spread",
+   "x": 0,
+   "y": 0,
+   "in": "f1"
   },
   {
    "id": "c1",
    "icon": "KubernetesStatefulSet",
-   "label": "Database or analytics",
-   "x": 346,
-   "y": 226
-  },
-  {
-   "id": "r1",
-   "icon": "NFSStorage",
-   "label": "Profile dp2 (set\nspec.iops), share 2-4\nTB, spread",
-   "x": 616,
-   "y": 226
+   "label": "Database or analytics\ndp2 (set spec.iops), 2-4 TB, spread",
+   "x": 250,
+   "y": 0,
+   "in": "f1"
   },
   {
    "id": "c2",
    "icon": "KubernetesJob",
-   "label": "CI/CD ephemeral",
-   "x": 346,
-   "y": 326
-  },
-  {
-   "id": "r2",
-   "icon": "NFSStorage",
-   "label": "Profile dp2, share 500\nGB-1 TB, binpack",
-   "x": 616,
-   "y": 326
+   "label": "CI/CD ephemeral\nProfile dp2, share 500 GB-1 TB, binpack",
+   "x": 500,
+   "y": 0,
+   "in": "f1"
   },
   {
    "id": "c3",
    "icon": "KubernetesPod",
-   "label": "ML/AI training",
-   "x": 346,
-   "y": 426
-  },
-  {
-   "id": "r3",
-   "icon": "NFSStorage",
-   "label": "Profile dp2, share\n4-16 TB, spread",
-   "x": 616,
-   "y": 426
+   "label": "ML/AI training\nProfile dp2, share 4-16 TB, spread",
+   "x": 0,
+   "y": 165,
+   "in": "f1"
   },
   {
    "id": "c4",
    "icon": "KubeVirtVM",
-   "label": "KubeVirt VMs",
-   "x": 346,
-   "y": 526
-  },
-  {
-   "id": "r4",
-   "icon": "NFSStorage",
-   "label": "Profile dp2, share 2-4\nTB, spread, UID 107",
-   "x": 616,
-   "y": 526
-  },
-  {
-   "id": "q3",
-   "icon": "ITServiceManagement",
-   "label": "Need DR?",
-   "x": 96,
-   "y": 756
-  },
-  {
-   "id": "c11",
-   "icon": "Microservices",
-   "label": "No",
-   "x": 346,
-   "y": 706
-  },
-  {
-   "id": "r11",
-   "icon": "Microservices",
-   "label": "Done",
-   "x": 616,
-   "y": 706
-  },
-  {
-   "id": "c12",
-   "icon": "Backup",
-   "label": "Yes",
-   "x": 346,
-   "y": 806
-  },
-  {
-   "id": "r12",
-   "icon": "Backup",
-   "label": "Add ReplicationPolicy\nand a destination pool\nin the DR region",
-   "x": 616,
-   "y": 806
-  },
-  {
-   "id": "q1",
-   "icon": "ITServiceManagement",
-   "label": "How many trust boundaries?",
-   "x": 781,
-   "y": 226
+   "label": "KubeVirt VMs\nProfile dp2, 2-4 TB, spread, UID 107",
+   "x": 250,
+   "y": 165,
+   "in": "f1"
   },
   {
    "id": "c5",
    "icon": "User",
-   "label": "Single team or tenant",
-   "x": 1031,
-   "y": 126
-  },
-  {
-   "id": "r5",
-   "icon": "KubernetesStorageClass",
-   "label": "1 pool",
-   "x": 1301,
-   "y": 126
+   "label": "Single team or tenant\n1 pool",
+   "x": 0,
+   "y": 390,
+   "in": "f2"
   },
   {
    "id": "c6",
    "icon": "User",
-   "label": "Several teams, same\ntrust level",
-   "x": 1031,
-   "y": 226
-  },
-  {
-   "id": "r6",
-   "icon": "KubernetesStorageClass",
-   "label": "1 pool with tiers",
-   "x": 1301,
-   "y": 226
+   "label": "Several teams, same trust level\n1 pool with tiers",
+   "x": 250,
+   "y": 390,
+   "in": "f2"
   },
   {
    "id": "c7",
    "icon": "User",
-   "label": "Several teams,\ndifferent trust levels",
-   "x": 1031,
-   "y": 326
-  },
-  {
-   "id": "r7",
-   "icon": "KubernetesStorageClass",
-   "label": "Separate pools per\ntrust boundary",
-   "x": 1301,
-   "y": 326
-  },
-  {
-   "id": "q2",
-   "icon": "ITServiceManagement",
-   "label": "How many zones?",
-   "x": 781,
-   "y": 636
+   "label": "Several teams, different trust levels\nSeparate pools per trust boundary",
+   "x": 500,
+   "y": 390,
+   "in": "f2"
   },
   {
    "id": "c8",
    "icon": "ibm2/vpc/Subnet",
-   "label": "Pods in one zone",
-   "x": 1031,
-   "y": 536
-  },
-  {
-   "id": "r8",
-   "icon": "KubernetesStorageClass",
-   "label": "1 pool in that zone",
-   "x": 1301,
-   "y": 536
+   "label": "Pods in one zone\n1 pool in that zone",
+   "x": 0,
+   "y": 600,
+   "in": "f3"
   },
   {
    "id": "c9",
    "icon": "ibm2/vpc/Subnet",
-   "label": "Pods in many zones,\nshared data",
-   "x": 1031,
-   "y": 636
-  },
-  {
-   "id": "r9",
-   "icon": "KubernetesStorageClass",
-   "label": "1 pool (its one mount\ntarget serves every\nzone)",
-   "x": 1301,
-   "y": 636
+   "label": "Pods in many zones, shared data\n1 pool (its one mount target serves every zone)",
+   "x": 250,
+   "y": 600,
+   "in": "f3"
   },
   {
    "id": "c10",
    "icon": "ibm2/vpc/Subnet",
-   "label": "Zone-isolated data",
-   "x": 1031,
-   "y": 736
+   "label": "Zone-isolated data\n1 pool per zone",
+   "x": 500,
+   "y": 600,
+   "in": "f3"
   },
   {
-   "id": "r10",
-   "icon": "KubernetesStorageClass",
-   "label": "1 pool per zone",
-   "x": 1301,
-   "y": 736
+   "id": "c11",
+   "icon": "Microservices",
+   "label": "No\nDone",
+   "x": 0,
+   "y": 810,
+   "in": "f4"
+  },
+  {
+   "id": "c12",
+   "icon": "Backup",
+   "label": "Yes\nAdd ReplicationPolicy and a destination pool in the DR region",
+   "x": 250,
+   "y": 810,
+   "in": "f4"
   }
  ],
- "edges": [
-  {
-   "from": "q0",
-   "to": "c0",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     240,
-     350
-    ],
-    [
-     240,
-     150
-    ]
-   ]
-  },
-  {
-   "from": "c0",
-   "to": "r0",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q0",
-   "to": "c1",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     240,
-     350
-    ],
-    [
-     240,
-     250
-    ]
-   ]
-  },
-  {
-   "from": "c1",
-   "to": "r1",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q0",
-   "to": "c2",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     240,
-     350
-    ],
-    [
-     240,
-     350
-    ]
-   ]
-  },
-  {
-   "from": "c2",
-   "to": "r2",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q0",
-   "to": "c3",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     240,
-     350
-    ],
-    [
-     240,
-     450
-    ]
-   ]
-  },
-  {
-   "from": "c3",
-   "to": "r3",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q0",
-   "to": "c4",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     240,
-     350
-    ],
-    [
-     240,
-     550
-    ]
-   ]
-  },
-  {
-   "from": "c4",
-   "to": "r4",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q3",
-   "to": "c11",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     240,
-     780
-    ],
-    [
-     240,
-     730
-    ]
-   ]
-  },
-  {
-   "from": "c11",
-   "to": "r11",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q3",
-   "to": "c12",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     240,
-     780
-    ],
-    [
-     240,
-     830
-    ]
-   ]
-  },
-  {
-   "from": "c12",
-   "to": "r12",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q1",
-   "to": "c5",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     925,
-     250
-    ],
-    [
-     925,
-     150
-    ]
-   ]
-  },
-  {
-   "from": "c5",
-   "to": "r5",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q1",
-   "to": "c6",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     925,
-     250
-    ],
-    [
-     925,
-     250
-    ]
-   ]
-  },
-  {
-   "from": "c6",
-   "to": "r6",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q1",
-   "to": "c7",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     925,
-     250
-    ],
-    [
-     925,
-     350
-    ]
-   ]
-  },
-  {
-   "from": "c7",
-   "to": "r7",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q2",
-   "to": "c8",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     925,
-     660
-    ],
-    [
-     925,
-     560
-    ]
-   ]
-  },
-  {
-   "from": "c8",
-   "to": "r8",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q2",
-   "to": "c9",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     925,
-     660
-    ],
-    [
-     925,
-     660
-    ]
-   ]
-  },
-  {
-   "from": "c9",
-   "to": "r9",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "q2",
-   "to": "c10",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     925,
-     660
-    ],
-    [
-     925,
-     760
-    ]
-   ]
-  },
-  {
-   "from": "c10",
-   "to": "r10",
-   "exit": "right",
-   "entry": "left"
-  }
- ]
+ "edges": []
 }

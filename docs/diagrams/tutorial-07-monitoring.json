@@ -1,16 +1,10 @@
 {
- "width": 1440,
- "height": 720,
- "title": "Tutorial 7: monitoring a file pool with Prometheus and Grafana",
+ "title": "Prometheus scrapes the controller; rules and Grafana read from Prometheus",
  "frames": [
   {
    "id": "cluster",
    "type": "cloud",
-   "label": "OpenShift cluster, ROKS eu-de",
-   "x": 40,
-   "y": 160,
-   "w": 1000,
-   "h": 440
+   "label": "OpenShift cluster, ROKS eu-de"
   }
  ],
  "nodes": [
@@ -18,71 +12,67 @@
    "id": "pool",
    "icon": "FileStorage",
    "label": "FileSharePool\nmonitored-pool\nwith 3 PVCs",
-   "x": 100,
-   "y": 380,
-   "new": true,
-   "callout": 1
+   "x": 0,
+   "y": 0,
+   "in": "cluster",
+   "new": true
   },
   {
    "id": "ctl",
    "icon": "Code",
    "label": "Controller pod\nibm-vpc-file-pool-csi-\ncontroller",
-   "x": 400,
-   "y": 380
+   "x": 230,
+   "y": 0,
+   "in": "cluster"
   },
   {
    "id": "prom",
    "icon": "Monitoring",
    "label": "Prometheus\nopenshift-monitoring",
-   "x": 700,
-   "y": 380
+   "x": 460,
+   "y": 0,
+   "in": "cluster"
   },
   {
    "id": "rules",
    "icon": "ACL",
    "label": "PrometheusRules\nvpc-file-pool-csi-critical\nvpc-file-pool-csi-warning",
-   "x": 900,
-   "y": 200,
-   "new": true,
-   "callout": 2
+   "x": 460,
+   "y": 256,
+   "in": "cluster",
+   "new": true
   },
   {
    "id": "graf",
    "icon": "Monitoring",
    "label": "Grafana\nyour own instance",
-   "x": 1200,
-   "y": 380,
-   "new": true,
-   "callout": 3
+   "x": 736,
+   "y": 0,
+   "in": "cluster",
+   "new": true
   }
  ],
  "edges": [
   {
    "from": "ctl",
    "to": "pool",
-   "label": "serves metrics about",
+   "label": "serves\u00a0metrics\u00a0about",
    "exit": "left",
    "entry": "right"
   },
   {
    "from": "prom",
    "to": "ctl",
-   "label": "scrapes :8080/metrics",
+   "label": "scrapes\u00a0:8080/metrics",
    "exit": "left",
    "entry": "right"
   },
   {
    "from": "rules",
    "to": "prom",
-   "label": "evaluated by",
+   "label": "evaluated\u00a0by",
    "exit": "left",
-   "entry": "top",
-   "waypoints": [
-    [
-     724,
-     224
-    ]
-   ]
+   "entry": "left"
   },
   {
    "from": "graf",
@@ -97,6 +87,5 @@
   "1  A pool and three PVCs that produce metrics",
   "2  Example alerting rules for pool capacity and replication",
   "3  Grafana dashboard imported from the JSON on this page"
- ],
- "legend_width": 470
+ ]
 }

@@ -140,7 +140,7 @@ The pool manager supports two share selection strategies: `spread` and `binpack`
 
 **How it works:** When a new PVC is allocated, the manager selects the share with the most free capacity. PVCs are distributed evenly across all shares.
 
-![Spread: nine PVCs are spread evenly over three shares, each 30% used](images/performance-tuning-spread.drawio.svg)
+![Spread: the Pool Manager sends each new PVC to the share with the most free space, so nine PVCs end up evenly over three shares, each 30% used](images/performance-tuning-spread.drawio.svg)
 
 **Pros:**
 - Lower blast radius — if one share fails, only ~1/N of PVCs are affected
@@ -155,7 +155,7 @@ The pool manager supports two share selection strategies: `spread` and `binpack`
 
 **How it works:** When a new PVC is allocated, the manager selects the share with the least free capacity that still fits the request. Shares are filled sequentially.
 
-![Binpack: five PVCs fill Share-1 (90% used), two are on Share-2, and Share-3 is empty](images/performance-tuning-binpack.drawio.svg)
+![Binpack: the Pool Manager sends new PVCs to the fullest share that still fits, so five PVCs fill Share-1 (90% used), two are on Share-2, and Share-3 is empty](images/performance-tuning-binpack.drawio.svg)
 
 **Pros:**
 - Fewer shares in active use — saves VPC quota
