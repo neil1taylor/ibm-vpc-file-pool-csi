@@ -118,8 +118,9 @@ The migration CLI is a kubectl plugin that discovers PVCs on the stock driver an
 
 ### Build from Source
 
+Change to the folder where you cloned the `ibm-vpc-file-pool-csi` repository, then build the plugin:
+
 ```bash
-cd /Users/neiltaylor/Projects/roks_new_file_csi
 go build -o kubectl-migrate ./cmd/migrate/
 ```
 
