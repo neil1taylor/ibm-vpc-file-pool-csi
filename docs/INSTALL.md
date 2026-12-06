@@ -592,7 +592,10 @@ make console-plugin-docker-build
 
 ### Helm
 
+The image tag is the one you built and pushed in Step 1 for the new version:
+
 ```bash
+export NEW_VERSION=<image tag of the new version>
 helm upgrade ibm-vpc-file-pool-csi \
   charts/ibm-vpc-file-pool-csi/ \
   --namespace kube-system \

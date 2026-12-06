@@ -428,6 +428,10 @@ To try another restore point, fail over again from copies that no VM has used.
 ```bash
 dr delete vm -n vms my-vm
 dr delete pvc -n vms --all
+dr delete pod failover-tool -n kube-system
+dr delete clusterrolebinding failover-tool
+dr delete clusterrole failover-tool
+dr delete serviceaccount failover-tool -n kube-system
 sudo umount /mnt/dr      # only if you mounted the share on a host
 ```
 

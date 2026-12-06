@@ -49,7 +49,7 @@ The copy runs in five stages:
 ## Before you begin
 
 - Two clusters, with the driver on both: the **source** (where the VM runs) and the **destination** (the DR cluster). The clusters reach each other over HTTPS. The source cluster needs no NFS route to the destination.
-- A running VM on a pool StorageClass on the source cluster, with the guest agent (`qemu-guest-agent`) running. Without the guest agent, copies are crash consistent.
+- A running VM on a pool StorageClass on the source cluster, with the guest agent (`qemu-guest-agent`) running. Without the guest agent, copies are crash consistent. [Part 1](TUTORIAL-01-POOL-CREATION.md#create-the-vm) shows a VM on pool volumes. This tutorial and Part 13 call it `my-vm`, with the root disk on the PVC `my-vm-rootdisk` and a data disk on `my-vm-datadisk`.
 - `oc`, `helm`, `jq`, `openssl`, `virtctl`, and the repository checkout (for the chart). Use the chart from the same release as the driver image that runs on the destination cluster.
 - The source nodes must be able to reach the receiver's address on the destination cluster. The address is a Route on the destination cluster's ingress, which on ROKS and ROVS is a public address, so the nodes need outbound internet access.
 - cert-manager on the destination cluster. A new ROKS or ROVS cluster has none. Install it once, with a pinned version (see [INSTALL.md](INSTALL.md)):
