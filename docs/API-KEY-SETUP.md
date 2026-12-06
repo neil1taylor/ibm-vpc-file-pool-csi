@@ -286,17 +286,17 @@ The driver calls `secretProvider.GetPrivateRIAASEndpoint()` and uses it if avail
 
 ---
 
-## Security Best Practices
+## Protect the credentials
 
 1. **Pod identity (Trusted Profiles)** uses no static API key, so no key needs rotation and none can leak.
 
-2. **On managed clusters, don't create a separate key** — reuse `storage-secret-store`. Fewer secrets = smaller attack surface.
+2. **On managed clusters the driver reads `storage-secret-store`.** A separate key adds one more secret to protect.
 
-3. **On self-managed clusters, use a Service ID** — never a personal API key. Service IDs can be scoped and revoked independently.
+3. **On self-managed clusters, create the key for a Service ID.** A Service ID holds only the policies assigned to it and can be revoked on its own. A personal API key carries all the access of its owner.
 
 4. **Scope IAM policies tightly** — Editor on VPC Infrastructure is the minimum. If resource-type scoping to `share` is available, use it.
 
-5. **Never log credentials** — the controller MUST never log API keys or tokens. Log the secret name/namespace for debugging, never the contents.
+5. **Keep credentials out of logs.** For debugging, log the secret name and namespace, not its contents.
 
 6. **Restrict secret RBAC** — give only the controller's ServiceAccount `get` access to credential secrets.
 
@@ -330,3 +330,9 @@ roleRef:
 7. **Use private endpoints** — route IAM and VPC API traffic over the IBM private network.
 
 8. **Enable Activity Tracker** — audit all VPC API calls made by the driver's identity.
+
+## Next steps
+
+- [INSTALL.md](INSTALL.md) installs the driver that uses these credentials.
+- [SECURITY.md](SECURITY.md) lists the other hardening steps.
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) explains credential errors.

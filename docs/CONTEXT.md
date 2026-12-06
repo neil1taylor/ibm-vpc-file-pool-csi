@@ -436,3 +436,8 @@ Example: `kubectl backup list --policy nightly`.
 - **Kopia**: The open-source backup program that stores exported backups, encrypted, in a COS bucket. The helper pods run it.
 - **Key Protect**: The IBM Cloud service that holds the root key that wraps the backup key of a COS export.
 - **COS**: IBM Cloud Object Storage: the bucket service that receives exported backups.
+
+## Next steps
+
+- [OVERVIEW.md](OVERVIEW.md) shows how these parts fit together.
+- [START-HERE.md](START-HERE.md) makes a first pool and volume.

@@ -169,7 +169,7 @@ The chart also makes the ClusterRoles `backup-file-reader` and `backup-file-rest
 
 ## PoolBench
 
-The storage performance test service (`docs/specs/2026-10-25-poolbench.md`). Off by default. When on, the chart renders one Deployment (`--mode=poolbench`, the driver image), its own service account, a cluster role, a run role, the collector Service, and the results volume.
+The storage performance test service. Off by default. When on, the chart renders one Deployment (`--mode=poolbench`, the driver image), its own service account, a cluster role, a run role, the collector Service, and the results volume.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -404,3 +404,9 @@ metrics:
     utilizationWarning: 70
     utilizationCritical: 90
 ```
+
+## Next steps
+
+- [INSTALL.md](INSTALL.md) installs the chart with these values.
+- [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md) lists values that changed between releases.
+- [MONITORING.md](MONITORING.md) covers the metrics settings.

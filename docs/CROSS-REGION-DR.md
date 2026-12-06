@@ -1107,3 +1107,9 @@ kubectl failover status --namespace production
 | `storage.ibmcloud.io/original-pool` | Source pool name | Tracks which source pool the data came from |
 
 Table 10. Labels that failover applies
+
+## Next steps
+
+- [Part 6: Replication and failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) sets up replication for plain volumes.
+- [Part 12: Replicating running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) and [Part 13: Failover of running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) cover VMs.
+- [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md) covers backups.

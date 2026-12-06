@@ -2,7 +2,7 @@
 
 Create a virtual machine from the OpenShift Virtualization catalog with its boot disk on a File Pool CSI pool. CDI copies the catalog image onto the pool.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | **Part 15**
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | **Part 15 of 17** | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
 You pick an image and an instance type, and you choose the pool's StorageClass for the boot disk. CDI copies the image onto the pool, and then the VM starts. The driver needs no special image setup. This page takes about 15 minutes. It is a Beta feature (see [FEATURES.md](FEATURES.md), the CDI copy limit feature).
 
@@ -460,7 +460,9 @@ oc delete filesharepool ${POOL_NAME}
 - The boot disk is one raw file, `disk.img`, in the folder of the volume's SubVolume.
 - On ROVS, check the copy pod limit again after an update of the add-on.
 
-## Next
+## Next steps
+
+To remove what this tutorial made, follow [Clean up](#clean-up). Then read:
 
 - [Part 14: Restore a snapshot in the console](TUTORIAL-14-CONSOLE-RESTORE.md)
 - [Part 1: Pool creation, PVCs and KubeVirt VMs](TUTORIAL-01-POOL-CREATION.md) writes a disk image onto a pool by hand.

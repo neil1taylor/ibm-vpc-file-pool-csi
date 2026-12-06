@@ -264,3 +264,9 @@ kubectl logs deploy/ibm-vpc-file-pool-csi-controller -c controller | grep "golde
 ```
 
 If you see `"Native CDI golden image mode active"`, your pool SC is the default and CDI handles everything.
+
+## Next steps
+
+- [Part 5: Golden images](TUTORIAL-05-GOLDEN-IMAGES.md) runs the workflow step by step.
+- [Part 15: Create a VM from the catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) uses the standard OpenShift catalog instead.
+- [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) records why the syncer is hidden.

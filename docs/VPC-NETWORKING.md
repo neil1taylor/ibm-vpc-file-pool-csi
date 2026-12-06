@@ -261,3 +261,8 @@ Before deploying the driver, ensure these VPC resources and configurations exist
 | IAM credentials available (API key or pod identity) | Check `ibm-cloud-credentials` or `storage-secret-store` secret in `kube-system` |
 | `ibm-cloud-provider-data` ConfigMap exists | `kubectl get cm ibm-cloud-provider-data -n kube-system` |
 | File share quota sufficient | `ibmcloud is share-profiles` and account quotas |
+
+## Next steps
+
+- [INSTALL.md](INSTALL.md) installs the driver on the network you planned.
+- [SECURITY.md](SECURITY.md) covers network hardening.

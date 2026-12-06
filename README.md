@@ -60,13 +60,13 @@ The table lists each use case, its status and the release that first had it.
 | Move volumes from another storage class into a pool | Included, Beta | v0.4.0 | Works for a user with only the edit role since this release. |
 | Scheduled backups to a backup pool, with restore points | Included, Experimental | v0.14.0 | Restore and delete from the command line or the console. |
 | A second backup copy in IBM Cloud Object Storage | Included, Experimental | v0.14.0 | Locked bucket; key held in Key Protect. |
-| Browse a backup and restore single files | In progress |  | Spec: [backup-file-restore](docs/specs/2026-10-22-backup-file-restore.md). |
+| Browse a backup and restore single files | Included, Experimental | v0.16.0 | Console file browser and `kubectl backup restore-files`. Part 10 and Part 17 of the tutorials use it. |
 | Copy volumes to another cluster on a schedule | Included, Beta | v0.5.0 | Direct NFS or HTTPS receiver. |
 | Copy running VMs to another cluster, rewind and fail over | Included, Experimental | v0.14.0 | Restore points; `kubectl failover`. Red Hat does not support the method. |
-| Recover from a replication in the console | In progress |  | Issue #44. |
-| Continuous protection of VMs, recovery point of seconds | Agreed, not built |  | Like Zerto or Veeam CDP. Spec: [vm-continuous-data-protection](docs/specs/2026-10-22-vm-continuous-data-protection.md). |
-| Survive the loss of a zone | Agreed, not built |  | Spec: [zone-loss](docs/specs/2026-10-22-zone-loss.md). |
-| Snapshot of a whole pool | Agreed, not built |  | Spec: [pool-snapshots](docs/specs/2026-10-22-pool-snapshots.md). |
+| Recover from a replication in the console | Included, Experimental | v0.16.0 | The Recovery page and the `Failover` resource. |
+| Continuous protection of VMs, recovery point of seconds | Agreed, not built |  | The spec is agreed. Zerto and Veeam CDP are products with a similar aim (an approximate comparison for orientation). |
+| Survive the loss of a zone | Agreed, not built |  | The spec is agreed. |
+| Snapshot of a whole pool | Agreed, not built |  | The spec is agreed. |
 | Metrics and alerts | Included, GA | v0.2.0 | On OpenShift, user workload monitoring must be on ([MONITORING.md](docs/MONITORING.md)). |
 | OpenShift console pages | Included, Beta | v0.12.0 | Pools, volumes, snapshots, replication, backups, monitoring, with help on each card and column. |
 | Group snapshots (`VolumeGroupSnapshot`) | Not active |  | The code exists; nothing acts on it. A VM snapshot already gives one restore point for all its disks. |
@@ -175,6 +175,12 @@ You need Kubernetes 1.28 or later, an IBM Cloud VPC, and `kubectl` and `helm` (v
 
 51. [Read the release history of the IBM VPC File Pool CSI driver](CHANGELOG.md)
 52. [Apply File Pool CSI example manifests with kubectl](examples/README.md)
+
+## Next steps
+
+- Start with [Getting started](docs/START-HERE.md) to make a first pool and volume.
+- [Install the driver](docs/INSTALL.md) on your own cluster and set up its [credentials](docs/API-KEY-SETUP.md).
+- Pick a tutorial from [the tutorial index](docs/TUTORIAL.md).
 
 ## License
 

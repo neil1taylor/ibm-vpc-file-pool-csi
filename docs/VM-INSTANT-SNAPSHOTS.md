@@ -2,7 +2,7 @@
 
 A VM disk snapshot on the File Pool CSI driver takes seconds: QEMU writes new data to an overlay file. This page covers setup, the file chain and restore.
 
-Status: **Experimental.** The measured results are in [Measured behaviour](#measured-behaviour). The build plan is `docs/specs/2026-10-21-instant-vm-snapshots.md`; the limits are in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#instant-vm-disk-snapshots-experimental).
+Status: **Experimental.** The measured results are in [Measured behaviour](#measured-behaviour). The limits are in [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#instant-vm-disk-snapshots-experimental).
 
 ## Terms used in this page
 
@@ -150,3 +150,8 @@ Windows with two disks, and the driver code end to end, have no measured result.
 - **Restore:** a Job converts the snapshot's file, through its backing files, into the new volume's `disk.img`.
 - **Start:** the webhook adds the hook only to a VM whose disks have a chain, and only while the `Sidecar` gate is on. The hook script is in the ConfigMap `ibm-vpc-file-pool-vm-hook` in the VM's namespace; the controller writes it.
 - **Safety:** frozen files are read-only. The Jobs mount only the volume folders they work on, check every backing reference of the chain first (a plain file name, `disk.img` as raw, snapshot files as qcow2, no external data file), and get no API credentials. Anyone who can write to a volume can put files in its folder, so these checks keep such a file from reaching another volume on the share.
+
+## Next steps
+
+- [Part 11: Instant VM snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) runs them step by step.
+- [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) lists the limits.

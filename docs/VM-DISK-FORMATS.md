@@ -136,3 +136,9 @@ The pool manager tracks **logical** (requested) capacity for allocation decision
 
 !!! warning "Sparse file growth"
     As the VM writes data, the sparse file grows toward its logical size. Monitor actual share usage via `NodeGetVolumeStats` or Prometheus metrics to avoid unexpected capacity exhaustion.
+
+## Next steps
+
+- [Part 1: Pool creation](TUTORIAL-01-POOL-CREATION.md) writes a raw disk image onto a pool.
+- [CONSISTENCY-MODEL.md](CONSISTENCY-MODEL.md) explains why VM disks need more than a file copy.
+- [VM-INSTANT-SNAPSHOTS.md](VM-INSTANT-SNAPSHOTS.md) covers snapshots of VM disks.

@@ -2,7 +2,7 @@
 
 Browse a File Pool CSI backup, read one file and restore chosen files to a new PVC or folder, then do the same inside a VM disk without starting the VM.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 10: Backup and Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | **Part 17**
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | **Part 17 of 17**
 
 You look inside a backup, read one file, and get back a file that you deleted, without restoring the whole volume. The page takes about 20 minutes after Part 10 has two restore points. The VM part adds about 15 minutes. File restore is Experimental. See [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#browse-a-backup-and-restore-files) for the full reference.
 
@@ -349,7 +349,9 @@ Never use `--all` on a shared cluster.
 - The disk of a VM is browsed and restored by file system, and the next backup of that disk waits while a session is open.
 - The built-in `admin` role of the namespace has the right with no setup. Others need `backup-file-reader`.
 
-## Next
+## Next steps
+
+To remove what this tutorial made, follow [Clean up](#clean-up). Then read:
 
 - [Part 10: Backup and Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) for the whole-volume restore and the clean up.
 - [Part 9: A COS bucket for backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) to keep backups outside the VPC.

@@ -833,7 +833,9 @@ receivers:
 
 ---
 
-## See Also
+## Next steps
+
+Continue with these pages.
 
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — Metrics-specific troubleshooting (stale metrics, scrape failures)
 - [PERFORMANCE-TUNING.md](PERFORMANCE-TUNING.md) — Capacity planning PromQL queries

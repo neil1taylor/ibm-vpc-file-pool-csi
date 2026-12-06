@@ -1101,7 +1101,7 @@ kubectl logs -n kube-system -l app.kubernetes.io/name=ibm-vpc-file-pool-csi,app.
 
 If you cannot resolve the issue:
 
-1. Collect diagnostics with the script from the repository:
+1. Collect diagnostics with the script from the repository. Run it from the root of a clone (`git clone https://github.com/neil1taylor/ibm-vpc-file-pool-csi.git`):
    ```bash
    bash scripts/collect-diagnostics.sh
    ```
@@ -1114,3 +1114,9 @@ It writes `csi-diagnostics-<time>.txt`. It holds driver versions, pools, volumes
    - Steps to reproduce
 
 See [SUPPORT.md](SUPPORT.md) for where to start.
+
+## Next steps
+
+- [SUPPORT.md](SUPPORT.md) says how to open a support case.
+- [DAY2-OPERATIONS.md](DAY2-OPERATIONS.md) has the daily checks.
+- [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) lists known limits.

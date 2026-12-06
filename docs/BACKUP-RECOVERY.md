@@ -262,7 +262,7 @@ The console can do the same without YAML. Open a snapshot in the IBM VPC File Po
 
 ## Group Snapshots
 
-> **Not active (issue #100).** The driver does not act on `VolumeGroupSnapshot` records: nothing watches them, the hooks in "Application-Consistent Group Snapshot with Hooks" never run, and the CSI group snapshot service is not registered, so Kubernetes' own group snapshot API cannot reach the driver. There is no plan to turn it on. A running VM with several disks does not need it: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)). This page describes the design, not a working feature.
+> **Not active.** The driver does not act on `VolumeGroupSnapshot` records: nothing watches them, the hooks in "Application-Consistent Group Snapshot with Hooks" never run, and the CSI group snapshot service is not registered, so Kubernetes' own group snapshot API cannot reach the driver. There is no plan to turn it on. A running VM with several disks does not need it: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)). This page describes the design, not a working feature.
 
 Coordinated multi-PVC snapshots for applications with related volumes. See [USER-GUIDE.md — Volume Group Snapshots](USER-GUIDE.md#volume-group-snapshots) and [VOLUME-GROUP-SNAPSHOTS.md](VOLUME-GROUP-SNAPSHOTS.md) for design details.
 
@@ -1076,7 +1076,9 @@ See the [DR Failover Procedure](#failover-procedure).
 
 ---
 
-## See Also
+## Next steps
+
+Continue with these pages.
 
 - [CONTEXT.md](CONTEXT.md) — What the words in this guide mean
 - [USER-GUIDE.md](USER-GUIDE.md) — Snapshot and clone usage

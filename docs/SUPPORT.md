@@ -42,6 +42,8 @@ Five commands to run first are in the [Quick Diagnostic Checklist](TROUBLESHOOTI
 
 ## 3. Collect diagnostics for a support case
 
+Run it from the root of a clone of the repository (`git clone https://github.com/neil1taylor/ibm-vpc-file-pool-csi.git`).
+
 ```bash
 bash scripts/collect-diagnostics.sh
 ```
@@ -68,3 +70,8 @@ Say in the issue:
 
 - [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) lists what the driver cannot do.
 - [FEATURES.md](FEATURES.md) shows the maturity of each feature. A feature marked **Experimental** can change, so test it before you rely on it.
+
+## Next steps
+
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) lists errors and fixes.
+- [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) lists what the driver does not do.

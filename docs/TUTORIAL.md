@@ -2,7 +2,7 @@
 
 Pick a File Pool CSI tutorial. Each of the 17 parts has its own setup and cleanup, and Part 1 creates the first pool, PVCs and a VM on NFS-backed storage.
 
-New to the driver? Start with [Getting started](START-HERE.md). The words used here are defined in [CONTEXT.md](CONTEXT.md). Follow the parts in any order after Part 1.
+New to the driver? Start with [Getting started](START-HERE.md). The words used here are defined in [CONTEXT.md](CONTEXT.md). After Part 1, follow the parts in the order shown in [Reading order](#reading-order).
 
 The tutorials run on a ROKS cluster with OpenShift Virtualization turned on.
 
@@ -36,7 +36,7 @@ The tutorials run on a ROKS cluster with OpenShift Virtualization turned on.
 
 ![Part 1 comes first; Parts 2 to 17 follow from it, with Part 3 after Part 2, Part 5 after Part 4, Part 13 after Part 12 and Part 17 after Part 10](images/tutorial-reading-order.drawio.svg)
 
-Parts 2-16 are independent of each other, except that Part 13 follows Part 12. Pick whichever is relevant to your use case.
+Parts 2 to 16 are independent of each other, except that Part 3 follows Part 2, Part 5 follows Part 4, Part 13 follows Part 12 and Part 17 follows Part 10. Pick the parts that match your use case.
 
 ---
 
@@ -51,6 +51,11 @@ Every tutorial assumes:
    ```
 3. **IBM Cloud CLI** with VPC infrastructure plugin (`ibmcloud is`)
 4. **`oc` and `virtctl`** CLI tools installed
+5. **A clone of the repository.** Several parts build a command-line tool (`make build-backup`, `make build-failover`), run a script from `hack/` or `scripts/`, or install from `charts/`. Run those commands from the root of the clone:
+   ```bash
+   git clone https://github.com/neil1taylor/ibm-vpc-file-pool-csi.git
+   cd ibm-vpc-file-pool-csi
+   ```
 
 ---
 
@@ -79,7 +84,9 @@ Tutorials can be run concurrently on the same cluster without interference.
 
 ---
 
-## Quick Links
+## Next steps
+
+After the tutorials, read these pages.
 
 - [Architecture](ARCHITECTURE.md) — system design and component diagram
 - [CRD Spec](CRD-SPEC.md) — all CRD definitions

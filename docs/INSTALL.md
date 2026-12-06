@@ -124,7 +124,7 @@ ibmcloud is security-groups --output json | jq '.[] | select(.name | contains("k
 
 ```bash
 # Clone the repository (skip if you already have it)
-git clone https://github.com/IBM/ibm-vpc-file-pool-csi.git
+git clone https://github.com/neil1taylor/ibm-vpc-file-pool-csi.git
 cd ibm-vpc-file-pool-csi
 
 # Compile the Go source code into a binary
@@ -874,3 +874,11 @@ These flags belong to `browse`, which has its own image. The driver starts it; y
 | `--max-life` | `2h` | End the session after this long, even if in use |
 | `--max-streams` | `8` | Downloads at once |
 | `--termination-log` | `/dev/termination-log` | File that gets the reason the session ended (`idle`, `max-life` or `stopped`) |
+
+## Next steps
+
+To remove the driver, follow [Uninstalling](#uninstalling). Then read:
+
+- [START-HERE.md](START-HERE.md) makes a first pool and volume.
+- [USER-GUIDE.md](USER-GUIDE.md) shows day-to-day use.
+- [API-KEY-SETUP.md](API-KEY-SETUP.md) covers credentials in detail.

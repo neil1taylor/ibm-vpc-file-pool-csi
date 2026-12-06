@@ -133,7 +133,9 @@ Follow the [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md) — it covers pre-flight checks,
 
 ---
 
-## See Also
+## Next steps
+
+Continue with these pages.
 
 - [USER-GUIDE.md](USER-GUIDE.md) — Comprehensive end-user guide
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — Full troubleshooting runbook

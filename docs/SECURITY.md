@@ -173,3 +173,9 @@ image:
 - Rotate IBM Cloud API keys on a regular schedule
 - On managed clusters, the `storage-secret-sidecar` handles key refresh automatically
 - On self-managed clusters, update the Kubernetes Secret and restart the controller pod
+
+## Next steps
+
+- [API-KEY-SETUP.md](API-KEY-SETUP.md) sets up the credentials.
+- [VPC-NETWORKING.md](VPC-NETWORKING.md) covers security groups and the network.
+- [UPGRADE-GUIDE.md](UPGRADE-GUIDE.md) moves to a release with security fixes.

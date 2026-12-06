@@ -500,7 +500,7 @@ Every clone is asynchronous, whatever the volume size. The PVC binds immediately
 
 ## Volume Group Snapshots
 
-> **Not active (issue #100).** The driver does not act on `VolumeGroupSnapshot` records. The hooks never run and there is no plan to turn them on. The examples below do nothing. A running VM with several disks does not need group snapshots: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)).
+> **Not active.** The driver does not act on `VolumeGroupSnapshot` records. The hooks never run and there is no plan to turn them on. The examples below do nothing. A running VM with several disks does not need group snapshots: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)).
 
 Group snapshots coordinate the snapshot of multiple related PVCs in a single operation.
 
@@ -697,9 +697,11 @@ This driver targets IBM Cloud VPC infrastructure specifically (it uses the VPC A
 
 ---
 
-## See Also
+## Next steps
+
+Continue with these pages.
 
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — Comprehensive troubleshooting guide
 - [PERFORMANCE-TUNING.md](PERFORMANCE-TUNING.md) — NFS mount optimization, IOPS planning, benchmarking
-- [CONTRIBUTING.md](../CONTRIBUTING.md) — Developer guide for contributing to the project
-- [examples/](../examples) — Ready-to-use YAML examples for common deployment patterns
+- [CONTRIBUTING.md](https://github.com/neil1taylor/ibm-vpc-file-pool-csi/blob/main/CONTRIBUTING.md) — Developer guide for contributing to the project
+- [examples/](https://github.com/neil1taylor/ibm-vpc-file-pool-csi/tree/main/examples) — Ready-to-use YAML examples for common deployment patterns

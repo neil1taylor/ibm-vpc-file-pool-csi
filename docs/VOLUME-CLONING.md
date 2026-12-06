@@ -879,3 +879,9 @@ There are no clone-specific StorageClass parameters. Earlier versions had a sync
 5. **No progress visibility in PVC status.** Kubernetes PVC status does not expose driver-specific clone progress. Users must inspect the SubVolume CR directly (`kubectl get subvolumes`) to see `cloneProgress`.
 
 6. **Clone of a clone is supported** but not optimized. The second clone copies all data from the first clone -- there is no chain or deduplication.
+
+## Next steps
+
+- [Part 2: Snapshots and clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) makes a clone step by step.
+- [CONSISTENCY-MODEL.md](CONSISTENCY-MODEL.md) states what a clone guarantees.
+- [USER-GUIDE.md](USER-GUIDE.md) shows day-to-day use.

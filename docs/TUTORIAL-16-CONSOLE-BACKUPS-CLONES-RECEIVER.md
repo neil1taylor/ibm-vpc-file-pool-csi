@@ -2,7 +2,7 @@
 
 Use the OpenShift console to back up a File Pool CSI volume on a schedule, restore and delete its backups, clone a volume and set up a replication receiver.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 10: Backup and Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 14: Restore a Snapshot in the Console](TUTORIAL-14-CONSOLE-RESTORE.md) | **Part 16**
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | **Part 16 of 17** | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
 This page does three jobs in the console with no YAML. Steps 1 to 5 back up a volume on a schedule, restore it and delete its backups. Step 6 clones a volume to a new PVC. Steps 7 to 9 set up a replication receiver: paste its token and certificate, let the console make the Secrets, and check the connection. Backups are Experimental ([BACKUP-RECOVERY.md](BACKUP-RECOVERY.md)). Steps 1 to 6 take about 35 minutes, most of it waiting for the second backup. Steps 7 to 9 need a second cluster.
 
@@ -537,7 +537,9 @@ Deleting a pool deletes its VPC shares and everything on them, including backups
 - **Clone to new PVC** copies a volume to a new claim in the same namespace.
 - The replication form makes the receiver Secrets, checks the connection, and shows the receiver's state on the list and the policy page. The delete box removes the Secrets that the setup made.
 
-## Next
+## Next steps
+
+To remove what this tutorial made, follow [Clean up](#clean-up). Then read:
 
 - [Part 10: Backup and restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) does the same with `kubectl backup`.
 - [Part 9: A COS bucket for backups](TUTORIAL-09-COS-BACKUP-BUCKET.md)

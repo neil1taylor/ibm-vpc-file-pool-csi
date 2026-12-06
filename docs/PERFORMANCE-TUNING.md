@@ -71,15 +71,15 @@ IBM VPC File Storage supports NFSv4.1 natively. Do not use NFSv3 — it lacks th
 
 ### Encryption in Transit
 
-IBM VPC File Storage supports NFS over TLS (encryption in transit). Enable it in the pool spec or mount options:
+IBM documents encryption in transit for VPC file shares: IPsec for zonal shares and TLS for regional shares, set up on the compute host. The driver mounts every share with these options, so its NFS traffic is not encrypted:
 
 ```yaml
 mountOptions:
   - nfsvers=4.1
-  - sec=sys          # The driver's mount option; NFS traffic is not encrypted in transit
+  - sec=sys
 ```
 
-The driver does not encrypt NFS traffic in transit. IBM states that encryption in transit can affect performance and that workloads with synchronous writes can see a substantial impact, and that the impact is found by benchmarking with and without it ([IBM, Encryption in transit](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit)).
+Setting `spec.encryptionInTransit: true` on a pool only creates the mount target with `transit_encryption` set to `user_managed`. It does not change the mount options or set up encryption on the node. IBM states that encryption in transit can affect performance and that workloads with synchronous writes can see a substantial impact, and that the impact is found by benchmarking with and without it ([IBM, Encryption in transit](https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit)).
 
 ---
 
@@ -591,3 +591,8 @@ kubectl logs fio-sequential --follow
 kubectl delete pod fio-sequential fio-random
 kubectl delete pvc bench-pvc
 ```
+
+## Next steps
+
+- [CAPACITY-PLANNING.md](CAPACITY-PLANNING.md) sizes pools and shares.
+- [MONITORING.md](MONITORING.md) shows the metrics to watch.

@@ -415,7 +415,7 @@ kubectl debug node/<node-name> -it --image=busybox -- sh -c \
 
 ## Log Collection for Support
 
-Collect diagnostics before you open a support ticket:
+Collect diagnostics before you open a support ticket. Run it from the root of a clone of the repository (`git clone https://github.com/neil1taylor/ibm-vpc-file-pool-csi.git`).
 
 ```bash
 bash scripts/collect-diagnostics.sh
@@ -425,7 +425,9 @@ The script writes `csi-diagnostics-<time>.txt` in the current directory. It hold
 
 ---
 
-## See Also
+## Next steps
+
+Continue with these pages.
 
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — Detailed troubleshooting for specific error conditions
 - [MONITORING.md](MONITORING.md) — Prometheus metrics, alerting rules, and dashboards

@@ -55,7 +55,7 @@ Where the KubeVirt `Sidecar` feature gate is on, a VM disk snapshot is instant i
 
 ## Volume Group Snapshots
 
-**What:** Volume group snapshots (`VolumeGroupSnapshot`) are **not active**. The code and the record type exist, but nothing watches a `VolumeGroupSnapshot`, the hooks never run, and the CSI group snapshot service is not registered, so Kubernetes' group snapshot API cannot reach the driver. There is no plan to turn it on (issue #100). The console does not show them.
+**What:** Volume group snapshots (`VolumeGroupSnapshot`) are **not active**. The code and the record type exist, but nothing watches a `VolumeGroupSnapshot`, the hooks never run, and the CSI group snapshot service is not registered, so Kubernetes' group snapshot API cannot reach the driver. There is no plan to turn it on. The console does not show them.
 
 **Not needed for VMs:** a snapshot of a running VM with several disks already shows one restore point (see "Snapshots and Clones"). KubeVirt does not use group snapshots.
 
@@ -74,9 +74,9 @@ The notes in the rest of this section describe the design, not a working feature
 
 **Workaround:** For applications requiring point-in-time consistency across volumes, quiesce writes at the application level before triggering the group snapshot.
 
-**Not working on ROVS 4.21:** nothing calls these RPCs. The chart runs `csi-snapshotter` without group snapshots turned on, and that sidecar only knows the upstream `groupsnapshot.storage.k8s.io` API. OpenShift has its own `groupsnapshot.storage.openshift.io` API, and only on clusters with a non-default feature set. See GitHub issue #14.
+**Not working on ROVS 4.21:** nothing calls these RPCs. The chart runs `csi-snapshotter` without group snapshots turned on, and that sidecar only knows the upstream `groupsnapshot.storage.k8s.io` API. OpenShift has its own `groupsnapshot.storage.openshift.io` API, and only on clusters with a non-default feature set.
 
-**Roadmap:** None. The code stays, and there is no plan to turn it on (issue #100).
+**Roadmap:** None. The code stays, and there is no plan to turn it on.
 
 ## Cross-Region Replication and Disaster Recovery
 
@@ -289,3 +289,9 @@ The driver runs in `kube-system`, which OpenShift's platform monitoring does not
 - A backup of a volume that is not a VM disk is a file copy. It is as consistent as the files are.
 - Backups are in the same VPC as the data, and are not encrypted or locked beyond what the file share does. Export to a COS bucket with a lock (`spec.export`) is built. Export and restore into the same cluster were proved against real IBM Cloud in stage 18 of the release test. Not yet proved: the emergency-key restore and a restore in the other (DR) cluster.
 - A restore needs the snapshot pool to be ready, and waits while a copy is being written to the backup of that volume.
+
+## Next steps
+
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) helps when a limit causes a failure.
+- [FAQ.md](FAQ.md) answers common questions.
+- [SUPPORT.md](SUPPORT.md) says how to get help.

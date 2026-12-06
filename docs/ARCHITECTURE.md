@@ -404,3 +404,9 @@ The controller ServiceAccount needs:
 | SubVolume CR accidentally deleted | Allocation tracking lost for that PVC | Data still on share; operator can recreate CR from share contents |
 | FileSharePool CR deleted | Pool manager stops reconciling | Don't delete it; use finalizers to prevent accidental deletion |
 | Disk full on a share | Writes fail for all PVCs on that share | Monitoring alerts; auto-expand or manual expand |
+
+## Next steps
+
+- [OVERVIEW.md](OVERVIEW.md) explains how the driver works in plain steps.
+- [CRD-SPEC.md](CRD-SPEC.md) defines each custom resource.
+- [CONSISTENCY-MODEL.md](CONSISTENCY-MODEL.md) states what the copies guarantee.

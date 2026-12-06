@@ -419,10 +419,12 @@ spec:
 
 ---
 
-## See Also
+## Next steps
+
+Continue with these pages.
 
 - [PERFORMANCE-TUNING.md](PERFORMANCE-TUNING.md) — NFS tuning, IOPS planning, benchmarking
 - [USER-GUIDE.md](USER-GUIDE.md) — Pool creation and management
 - [MONITORING.md](MONITORING.md) — Capacity metrics and alerting
 - [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) — VPC quota and platform constraints
-- [examples/](../examples) — Ready-to-use pool configurations
+- [examples/](https://github.com/neil1taylor/ibm-vpc-file-pool-csi/tree/main/examples) — Ready-to-use pool configurations
