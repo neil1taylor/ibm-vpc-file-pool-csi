@@ -2,7 +2,7 @@
 
 Take snapshots, restore from them and clone volumes with the File Pool CSI driver. Every clone is asynchronous: a Job copies the data in the background.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | **Part 2** | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md)
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | **Part 2 of 17** | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
 The examples run on a ROKS cluster in eu-de with OpenShift Virtualization turned on. They use the zone `eu-de-1`.
 
@@ -272,7 +272,7 @@ EOF
 **What this does:**
 - Creates a VolumeSnapshot named `test-data-snap` targeting the `test-data` PVC
 - The `ibm-vpc-file-pool` VolumeSnapshotClass tells the CSI external-snapshotter sidecar to call the pool driver's `CreateSnapshot` RPC
-- A Kubernetes Job in the driver's namespace copies the SubVolume's directory into a snapshot path (e.g., `/pvcs/.snapshots/snap-snapshot-xxx`) on the same VPC file share. The copy is not instant (36 seconds for this small volume in a lab run)
+- A Kubernetes Job in the driver's namespace copies the SubVolume's directory into a snapshot path (e.g., `/pvcs/.snapshots/snap-snapshot-xxx`) on the same VPC file share. The copy is not instant (36 seconds for this small volume in one test run)
 - The driver creates a `Snapshot` CR (kind: Snapshot, apiVersion: storage.ibmcloud.io/v1alpha1) that tracks the snapshot on disk
 
 > **Consistency:** A snapshot of a volume that a pod is writing to is not one point in time, because files can change while the copy runs. Here no pod uses the volume, so the copy is consistent. For a disk of a running VM, the snapshot is a QEMU copy (or an instant snapshot where the KubeVirt `Sidecar` feature gate is on). See [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#snapshots-and-clones) and [VM-INSTANT-SNAPSHOTS.md](VM-INSTANT-SNAPSHOTS.md).

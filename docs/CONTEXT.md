@@ -208,7 +208,7 @@ Example: a backup of a volume that holds a log folder.
 
 A **guest freeze** is a request through the VM's guest agent. The guest writes its pending data and holds new writes for a moment. The driver freezes a guest for the QEMU copy, and the guest thaws by itself after 30 seconds at most. OpenShift does its own freeze when you take a VM snapshot from the console. For an instant snapshot, the driver then does not freeze again.
 
-Example: a freeze of 0.15 seconds was measured in a lab test.
+Example: a freeze of 0.15 seconds was measured in one test.
 
 ---
 
@@ -436,3 +436,8 @@ Example: `kubectl backup list --policy nightly`.
 - **Kopia**: The open-source backup program that stores exported backups, encrypted, in a COS bucket. The helper pods run it.
 - **Key Protect**: The IBM Cloud service that holds the root key that wraps the backup key of a COS export.
 - **COS**: IBM Cloud Object Storage: the bucket service that receives exported backups.
+
+## Next steps
+
+- [OVERVIEW.md](OVERVIEW.md) shows how these parts fit together.
+- [START-HERE.md](START-HERE.md) makes a first pool and volume.

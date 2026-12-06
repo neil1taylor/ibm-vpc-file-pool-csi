@@ -2,7 +2,7 @@
 
 Start a replicated VM on the destination cluster from its newest restore point or from an earlier one, using the failover tool or the Failover resource.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | **Part 13**
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | **Part 13 of 17** | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
 **Time:** about 30 minutes, plus the time to copy a disk if you rewind.
 
@@ -51,12 +51,25 @@ By the end of this tutorial you will have:
 - The failover tool, built for Linux x86 (the failover pod and most hosts):
 
 ```bash
+# run from the root of your clone of the repository (see the tutorial index)
 make build-failover        # makes bin/kubectl-failover; set GOOS=linux GOARCH=amd64 on another system
 ```
 
 For a host, copy it to `/usr/local/bin/` and check `kubectl failover version`.
 
-The failover pod needs a service account with these rights and a pod that mounts the receiver volume. Any image with a shell works; the driver image does:
+Set the names from Part 12. The shell functions `src` and `dr` run `oc` against the source and the destination cluster. Define them again in every new shell:
+
+```bash
+export SRC_KUBECONFIG=~/.kube/source-config
+export DR_KUBECONFIG=~/.kube/dr-config
+export NS=vms
+export VM=my-vm
+export DR_POOL=dr-vm-pool
+src() { oc --kubeconfig "${SRC_KUBECONFIG}" "$@"; }
+dr() { oc --kubeconfig "${DR_KUBECONFIG}" "$@"; }
+```
+
+The failover pod needs a service account with these rights and a pod that mounts the receiver volume. Any image with a shell works. The driver image does: use the repository and tag that the driver runs with on this cluster (the chart values `image.repository` and `image.tag`).
 
 ```bash
 cat <<EOF | dr apply -f -
@@ -87,7 +100,7 @@ spec:
   securityContext: {runAsUser: 107, runAsGroup: 107, runAsNonRoot: true, seccompProfile: {type: RuntimeDefault}}
   containers:
     - name: tool
-      image: de.icr.io/ibm-vpc-file-pool-csi/driver:<your image tag>
+      image: de.icr.io/ibm-vpc-file-pool-csi/driver:<driver image tag>
       command: ["sleep", "infinity"]
       securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: ["ALL"]}}
       volumeMounts: [{name: data, mountPath: /data}]
@@ -105,20 +118,12 @@ failover version
 
 In the rest of this page, `failover <args>` is the pod way. On a host, read `kubectl failover <args>` instead, and add `--kubeconfig ${DR_KUBECONFIG}` to `execute` and `status`. Delete the pod, the ClusterRole and the binding when the failover is done.
 
-Set the names from Part 12:
-
-```bash
-export DR_KUBECONFIG=~/.kube/dr-config
-export DR_POOL=dr-vm-pool
-dr() { oc --kubeconfig "${DR_KUBECONFIG}" "$@"; }
-```
-
 ## Step 1: Stop replication (only if the source still runs)
 
 If the source cluster is alive, pause the policy, so no copy arrives while you fail over:
 
 ```bash
-oc --kubeconfig ${SRC_KUBECONFIG:-~/.kube/source-config} annotate replicationpolicy vm-to-dr storage.ibmcloud.io/paused=true
+src annotate replicationpolicy vm-to-dr storage.ibmcloud.io/paused=true
 ```
 
 If the source cluster is lost, skip this step.
@@ -135,7 +140,7 @@ export RECV_SUB=$(dr get subvolume ${RECV_PV} -o jsonpath='{.spec.subPath}')
 echo "${DR_IP} export='${DR_EXPORT}' receiver folder=${RECV_SUB}"
 ```
 
-The first `echo` prints, for example: `10.251.0.18 export='/87ed0356_0c3e_4d81_bf77_fa644b6a49d5' receiver folder=/pvcs/pvc-44f85e63-d860-4157-9edf-65268a2a5f2d`.
+The first `echo` prints, for example: `<share IP> export='/<share export path>' receiver folder=/pvcs/pvc-<uuid>`.
 
 **In the failover pod,** the receiver volume is mounted at `/data`, so the replicated folders are in `/data/repl/pvcs`:
 
@@ -171,11 +176,11 @@ SubVolumes:      2
 RPO (max age):   21m11s
 
 SUBVOLUME                                 PVC             NAMESPACE  SIZE (GiB)  LAST SYNC   POLICY
-pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708  my-vm-rootdisk  tutf-vms   20          21m11s ago  tutf-vm-to-dr
-pvc-becf191e-0669-45da-b29f-c08d8708ad8b  my-vm-datadisk  tutf-vms   2           21m11s ago  tutf-vm-to-dr
+pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708  my-vm-rootdisk  vms   20          21m11s ago  vm-to-dr
+pvc-becf191e-0669-45da-b29f-c08d8708ad8b  my-vm-datadisk  vms   2           21m11s ago  vm-to-dr
 
 Running VM disks
-  VM tutf-vms/my-vm shows the restore point <date>T11:21:45Z
+  VM vms/my-vm shows the restore point <date>T11:21:45Z
     pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708: in place
     pvc-becf191e-0669-45da-b29f-c08d8708ad8b: in place
 
@@ -194,7 +199,7 @@ failover plan --nfs-mount-path ${FAILOVER_PATH} --list-restore-points
 The output shows the restore points that all disks of the VM can show:
 
 ```
-VM tutf-vms/my-vm
+VM vms/my-vm
   <date>T11:21:45Z
   <date>T11:06:15Z
 ```
@@ -206,7 +211,7 @@ export RESTORE_POINT=<one of the listed restore points>
 failover plan --nfs-mount-path ${FAILOVER_PATH} --rewind-to ${RESTORE_POINT}
 ```
 
-**Expected:** the plan now says `VM tutf-vms/my-vm shows the restore point` followed by that restore point and, for each disk, `rewind (copies the whole disk into a new folder)`. The RPO grows to the age of that restore point. The tool uses the newest restore point at or before `--rewind-to`.
+**Expected:** the plan now says `VM vms/my-vm shows the restore point` followed by that restore point and, for each disk, `rewind (copies the whole disk into a new folder)`. The RPO grows to the age of that restore point. The tool uses the newest restore point at or before `--rewind-to`.
 
 ### Or use the Failover resource and the console
 
@@ -242,7 +247,7 @@ status:
     restorePoints:
     - "<date>T08:32:15Z"
     - "<date>T08:17:15Z"
-    name: tutf-vms/my-vm
+    name: vms/my-vm
   volumes: [one entry for each disk, with its PVC name, namespace, size and subPath]
 ```
 
@@ -320,16 +325,16 @@ failover status
 
 ```
 [dry-run] Would create SubVolume pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708
-[dry-run] Would create PV dr-pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708 (nfs://10.251.0.18/87ed0356_.../repl/pvcs/pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708, mount options nfsvers=4.1,soft,timeo=600,retrans=3,sec=sys)
-[dry-run] Would create PVC tutf-vms/my-vm-rootdisk (bound to dr-pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708)
+[dry-run] Would create PV dr-pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708 (nfs://<share IP>/<share export path>/repl/pvcs/pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708, mount options nfsvers=4.1,soft,timeo=600,retrans=3,sec=sys)
+[dry-run] Would create PVC vms/my-vm-rootdisk (bound to dr-pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708)
 ...
 Created SubVolume pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708
 Created PV dr-pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708
-Created PVC tutf-vms/my-vm-rootdisk
+Created PVC vms/my-vm-rootdisk
 ...
 SUBVOLUME                                 PVC             NAMESPACE  PVC PHASE  POLICY
-pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708  my-vm-rootdisk  tutf-vms   Bound      tutf-vm-to-dr
-pvc-becf191e-0669-45da-b29f-c08d8708ad8b  my-vm-datadisk  tutf-vms   Bound      tutf-vm-to-dr
+pvc-7361d4f2-3a72-4eb3-911e-1afe41ce8708  my-vm-rootdisk  vms   Bound      vm-to-dr
+pvc-becf191e-0669-45da-b29f-c08d8708ad8b  my-vm-datadisk  vms   Bound      vm-to-dr
 ```
 
 The PVs carry the pool's NFS mount options, including `sec=sys`, and the PVCs name no StorageClass, so the cluster default class does not apply. Check: `dr get pv dr-pvc-<uuid> -o jsonpath='{.spec.mountOptions}'`. **Expected:** `["nfsvers=4.1","soft","timeo=600","retrans=3","sec=sys"]`.
@@ -352,10 +357,56 @@ Apply the current SubVolume CRD (`config/crd`) first: older ones refuse the `.re
 
 ## Step 6: Start the VM
 
-Apply the VM definition on the DR cluster. Keep these in version control, or export them from the source cluster while it is alive. Remove `status`, `metadata.uid`, `metadata.resourceVersion` and the `macAddress` of the interface, and set `spec.runStrategy` to `Halted`, so the VM does not start before you say so. Every volume must name the PVC that you made in Step 5.
+The failover tool makes the volumes. It does not make the VM, so you apply the VM definition yourself on the DR cluster. Keep VM definitions in version control, or export them from the source cluster while it is alive with `src get vm -n ${NS} ${VM} -o yaml`. An exported definition needs these changes: remove `status`, `metadata.uid`, `metadata.resourceVersion` and the `macAddress` of the interface, and set `spec.runStrategy` to `Halted`, so the VM does not start before you say so. Every volume must name the PVC that you made in Step 5.
+
+This definition matches the VM of this series: `my-vm` in the namespace `vms`, with the root disk on the PVC `my-vm-rootdisk` and the data disk on `my-vm-datadisk`. It is the VM of [Part 1](TUTORIAL-01-POOL-CREATION.md#create-the-vm) with these names. Save it as `my-vm.yaml`. Replace `<cloud-init user data>` with the cloud-init data the VM had on the source cluster:
+
+```yaml
+apiVersion: kubevirt.io/v1
+kind: VirtualMachine
+metadata:
+  name: my-vm
+  namespace: vms
+spec:
+  instancetype:
+    kind: virtualmachineclusterinstancetype
+    name: u1.medium
+  preference:
+    kind: virtualmachineclusterpreference
+    name: centos.stream9
+  runStrategy: Halted
+  template:
+    spec:
+      domain:
+        devices:
+          disks:
+            - name: rootdisk
+              bootOrder: 1
+            - name: datadisk
+              serial: DATA0001
+          interfaces:
+            - masquerade: {}
+              name: default
+      networks:
+        - name: default
+          pod: {}
+      volumes:
+        - persistentVolumeClaim:
+            claimName: my-vm-rootdisk
+          name: rootdisk
+        - persistentVolumeClaim:
+            claimName: my-vm-datadisk
+          name: datadisk
+        - cloudInitNoCloud:
+            userData: |
+              <cloud-init user data>
+          name: cloudinitdisk
+```
+
+Apply it and start the VM:
 
 ```bash
-dr apply -n vms -f my-vm.yaml
+dr apply -f my-vm.yaml
 virtctl start my-vm -n vms --kubeconfig ${DR_KUBECONFIG}
 dr get vmi -n vms -w
 ```
@@ -377,6 +428,10 @@ To try another restore point, fail over again from copies that no VM has used.
 ```bash
 dr delete vm -n vms my-vm
 dr delete pvc -n vms --all
+dr delete pod failover-tool -n kube-system
+dr delete clusterrolebinding failover-tool
+dr delete clusterrole failover-tool
+dr delete serviceaccount failover-tool -n kube-system
 sudo umount /mnt/dr      # only if you mounted the share on a host
 ```
 

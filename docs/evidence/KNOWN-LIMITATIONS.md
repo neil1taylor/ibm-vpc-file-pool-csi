@@ -13,3 +13,6 @@ The page text is unchanged; only the diagram block was added. Statements on the 
 - **Source (IBM):** Encryption in transit, https://cloud.ibm.com/docs/vpc?topic=vpc-file-storage-vpc-eit ; Mount Helper, https://cloud.ibm.com/docs/vpc?topic=vpc-fs-mount-helper-utility (its supported-OS table lists RHCOS 4.1 and newer).
 - **Replaces:** earlier text that said NFS used Kerberos (`sec=krb5p`) and, elsewhere, that IPsec is unsupported on bare metal and RHCOS. Neither statement matches the code or the IBM pages read.
 - **Gap:** the meaning of `user_managed` is not stated on the IBM pages read; Mount Helper was not run on a ROKS or ROVS worker with this driver's mounts. The Go comment on the CRD type (`api/v1alpha1/filesharepool_types.go`) still says Kerberos; it is code and was not changed here. The "20-30%" throughput figure was removed from the docs as unsourced.
+
+## Readability pass, 6 December 2026
+- "Cross-Zone Node Failover" said accessor zones create mount targets in several zones. The code (`pkg/pool/reconciler.go`, `ensureAccessorMountTargets`) records the home-zone mount target address for each accessor zone and creates no other mount target. The page now says so.

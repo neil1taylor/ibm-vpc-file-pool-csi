@@ -139,7 +139,7 @@ Two pools must not send golden images to the same namespace. The names collide. 
 
 When you delete a pool, the driver first deletes its golden DataVolumes, PVCs and Templates in its target namespaces, and its DataSources. The syncer skips pools that are being deleted.
 
-> **Note:** Creating a VM from the console catalog (InstanceTypes tab) with its boot disk on the pool is being tested. It is not yet verified.
+> **Note:** [Part 15](TUTORIAL-15-VM-FROM-THE-CATALOG.md) creates a VM from the console catalog (InstanceTypes tab) with its boot disk on the pool, without the golden image syncer.
 
 ### Verification
 
@@ -264,3 +264,9 @@ kubectl logs deploy/ibm-vpc-file-pool-csi-controller -c controller | grep "golde
 ```
 
 If you see `"Native CDI golden image mode active"`, your pool SC is the default and CDI handles everything.
+
+## Next steps
+
+- [Part 5: Golden images](TUTORIAL-05-GOLDEN-IMAGES.md) runs the workflow step by step.
+- [Part 15: Create a VM from the catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) uses the standard OpenShift catalog instead.
+- [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) records why the syncer is hidden.

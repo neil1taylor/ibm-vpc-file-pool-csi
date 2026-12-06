@@ -8,3 +8,6 @@ Changes made:
 - "should be" statements in the checklist became statements; "see below" and "below" were replaced by names; "never below 15 MB/s" became "never under 15 MB/s".
 
 Not verified: the `kubectl` examples were not re-run in this pass.
+
+## Readability pass, 6 December 2026
+- Issue and pull request numbers removed from the text. They stay in the repository history and CHANGELOG.

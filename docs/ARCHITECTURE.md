@@ -8,6 +8,16 @@ For the meaning of project words such as pool, share, SubVolume and restore poin
 
 ![The workload pod, the CSI Node Agent, the CSI Controller with its Pool Manager and IBM VPC Client, the VPC API and the VPC file shares](images/architecture-system-overview.drawio.svg)
 
+## Terms used in this page
+
+- **Pool** (`FileSharePool`): a group of IBM Cloud VPC file shares that the driver manages. Each volume is a folder on one of the shares.
+- **Share**: an IBM Cloud VPC file share, an NFS file system that you pay for by size.
+- **Mount target**: the NFS address of a share inside your VPC. Nodes mount the share through it.
+- **SubVolume**: the driver's record of one PVC. It names the share, the folder and the size.
+- **CSI**: Container Storage Interface, the Kubernetes standard that storage drivers follow.
+- **Pool Manager**: the part of the controller that decides which share holds each volume.
+- **Node Agent**: the program on each worker node that mounts the share and bind-mounts a volume's folder into a pod.
+
 ## Request-path components
 
 ### 1. CSI Controller (Deployment)
@@ -404,3 +414,9 @@ The controller ServiceAccount needs:
 | SubVolume CR accidentally deleted | Allocation tracking lost for that PVC | Data still on share; operator can recreate CR from share contents |
 | FileSharePool CR deleted | Pool manager stops reconciling | Don't delete it; use finalizers to prevent accidental deletion |
 | Disk full on a share | Writes fail for all PVCs on that share | Monitoring alerts; auto-expand or manual expand |
+
+## Next steps
+
+- [OVERVIEW.md](OVERVIEW.md) explains how the driver works in plain steps.
+- [CRD-SPEC.md](CRD-SPEC.md) defines each custom resource.
+- [CONSISTENCY-MODEL.md](CONSISTENCY-MODEL.md) states what the copies guarantee.

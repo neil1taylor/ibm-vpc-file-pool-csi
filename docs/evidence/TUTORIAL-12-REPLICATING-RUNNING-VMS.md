@@ -14,3 +14,7 @@ Not verified:
 - The "Live migration cancels the copy" and "hot-plugged disk is skipped" list has no run on this page; source is CROSS-REGION-DR.md.
 
 Diagram `images/tutorial-12-vm-copy.drawio.svg` (layout `diagrams/tutorial-12-vm-copy.json`) replaces the earlier hand-drawn file of the same name. Names `vm-to-dr`, `repl-destination-data`, `dr-vm-pool`, `my-vm` appear in Steps 1 to 3.
+
+## Readability pass, 6 December 2026
+- "20 MB/s by default" in "How a copy works" contradicted the default adaptive speed (starts at 15 MB/s) in Step 3. The page now states both. The 17 minutes for 20 GB applies to a fixed 20 MB/s; the measured first copy took 11 minutes with the adaptive speed.
+- Lab object names in captured output replaced by the names the commands use.

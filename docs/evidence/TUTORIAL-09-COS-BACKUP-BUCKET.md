@@ -20,3 +20,6 @@ Not verified:
 - The export Job working with the CBR rule on is stated as a check to run; the pod-call rows show the direct endpoint works.
 
 Diagram `images/tutorial-09-cos-bucket.drawio.svg` (layout `diagrams/tutorial-09-cos-bucket.json`) replaces the earlier hand-drawn file of the same name. Names `backup-bucket-allowed`, `PoolCsiBackupWriter`, Export Job, admin addresses and cluster VPC all appear in Steps 3 to 6. The Export Job uses the KubernetesJob icon and the bucket the CloudObjectStorage icon.
+
+## Readability pass, 6 December 2026
+- The lab resource group and network zone names are replaced by placeholders.

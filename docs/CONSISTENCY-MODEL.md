@@ -10,6 +10,16 @@ What the IBM VPC File Pool CSI Driver does and does not guarantee about data con
 
 ---
 
+## Terms used in this page
+
+- **File-level consistency**: each file in a copy is whole and unchanged by the copy, but different files may come from different moments.
+- **Crash consistent**: a copy that looks like the disk after a power loss.
+- **Application consistent**: a copy taken while the application had stopped writing, so all its files belong to one moment.
+- **Quiesce hook**: a command or HTTP call that tells an application to pause writes before a copy and resume them after it.
+- **Close-to-open consistency**: the NFS rule that a client sees the writes of another client only after the writer closes the file and the reader opens it.
+- **Restore point**: the time of one consistent copy of all the disks of a VM. [CONTEXT.md](CONTEXT.md) defines it.
+
+
 ## Why cp -a, Not COW
 
 Every data-copy operation in this driver -- snapshots (Phase 4a), clones (Phase 4b), group snapshots (Phase 4c), and DR replication (Phase 4d) -- ultimately reduces to a recursive file copy (`cp -a` or `rsync`). This is not a design choice we made lightly. It is the only option.
@@ -100,7 +110,7 @@ If the application freezes writes before the copy and thaws after, all data is c
 4. Waiting for the copy to complete.
 5. Resuming writes (thaw).
 
-**Applies to:** Group snapshots (Phase 4c) with configured `preSnapshotHooks` and `postSnapshotHooks`. DR replication (Phase 4d) with configured `quiesceHooks`.
+**Applies to:** DR replication (Phase 4d) with configured `preSyncHooks` and `postSyncHooks`. Group snapshots (Phase 4c) were designed to use `preSnapshotHooks` and `postSnapshotHooks`, but group snapshots are not active, so those hooks never run (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)).
 
 **Cost:** Application downtime (I/O pause) equal to the copy duration.
 
@@ -114,15 +124,14 @@ If the application freezes writes before the copy and thaws after, all data is c
 |---------|:----------:|:----------:|:-----:|:----------------:|
 | Snapshot (Phase 4a) | Yes | No | No | N/A |
 | Clone (Phase 4b, always async) | Yes | No | No | N/A |
-| Group Snapshot (Phase 4c) | Yes (per member) | No (across members) | No | Yes (with hooks) |
+| Group Snapshot (Phase 4c), not active | Not applicable | Not applicable | Not applicable | Not applicable |
 | DR Replication (Phase 4d+5) | Yes | No | No | Yes (with hooks) |
 
 These notes explain the matrix:
 
 - **Snapshot and Clone** do not support quiesce hooks. The application must be manually quiesced before triggering these operations if consistency is required.
-- **Group Snapshot** supports quiesce hooks via `preSnapshotHooks` and `postSnapshotHooks` in the VolumeGroupSnapshot spec. Hooks support `exec` (pod command) and `http` (webhook callback) types. This is one of the built-in paths to application-consistent multi-PVC snapshots.
+- **Group Snapshot** is not active: the driver does not act on a `VolumeGroupSnapshot`, so its `preSnapshotHooks` and `postSnapshotHooks` never run. The design is in [VOLUME-GROUP-SNAPSHOTS.md](VOLUME-GROUP-SNAPSHOTS.md).
 - **DR Replication** supports quiesce hooks via `preSyncHooks` and `postSyncHooks` in the ReplicationPolicy spec. Pre-sync hooks execute before each replication cycle (abort on failure); post-sync hooks execute after successful sync (log-only on failure). Combined with incremental rsync (`SyncDir`), this provides efficient application-consistent cross-region replication.
-- For group snapshots without hooks, the inconsistency window equals the time from the first member copy starting to the last member copy completing. This window is tracked in `status.inconsistencyWindowSeconds`.
 
 ---
 
@@ -220,7 +229,7 @@ This is the single most impactful improvement IBM could make. It would eliminate
 
 ### Application Quiesce Hooks
 
-Implemented for group snapshots (Phase 4c) and DR replication (Phase 4d), with hook execution added in Phase 5. The application freezes writes before the copy and thaws after. This achieves **application consistency** at the cost of an I/O pause. Hooks support both `exec` (pod command via Kubernetes exec API) and `http` (webhook callback) execution types.
+Active for DR replication (Phase 4d). Designed for group snapshots (Phase 4c), which are not active. The application freezes writes before the copy and thaws after. This achieves **application consistency** at the cost of an I/O pause. Hooks support both `exec` (pod command via Kubernetes exec API) and `http` (webhook callback) execution types.
 
 Quiesce hooks have these limitations:
 
@@ -249,7 +258,7 @@ Each phase builds on the previous, using the same fundamental `cp -a` mechanism 
 
 - **Phase 4a, Snapshot:** one SubVolume is copied with `cp -a` into an immutable copy under `.snapshots/`. This is the base primitive. Everything else builds on it.
 - **Phase 4b, Clone:** the snapshot idea, with a copy to a new writable location. `cp -a` runs in a Kubernetes Job (async), and the node agent gates the mount.
-- **Phase 4c, Group Snapshot:** coordinated, sequential snapshots of N SubVolumes. Optional quiesce hooks bracket the copy window. The inconsistency window is tracked in status. It is unbounded without hooks, and zero with successful hooks.
+- **Phase 4c, Group Snapshot (not active):** coordinated, sequential snapshots of N SubVolumes. Optional quiesce hooks bracket the copy window. The inconsistency window is tracked in status. It is unbounded without hooks, and zero with successful hooks.
 - **Phase 4d, DR Replication:** the snapshot idea, with a transfer to a remote region. A periodic rsync copies from the source pool to the destination pool. The snapshot gives a stable copy source for the transfer.
 
 ![The four phases: snapshot, clone, group snapshot with freeze and thaw hooks, and rsync to a destination region](images/consistency-model-building-blocks.drawio.svg)
@@ -266,10 +275,7 @@ Phase 4b (Clone):
   Consistency = file-level (same cp -a as snapshot)
   Additional concern: async clones have longer copy windows
 
-Phase 4c (Group Snapshot):
-  Consistency = file-level per member
-  Cross-member: NOT guaranteed without hooks
-  With hooks: application-consistent across all members
+Phase 4c (Group Snapshot): not active, design only
 
 Phase 4d (DR Replication):
   Consistency = file-level (rsync per SubVolume)
@@ -287,7 +293,9 @@ No phase can exceed file-level consistency without application cooperation (hook
 
 ---
 
-## Related Documents
+## Next steps
+
+Continue with these pages.
 
 | Document | Relevant Section |
 |----------|-----------------|

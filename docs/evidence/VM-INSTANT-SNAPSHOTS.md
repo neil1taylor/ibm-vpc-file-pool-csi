@@ -7,3 +7,6 @@ Moved off the page:
 Added: Terms section (QEMU, QCOW2 overlay, chain, feature gate, guest freeze, hook), definitions taken from the page's own explanation.
 Not verified in this pass: whether KubeVirt restarts its own components when the feature gate list changes (the page already says the guide has not checked it).
 Existing diagrams `images/vm-instant-snapshots-*.drawio.svg` were kept; no layout JSON in repo.
+
+## Readability pass, 6 December 2026
+- "at 20 MB/s by default" replaced: the default copy speed is adaptive and starts at 15 MB/s (CRD-SPEC, UPGRADE-GUIDE).

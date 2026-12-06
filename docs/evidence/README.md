@@ -87,3 +87,6 @@ Removed from the page and where it went:
 
 
 Facts not verified: Kubernetes 1.28+ for every cluster type; the figures 300 shares and 30-90 seconds are IBM VPC limits and timings quoted from the earlier text, with no cited URL.
+
+## Readability pass, 6 December 2026
+- Two rows said "In progress" for features that are built: file restore from a backup (Part 17 runs it) and recovery from a replication in the console (the Recovery page and the `Failover` resource, in CHANGELOG v0.16.0). Both are now "Included, Experimental, v0.16.0". Links to unpublished spec files removed.

@@ -2,7 +2,7 @@
 
 Move a PVC from the stock IBM VPC File CSI driver to a File Pool CSI pool with kubectl migrate, then turn on the OpenShift Console plugin and tour its pages.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | **Part 8** | [Part 9: COS Backup Bucket](TUTORIAL-09-COS-BACKUP-BUCKET.md)
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | **Part 8 of 17** | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
 Run these steps on a ROKS cluster in eu-de with OpenShift Virtualization turned on. The examples use the zone `eu-de-1`; use a zone your cluster has.
 
@@ -21,7 +21,7 @@ Everything in the picture is created in this tutorial, so every label is bold.
 By the end of this tutorial you will have:
 
 - A pool and a PVC on the stock driver with test data.
-- That PVC migrated to the pool, with the file checksums matching after the copy. A 10 GiB claim holding 5 MB of data migrated in 10 seconds.
+- That PVC migrated to the pool, with the file checksums matching after the copy. A small claim migrates in under a minute: the output in Step 7 shows 27 seconds.
 - The console plugin enabled and a tour of its pages.
 
 ## Terms used in this tutorial
@@ -600,23 +600,7 @@ consolePlugin:
 
 ## Next steps
 
-Clean up first. Then continue with [Part 9](TUTORIAL-09-COS-BACKUP-BUCKET.md), or read the series summary here.
-
-## Series Summary
-
-This concludes the 9-part tutorial series for the IBM VPC File Pool CSI Driver. Here is a summary of what each part covers:
-
-| Part | Tutorial | What You Learned |
-|------|----------|------------------|
-| 1 | [Pool Creation, PVCs, and KubeVirt VMs](TUTORIAL-01-POOL-CREATION.md) | Created a pool, provisioned PVCs, launched a VM with NFS-backed disks |
-| 2 | [Snapshots and Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | Point-in-time snapshots, restore from snapshot, clones |
-| 3 | [Group Snapshots and Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | Not active: the driver does not act on group snapshots |
-| 4 | [Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | Multi-tier pools, allocation strategies, auto-expansion, share draining |
-| 5 | [Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | Hidden, optional feature: golden image provisioning from CDI sources |
-| 6 | [Replication and Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | Cross-region DR with direct NFS and driver-to-driver modes, failover |
-| 7 | [Monitoring](TUTORIAL-07-MONITORING.md) | Prometheus metrics, ServiceMonitor, alerting rules, Grafana dashboard |
-| 8 | [Migration and Console Plugin](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | PVC migration from stock driver, OpenShift console plugin walkthrough |
-| 9 | [A COS bucket for backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | Manual setup of a locked, versioned COS bucket for backup export |
+Remove what this tutorial made, then continue with [Part 9](TUTORIAL-09-COS-BACKUP-BUCKET.md). The other parts of the series are listed in the [tutorial index](TUTORIAL.md).
 
 For production operations, see:
 - [Day 2 Operations](DAY2-OPERATIONS.md) -- Health checks, draining, failover procedures

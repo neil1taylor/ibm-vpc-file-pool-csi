@@ -118,3 +118,9 @@ For full CRD definitions, see [CRD Specification](CRD-SPEC.md).
 | **Calls VPC API?** | Yes (via Pool Manager, in background) | No |
 | **CRD access** | Read/write FileSharePool + SubVolume | Read-only (gets info from CSI RPCs) |
 | **Speed** | CreateVolume < 1 second | NFS mount 1-5 seconds, bind-mount < 1 second |
+
+## Next steps
+
+- [ARCHITECTURE.md](ARCHITECTURE.md) gives the full design.
+- [INSTALL.md](INSTALL.md) installs the driver.
+- [CONTEXT.md](CONTEXT.md) defines the terms.

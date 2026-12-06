@@ -77,7 +77,7 @@ If you prefer to manage webhook TLS certificates manually, set `webhook.certProv
 
 The chart refuses to render in manual mode without `webhook.caBundle`.
 
-When you switch between certificate modes on a running install, delete the old `<release>-ibm-vpc-file-pool-csi-webhook-certs` Secret first. For about a minute after the switch, until the controller reloads the new certificate, requests to the webhooks fail with `x509: certificate signed by unknown authority`, and creating or changing the driver's resources is refused. Seen in a lab run.
+When you switch between certificate modes on a running install, delete the old `<release>-ibm-vpc-file-pool-csi-webhook-certs` Secret first. For about a minute after the switch, until the controller reloads the new certificate, requests to the webhooks fail with `x509: certificate signed by unknown authority`, and creating or changing the driver's resources is refused. Seen in one test run.
 
 To disable webhooks entirely, set `webhook.enabled=false`. The controller then serves no webhooks and needs no certificate. Invalid custom resources are then accepted without checks.
 
@@ -124,7 +124,7 @@ ibmcloud is security-groups --output json | jq '.[] | select(.name | contains("k
 
 ```bash
 # Clone the repository (skip if you already have it)
-git clone https://github.com/IBM/ibm-vpc-file-pool-csi.git
+git clone https://github.com/neil1taylor/ibm-vpc-file-pool-csi.git
 cd ibm-vpc-file-pool-csi
 
 # Compile the Go source code into a binary
@@ -592,7 +592,10 @@ make console-plugin-docker-build
 
 ### Helm
 
+The image tag is the one you built and pushed in Step 1 for the new version:
+
 ```bash
+export NEW_VERSION=<image tag of the new version>
 helm upgrade ibm-vpc-file-pool-csi \
   charts/ibm-vpc-file-pool-csi/ \
   --namespace kube-system \
@@ -874,3 +877,11 @@ These flags belong to `browse`, which has its own image. The driver starts it; y
 | `--max-life` | `2h` | End the session after this long, even if in use |
 | `--max-streams` | `8` | Downloads at once |
 | `--termination-log` | `/dev/termination-log` | File that gets the reason the session ended (`idle`, `max-life` or `stopped`) |
+
+## Next steps
+
+To remove the driver, follow [Uninstalling](#uninstalling). Then read:
+
+- [START-HERE.md](START-HERE.md) makes a first pool and volume.
+- [USER-GUIDE.md](USER-GUIDE.md) shows day-to-day use.
+- [API-KEY-SETUP.md](API-KEY-SETUP.md) covers credentials in detail.

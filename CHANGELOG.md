@@ -765,3 +765,8 @@ This release adds backup to a snapshot pool and to IBM Cloud Object Storage (COS
 [v0.3.0]: https://github.com/neil1taylor/ibm-vpc-file-pool-csi/tags
 [v0.2.0]: https://github.com/neil1taylor/ibm-vpc-file-pool-csi/tags
 [v0.1.0]: https://github.com/neil1taylor/ibm-vpc-file-pool-csi/tags
+
+## Next steps
+
+- [UPGRADE-GUIDE.md](docs/UPGRADE-GUIDE.md) lists the steps for each release.
+- [INSTALL.md](docs/INSTALL.md) installs the latest release.

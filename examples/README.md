@@ -73,3 +73,8 @@ kubectl delete -f examples/basic/pool.yaml
 - Replace `your-resource-group-id` with your IBM Cloud resource group ID
 - Pool creation triggers a VPC file share creation (30-90 seconds)
 - PVC binding is near-instant once the pool is Ready
+
+## Next steps
+
+- [Part 1: Pool creation](../docs/TUTORIAL-01-POOL-CREATION.md) uses a pool, PVCs and a VM step by step.
+- [USER-GUIDE.md](../docs/USER-GUIDE.md) shows day-to-day use.

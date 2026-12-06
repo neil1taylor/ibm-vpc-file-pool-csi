@@ -138,7 +138,7 @@ The status section shows each share's ID, mount target IP, total/allocated capac
 
 ### Multi-Zone Clusters
 
-Each pool lives in one zone (`spec.zone`), and all its shares are created in that zone. In security group access mode, each share has one mount target in that zone, and pods in every zone can mount it. A single pool therefore serves a cluster that spans zones. IBM documents cross-zone mounting for security group mode; this project has not yet tested it on a multi-zone cluster. The `accessorZones` field is optional and not used.
+Each pool lives in one zone (`spec.zone`), and all its shares are created in that zone. In security group access mode, each share has one mount target, in that zone. A pool without `accessorZones` serves only volumes in its own zone. To let nodes in other zones use the pool, list those zones in `spec.accessorZones`: the volumes then also accept pods in those zones, which mount the share across zones through the home-zone mount target, and the pool's StorageClass waits for the first consumer before it binds. IBM documents cross-zone mounting for security group mode; this project has not tested it on a multi-zone cluster. The `subnetID` of an accessor zone is not used.
 
 Cross-zone traffic adds latency. To keep data and traffic in one zone, create one pool per zone:
 
@@ -389,7 +389,7 @@ Use the standard OpenShift Virtualization catalog. The driver needs no special i
 3. For the boot disk, choose the pool's StorageClass.
 4. Create the VM.
 
-CDI copies the catalog image onto the pool, then the VM starts. [Part 15 of the tutorial series](TUTORIAL-15-VM-FROM-THE-CATALOG.md) walks through it. In a lab run, a RHEL 9 VM had its guest agent about 103 seconds after it was created.
+CDI copies the catalog image onto the pool, then the VM starts. [Part 15 of the tutorial series](TUTORIAL-15-VM-FROM-THE-CATALOG.md) walks through it. In one test run, a RHEL 9 VM had its guest agent about 103 seconds after it was created.
 
 The controller keeps the memory limit of CDI's copy pods at least 8Gi. Without it, the copy pod is killed for lack of memory. On ROVS, IBM manages the virtualization settings; see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#cdi-containerized-data-importer-compatibility). If a copy fails, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md#why-is-the-cdi-copy-pod-oomkilled-when-a-vm-disk-is-copied-onto-a-pool).
 
@@ -500,7 +500,7 @@ Every clone is asynchronous, whatever the volume size. The PVC binds immediately
 
 ## Volume Group Snapshots
 
-> **Not active (issue #100).** The driver does not act on `VolumeGroupSnapshot` records. The hooks never run and there is no plan to turn them on. The examples below do nothing. A running VM with several disks does not need group snapshots: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)).
+> **Not active.** The driver does not act on `VolumeGroupSnapshot` records. The hooks never run and there is no plan to turn them on. The examples below do nothing. A running VM with several disks does not need group snapshots: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)).
 
 Group snapshots coordinate the snapshot of multiple related PVCs in a single operation.
 
@@ -697,9 +697,11 @@ This driver targets IBM Cloud VPC infrastructure specifically (it uses the VPC A
 
 ---
 
-## See Also
+## Next steps
+
+Continue with these pages.
 
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — Comprehensive troubleshooting guide
 - [PERFORMANCE-TUNING.md](PERFORMANCE-TUNING.md) — NFS mount optimization, IOPS planning, benchmarking
-- [CONTRIBUTING.md](../CONTRIBUTING.md) — Developer guide for contributing to the project
-- [examples/](../examples) — Ready-to-use YAML examples for common deployment patterns
+- [CONTRIBUTING.md](https://github.com/neil1taylor/ibm-vpc-file-pool-csi/blob/main/CONTRIBUTING.md) — Developer guide for contributing to the project
+- [examples/](https://github.com/neil1taylor/ibm-vpc-file-pool-csi/tree/main/examples) — Ready-to-use YAML examples for common deployment patterns

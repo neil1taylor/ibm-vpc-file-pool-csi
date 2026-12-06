@@ -2,6 +2,16 @@
 
 How NFS traffic flows between worker nodes and VPC file shares, which VPC resources the IBM VPC File Pool CSI Driver uses, and the prerequisites to set up.
 
+## Terms used in this page
+
+- **Share**: an IBM Cloud VPC file share, an NFS file system that you pay for by size.
+- **Mount target**: the NFS address of a share inside your VPC. Nodes mount the share through it.
+- **VNI**: virtual network interface, a network port with its own IP address in one subnet. A mount target in security group mode has one.
+- **Security group**: a set of rules that says which addresses may reach a VNI and on which ports.
+- **Zone**: one data centre of a VPC region. A pool and its shares belong to one zone.
+- **Accessor zone**: a zone other than the share's home zone whose nodes mount the share across zones.
+
+
 ## VPC Resource Topology
 
 ![A resource group holds the VPC; the file share and its mount target sit in the home zone, and worker nodes in all three zones mount it](images/vpc-networking-topology.drawio.svg)
@@ -84,7 +94,7 @@ A pool with only `spec.zone` creates shares and mount targets in one availabilit
 ![In a single zone, pods on two worker nodes mount the file share over NFS inside the zone](images/vpc-networking-single-zone.drawio.svg)
 
 ```yaml
-apiVersion: storage.ibm.io/v1alpha1
+apiVersion: storage.ibmcloud.io/v1alpha1
 kind: FileSharePool
 metadata:
   name: general-purpose
@@ -98,7 +108,7 @@ Worker nodes in **other zones cannot access the share** unless accessor zones ar
 ### Multi-Zone with Accessor Zones
 
 ```yaml
-apiVersion: storage.ibm.io/v1alpha1
+apiVersion: storage.ibmcloud.io/v1alpha1
 kind: FileSharePool
 metadata:
   name: general-purpose
@@ -145,7 +155,7 @@ No cross-zone NFS traffic.
 
 ```yaml
 # Pool for zone 1
-apiVersion: storage.ibm.io/v1alpha1
+apiVersion: storage.ibmcloud.io/v1alpha1
 kind: FileSharePool
 metadata:
   name: db-storage-z1
@@ -153,7 +163,7 @@ spec:
   zone: us-south-1
 ---
 # Pool for zone 2
-apiVersion: storage.ibm.io/v1alpha1
+apiVersion: storage.ibmcloud.io/v1alpha1
 kind: FileSharePool
 metadata:
   name: db-storage-z2
@@ -261,3 +271,8 @@ Before deploying the driver, ensure these VPC resources and configurations exist
 | IAM credentials available (API key or pod identity) | Check `ibm-cloud-credentials` or `storage-secret-store` secret in `kube-system` |
 | `ibm-cloud-provider-data` ConfigMap exists | `kubectl get cm ibm-cloud-provider-data -n kube-system` |
 | File share quota sufficient | `ibmcloud is share-profiles` and account quotas |
+
+## Next steps
+
+- [INSTALL.md](INSTALL.md) installs the driver on the network you planned.
+- [SECURITY.md](SECURITY.md) covers network hardening.

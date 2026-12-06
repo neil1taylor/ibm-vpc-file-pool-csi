@@ -2,7 +2,7 @@
 
 Create File Pool CSI pools with performance tiers, spread and binpack allocation, auto-expansion and share draining, and check each result with oc.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | **Part 4** | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md)
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | **Part 4 of 17** | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
 Run these steps on a ROKS cluster in eu-de with OpenShift Virtualization turned on. The examples use the zone `eu-de-1`.
 
@@ -551,7 +551,7 @@ expand-pool   eu-de-1   dp2       2        40         17          4      Ready
 
 **What happened:**
 1. The pool detected 85% utilization (over the 80% threshold)
-2. The pool stayed `Ready` while the new VPC file share was being created. In a lab run the `Expanding` phase did not show. `SHARES` stayed at 1 and changed to 2 only when the share was ready, about a minute later
+2. The pool stayed `Ready` while the new VPC file share was being created. In one test run the `Expanding` phase did not show. `SHARES` stayed at 1 and changed to 2 only when the share was ready, about a minute later
 3. The pool then showed 2 shares and 40 GB capacity
 
 ### Check the new share with the VPC CLI
@@ -767,7 +767,7 @@ Clean up all pools and resources created in this tutorial. Delete in reverse dep
 # 1. Delete all PVCs in the tutorial namespace
 oc delete pvc --all -n ${TUTORIAL_NS} --timeout=60s
 
-# 2-3. Wait for the driver to delete the SubVolumes (about 35 seconds in a lab
+# 2-3. Wait for the driver to delete the SubVolumes (about 35 seconds in one test
 #      run). Do not delete SubVolumes by hand while this runs.
 for i in $(seq 1 30); do
     [ -z "$(oc get subvolumes.storage.ibmcloud.io -o name 2>/dev/null \

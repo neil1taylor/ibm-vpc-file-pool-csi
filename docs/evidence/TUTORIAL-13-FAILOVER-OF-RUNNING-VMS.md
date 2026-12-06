@@ -15,3 +15,9 @@ Not verified:
 - Version line `kubectl-failover v0.19.4` is an example from a recorded run.
 
 Diagram `images/tutorial-13-failover.drawio.svg` (layout `diagrams/tutorial-13-failover.json`) replaces the earlier hand-drawn file of the same name. Names `repl-destination-data`, `dr-vm-pool`, `my-vm` appear in Steps 2 to 6.
+
+## Readability pass, 6 December 2026
+- The `src` and `dr` functions and the names they use are now set in "Before you begin", before the first command that calls `dr`. Before, `dr` was defined after its first use.
+- Step 6 now gives the VM definition (`my-vm` in `vms`, claims `my-vm-rootdisk` and `my-vm-datadisk`). It is the VM definition of Tutorial 1 ("Create the VM") with those names, `runStrategy: Halted` and no `macAddress`. It was written from that definition and from the exported-VM rules the page already gave. Gap: this exact file was not applied in a run. What would settle it: apply it on a destination cluster after Step 5 and start the VM.
+- Lab names in captured output (`tutf-vms`, `tutf-vm-to-dr`) are replaced by the names the commands use (`vms`, `vm-to-dr`). The share address and export path in example output are placeholders.
+- Image of the failover pod: the page now says to use the repository and tag the driver runs with (`image.repository`, `image.tag` in the chart). The driver image is not published; readers build it (Install page).

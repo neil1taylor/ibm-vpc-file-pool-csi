@@ -17,3 +17,6 @@ Changes: new title and short description; added Terms section; two bold lines tu
 ## pod-identity-wording
 - **Statement:** pod identity stores no static credential; the service account token expires after 600 seconds, so there is no API key to rotate or leak.
 - **Source:** this page's own statement about the 600-second token (section on rotation). No IBM page was cited for a recommendation, so the page states the property and gives no recommendation.
+
+## Readability pass, 6 December 2026
+- The section "Security Best Practices" gave unsourced advice. It is now "Protect the credentials" and states what each choice holds. Not verified: that the controller never logs credentials (the page now only says to keep them out of logs).

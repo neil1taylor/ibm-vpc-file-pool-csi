@@ -2,7 +2,7 @@
 
 Browse a File Pool CSI backup, read one file and restore chosen files to a new PVC or folder, then do the same inside a VM disk without starting the VM.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 10: Backup and Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | **Part 17**
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | **Part 17 of 17**
 
 You look inside a backup, read one file, and get back a file that you deleted, without restoring the whole volume. The page takes about 20 minutes after Part 10 has two restore points. The VM part adds about 15 minutes. File restore is Experimental. See [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#browse-a-backup-and-restore-files) for the full reference.
 
@@ -232,7 +232,7 @@ The command `oc get pvc -n pool-tutorial-backup files-console` shows `Bound`. Co
 
 The backup of a VM disk is one raw disk. The driver reads the file systems inside it with a small read-only appliance, so you can get back one file of the guest without starting the VM.
 
-This step needs a VM with a disk that a `BackupPolicy` backs up (see [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md#vms)), on a pool that sets `defaultUID` and `defaultGID` (use `107` for both), and VM-disk browsing on in the install. The first backup of a 32 GiB VM disk took 7 to 12 minutes in the lab, and `LAST BACKUP` in `kubectl backup list` can stay `-` for several minutes after the backup ends:
+This step needs a VM with a disk that a `BackupPolicy` backs up (see [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md#vms)), on a pool that sets `defaultUID` and `defaultGID` (use `107` for both), and VM-disk browsing on in the install. The first backup of a 32 GiB VM disk took 7 to 12 minutes, and `LAST BACKUP` in `kubectl backup list` can stay `-` for several minutes after the backup ends:
 
 ```bash
 helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi -n kube-system \
@@ -244,9 +244,10 @@ helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi -n kube-system \
 
 Set `backupBrowse.guest.kvmDevice=true` where the nodes have the KVM device. A first listing then takes about 25 seconds instead of about 45. To browse or restore a VM disk that is in COS, `backupBrowse.cos` must also be on (the default).
 
-Set the claim of the VM disk and list it. The first listing shows the file systems of the guest as folders:
+Set the policy that backs up the VM disk (the policy of Part 10 only if it selects the VM) and the claim of the VM disk, then list it. The first listing shows the file systems of the guest as folders:
 
 ```bash
+export POLICY=<policy that backs up the VM disk>
 export VMNS=vms
 export DISK=my-vm-rootdisk
 
@@ -276,14 +277,14 @@ kubectl backup restore-files --policy ${POLICY} --pvc ${VMNS}/${DISK} --fs sda4 
 The output shows the folder list (one line each, as in `ls -l`), then the file `/tmp/restored/hosts`, then the restore progress:
 
 ```
-Restore bfr-8c79aeb7900de297-0 asked: 1 paths from tutf-vms/my-vm-rootdisk (policy tutf-nightly, the latest copy) into a new claim tutf-vms/vm-files
+Restore bfr-8c79aeb7900de297-0 asked: 1 paths from vms/my-vm-rootdisk (policy <policy>, the latest copy) into a new claim vms/vm-files
   Pending 
   Measuring measuring the chosen files to size the new claim
   Provisioning waiting for the driver to bind the new claim
   Restoring copying the files into the new claim
   Done restored 1 files, 2 folders and 0 links (158 bytes)
 Restore bfr-8c79aeb7900de297-0: Done - restored 1 files, 2 folders and 0 links (158 bytes)
-The new claim tutf-vms/vm-files holds the files.
+The new claim vms/vm-files holds the files.
 1 files, 2 folders, 0 links, 158 bytes
 ```
 
@@ -349,7 +350,9 @@ Never use `--all` on a shared cluster.
 - The disk of a VM is browsed and restored by file system, and the next backup of that disk waits while a session is open.
 - The built-in `admin` role of the namespace has the right with no setup. Others need `backup-file-reader`.
 
-## Next
+## Next steps
+
+To remove what this tutorial made, follow [Clean up](#clean-up). Then read:
 
 - [Part 10: Backup and Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) for the whole-volume restore and the clean up.
 - [Part 9: A COS bucket for backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) to keep backups outside the VPC.

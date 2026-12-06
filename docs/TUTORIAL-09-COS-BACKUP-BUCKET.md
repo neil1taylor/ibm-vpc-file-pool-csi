@@ -2,7 +2,7 @@
 
 Create an IBM Cloud Object Storage bucket for File Pool CSI backup export: versioned and locked, with a write-only key and a rule that admits only the cluster.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | **Part 9**
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | **Part 9 of 17** | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
 Run these steps in the account that holds your cluster, in the cluster's region (`eu-de` in the examples). Each step is the manual form of what `kubectl backup cos-setup` does. Use `--dry-run` first when you run that command (see [BACKUP-RECOVERY.md](BACKUP-RECOVERY.md#export-backups-to-ibm-cloud-object-storage)). The command also makes the backup key and wraps it with Key Protect. These manual steps do not.
 
@@ -46,7 +46,7 @@ By the end of this tutorial you will have:
 Set the names once. Change them for your account:
 
 ```bash
-export RG=rovslab-prod-eude-rg          # resource group of the cluster
+export RG=<resource group of the cluster>
 export COS=pool-csi-backup-test-cos     # COS instance name
 export BUCKET=pool-csi-backup-test-$(date -u +%m%d%H%M)   # bucket names are unique worldwide
 export SID=pool-csi-backup-test-driver  # service ID that owns the driver's key
@@ -169,7 +169,7 @@ The test objects stay in the bucket. Only you can remove them, with your own log
 
 A context-based restriction (CBR) rule makes COS refuse the bucket to every address except the ones you list. If the key leaks, it is useless from anywhere else. A rule needs a **network zone**: a list of addresses and VPCs.
 
-If you already have a zone for the cluster (the lab has `rovslab-prod-eude-allowed`: the cluster VPC and the admin addresses), use it. Otherwise make one:
+If you already have a zone for the cluster (a zone that lists the cluster VPC and the admin addresses), use it. Otherwise make one:
 
 ```bash
 ibmcloud cbr zone-create --name backup-bucket-allowed \

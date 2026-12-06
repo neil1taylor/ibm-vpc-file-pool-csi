@@ -1009,3 +1009,9 @@ VPC file shares do not support block-level or filesystem-level snapshots. If IBM
 4. **Native VPC snapshot integration:** If IBM Cloud adds file share snapshot support, adopt it for instantaneous, space-efficient snapshots.
 5. **Cross-pool group snapshots:** Allow a group to span multiple pools (requires coordination across separate NFS shares).
 6. **Snapshot-to-snapshot consistency validation:** Compare checksums or sequence numbers across group members to verify actual consistency.
+
+## Next steps
+
+- [Part 3: Group snapshots and hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) says what to use instead.
+- [VM-INSTANT-SNAPSHOTS.md](VM-INSTANT-SNAPSHOTS.md) covers a VM with several disks.
+- [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md) records that group snapshots are not active.

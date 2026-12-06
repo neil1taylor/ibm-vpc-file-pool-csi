@@ -2,7 +2,7 @@
 
 Replicate File Pool CSI volumes to a second cluster with direct NFS or driver-to-driver mode, pause and resume sync, add hooks, and fail over to the DR site.
 
-> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | **Part 6** | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Backup Bucket](TUTORIAL-09-COS-BACKUP-BUCKET.md)
+> **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | **Part 6 of 17** | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | [Part 12: Replicating Running VMs](TUTORIAL-12-REPLICATING-RUNNING-VMS.md) | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
 Run these steps on a source ROKS cluster in eu-de (Frankfurt) and a destination ROKS cluster in us-east (Washington, DC). One cluster can play both roles for a test.
 
@@ -750,7 +750,7 @@ dr-driver   repl-pool          5m         Active   <timestamp>
 
 > **Note:** The `DEST` column is blank because driver-to-driver mode uses `destinationEndpoint` instead of `destinationNFSServer`.
 
-How long this takes: in a lab run, three small volumes (a few MB) took about 1 minute. Larger volumes take longer. Some details:
+How long this takes: in one test run, three small volumes (a few MB) took about 1 minute. Larger volumes take longer. Some details:
 
 - `maxParallelSyncs: 2` starts two volumes at once. The third waits for the next check of the policy (`deferred: parallel limit` in the status).
 - The controller checks a running cycle every 7 to 30 seconds. While a cycle runs, the policy can show `sync in progress` for a volume.
@@ -875,7 +875,7 @@ EOF
 - `postSyncHooks` runs `thaw-app` after the sync completes
 - If the post-sync hook fails, `onError: Continue` logs the error but does not affect the sync result
 
-The pre-sync hook runs when a cycle starts, and the post-sync hook runs when the whole cycle has finished. With small volumes the two hooks run close together: in a lab run they were about 53 seconds apart. With larger volumes or a parallel limit that makes volumes wait, they can be many minutes apart (see the timing note in Step 6f). Check that they ran in the controller log:
+The pre-sync hook runs when a cycle starts, and the post-sync hook runs when the whole cycle has finished. With small volumes the two hooks run close together: in one test run they were about 53 seconds apart. With larger volumes or a parallel limit that makes volumes wait, they can be many minutes apart (see the timing note in Step 6f). Check that they ran in the controller log:
 
 ```bash
 oc logs -n kube-system -l app.kubernetes.io/component=controller -c csi-controller --tail=3000 | grep -E 'Running hook|Hook (succeeded|failed)'
@@ -1186,7 +1186,7 @@ kubectl failover execute --nfs-mount-path /data --prepare-only --rewind-to <rest
 
 The policy fields `vmCopyAdaptive` (default `true`), `vmCopySpeedLimitMBps` (the highest speed; none by default) and `restorePointKeepHours` (default 24) control the copy speed and how long the destination keeps restore points. An adaptive copy starts at 15 MB/s for each disk, speeds up while the share the VM reads is quiet, and slows down when the share's latency passes `vmCopyMaxLatencyMs` (default 15). Without the node agents' metrics, or with `vmCopyAdaptive: false`, the copy runs at the fixed `vmCopySpeedLimitMBps` (default 20; 0 means no limit).
 
-See [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks", for the details and the lab results.
+See [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks", for the details and the measured results.
 
 ---
 
@@ -1298,7 +1298,7 @@ ibmcloud is shares --all-resource-groups
 | Replication Job logs | `oc logs -n kube-system job/<job-name>` |
 | Receiver pod status | `oc get pods -n kube-system -l app.kubernetes.io/component=replication-receiver` |
 | Receiver health check | `curl -k https://<receiver-route>/api/v1/health` |
-| Receiver token check (needs the token) | `curl -k -H "Authorization: Bearer $TOKEN" https://<receiver-route>/api/v1/auth-check` |
+| Receiver token check (needs the token) | `curl -k -H "Authorization: Bearer ${REPL_TOKEN}" https://<receiver-route>/api/v1/auth-check` |
 | Receiver logs | `oc logs -n kube-system -l app.kubernetes.io/component=replication-receiver` |
 | Failover plan | `kubectl failover plan --nfs-mount-path <path>` |
 | Failover dry-run | `kubectl failover execute --nfs-mount-path <path> --dr-pool <pool> --dr-share-ip <ip> --dr-export-path <path> --dry-run` |

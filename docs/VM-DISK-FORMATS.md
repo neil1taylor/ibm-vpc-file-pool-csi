@@ -2,6 +2,15 @@
 
 Why VM boot disks on NFS-backed pool volumes use raw format instead of qcow2 in OpenShift Virtualization, and what that means for sizing and imports.
 
+## Terms used in this page
+
+- **raw**: a disk image that is a byte-for-byte copy of the disk, with no format layer.
+- **qcow2**: the QEMU disk image format that adds copy-on-write, snapshots and compression in the image file.
+- **PVC**: a PersistentVolumeClaim, a request for a volume.
+- **KubeVirt**: the Kubernetes add-on that runs VMs. OpenShift Virtualization is Red Hat's build of it.
+- **CDI**: Containerized Data Importer, the add-on that copies a disk image into a PVC.
+
+
 ## Why Raw, Not qcow2
 
 When a VM boots from an NFS-backed PVC, the disk image is stored as a **raw file** (`disk.img`), not qcow2. This is a deliberate choice by KubeVirt / OpenShift Virtualization.
@@ -107,7 +116,7 @@ When creating pools for VM workloads, consider:
 - **Dedicated pools** — separate VM pools from application pools to avoid I/O contention
 
 ```yaml
-apiVersion: storage.ibm.io/v1alpha1
+apiVersion: storage.ibmcloud.io/v1alpha1
 kind: FileSharePool
 metadata:
   name: vm-boot-disks
@@ -136,3 +145,9 @@ The pool manager tracks **logical** (requested) capacity for allocation decision
 
 !!! warning "Sparse file growth"
     As the VM writes data, the sparse file grows toward its logical size. Monitor actual share usage via `NodeGetVolumeStats` or Prometheus metrics to avoid unexpected capacity exhaustion.
+
+## Next steps
+
+- [Part 1: Pool creation](TUTORIAL-01-POOL-CREATION.md) writes a raw disk image onto a pool.
+- [CONSISTENCY-MODEL.md](CONSISTENCY-MODEL.md) explains why VM disks need more than a file copy.
+- [VM-INSTANT-SNAPSHOTS.md](VM-INSTANT-SNAPSHOTS.md) covers snapshots of VM disks.

@@ -262,7 +262,7 @@ The console can do the same without YAML. Open a snapshot in the IBM VPC File Po
 
 ## Group Snapshots
 
-> **Not active (issue #100).** The driver does not act on `VolumeGroupSnapshot` records: nothing watches them, the hooks in "Application-Consistent Group Snapshot with Hooks" never run, and the CSI group snapshot service is not registered, so Kubernetes' own group snapshot API cannot reach the driver. There is no plan to turn it on. A running VM with several disks does not need it: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)). This page describes the design, not a working feature.
+> **Not active.** The driver does not act on `VolumeGroupSnapshot` records: nothing watches them, the hooks in "Application-Consistent Group Snapshot with Hooks" never run, and the CSI group snapshot service is not registered, so Kubernetes' own group snapshot API cannot reach the driver. There is no plan to turn it on. A running VM with several disks does not need it: its snapshots show one restore point already (see [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md)). This page describes the design, not a working feature.
 
 Coordinated multi-PVC snapshots for applications with related volumes. See [USER-GUIDE.md — Volume Group Snapshots](USER-GUIDE.md#volume-group-snapshots) and [VOLUME-GROUP-SNAPSHOTS.md](VOLUME-GROUP-SNAPSHOTS.md) for design details.
 
@@ -492,7 +492,7 @@ spec:
   export:
     bucket: pool-backups
     endpoint: s3.eu-de.cloud-object-storage.appdomain.cloud
-    prefix: lab
+    prefix: <prefix>
     credentialsSecret: cos-credentials   # in the driver namespace
     backupKeySecret: cos-backup-key      # in the driver namespace: the backup key, wrapped by Key Protect
     keyProtect:                          # which root key unwraps it (all four are required)
@@ -537,7 +537,7 @@ This is the way back when the pools are gone. It works in any cluster that runs 
 
 ```bash
 kubectl backup cos-list --policy nightly --bucket my-backups-0123 \
-  --endpoint s3.eu-de.cloud-object-storage.appdomain.cloud --prefix lab \
+  --endpoint s3.eu-de.cloud-object-storage.appdomain.cloud --prefix <prefix> \
   --kp-instance <GUID> --kp-region eu-de --kp-root-key <ID>
 ```
 
@@ -547,7 +547,7 @@ kubectl backup cos-list --policy nightly --bucket my-backups-0123 \
 ```bash
 kubectl backup restore --from-cos --policy nightly --volume pvc-11111111-2222-3333-4444-555555555555 \
   --to apps/db-restored --storage-class ibmc-vpc-file-pool --size-gb 40 \
-  --bucket my-backups-0123 --endpoint s3.eu-de.cloud-object-storage.appdomain.cloud --prefix lab \
+  --bucket my-backups-0123 --endpoint s3.eu-de.cloud-object-storage.appdomain.cloud --prefix <prefix> \
   --kp-instance <GUID> --kp-region eu-de --kp-root-key <ID> --restore-point <restore-point-time> --wait
 ```
 
@@ -838,7 +838,7 @@ The backup of a VM disk is one raw disk, `disk.img`, plus, for each older restor
 `kubectl backup ls --from-cos` and the console open the file systems inside a VM disk that was exported to COS, for the newest restore point of an export. Two pods serve a session: a **disk server** in the driver namespace, which holds the COS and Key Protect keys and hands out the bytes of the disk over HTTPS to its own session only, and a **guest reader** in the browse namespace, which holds no key. Neither pod keeps anything after the session.
 
 - **The file list.** Each export of a VM disk first builds a list of the files inside it and saves it next to `disk.img`; the export carries it to COS. Folders are then shown from the list at once; a download reads the disk. If the list is missing, or is for another restore point, folders are read from the disk, which is slow, and the session says so. `kubectl get backuppolicy -o yaml` shows `fileListEntries` and `fileListError` for each VM disk. A failed list never fails the export.
-- **Speed.** In a lab run on a DR cluster, the first listing took 21 to 26 s, another folder 0.4 s, the first byte of a download after about 11 s, then 41 to 54 MiB/s inside the cluster. Turn on `backupBrowse.guest.kvmDevice` where the nodes have the KVM device: without it the reader starts in about 12 s more, the first listing took 44 to 46 s, and the first download of a session can take longer than the 50 seconds a load balancer waits for a first byte. The gateway Route allows 5 minutes.
+- **Speed.** In one test run on a DR cluster, the first listing took 21 to 26 s, another folder 0.4 s, the first byte of a download after about 11 s, then 41 to 54 MiB/s inside the cluster. Turn on `backupBrowse.guest.kvmDevice` where the nodes have the KVM device: without it the reader starts in about 12 s more, the first listing took 44 to 46 s, and the first download of a session can take longer than the 50 seconds a load balancer waits for a first byte. The gateway Route allows 5 minutes.
 - **Older restore points (phase 6d).** A VM disk is stored in one of two forms (see "Two ways a VM disk is stored"), and an export holds both snapshots. A disk copied as plain files (a VM that was stopped) keeps a full copy for each restore point in the restore point folder (`.moments`), which the export carries to COS as its own snapshot. A running VM keeps undo files in `.repl-undo` next to `disk.img`, in the backup folder snapshot. For an older restore point the disk server looks first for the newest folder at or before the time in the moments snapshot and shows its `disk.img`; if there is none, it rebuilds the disk from the undo files, from the newest restore point back to the one you chose. `ls --restore-points` lists the folders, the undo file restore points and the export's own. Ask with `--restore-point TIME` (or the console picker); the newest restore point at or before the time is used, and a time that no folder and no undo file reaches back to is refused in words. An older restore point is available only while the policy keeps it (`volumeRestorePointKeepHours`). Folders of an older restore point are read from the disk (the saved file list belongs to the export's own restore point), so the first listing can take up to 5 minutes; the disk server gets 10 minutes to start instead of 5. `kubectl backup ls --from-cos --restore-points` lists the restore points of the export that covers `--restore-point` (the newest export by default). An older export covers older restore points, so give a restore point inside it to see those. A restore point is counted for the keep time from its own time.
 - **Keep time.** A session is refused if the export would be deleted from COS within the session limit (2 hours by default) plus an hour.
 - **Network.** `<release>-browse-disk` allows only the guest reader pods of the browse namespace to reach the disk server, on its port.
@@ -1055,7 +1055,8 @@ EOF
 If an entire pool is lost (all shares destroyed):
 
 ```bash
-# 1. Recreate the FileSharePool CR
+# 1. Recreate the FileSharePool CR from the copy you saved earlier
+#    (kubectl get filesharepool <name> -o yaml > pool-backup.yaml)
 kubectl apply -f pool-backup.yaml
 
 # 2. Wait for shares to be provisioned
@@ -1076,7 +1077,9 @@ See the [DR Failover Procedure](#failover-procedure).
 
 ---
 
-## See Also
+## Next steps
+
+Continue with these pages.
 
 - [CONTEXT.md](CONTEXT.md) — What the words in this guide mean
 - [USER-GUIDE.md](USER-GUIDE.md) — Snapshot and clone usage

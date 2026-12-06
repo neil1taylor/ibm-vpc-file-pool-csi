@@ -648,3 +648,9 @@ The IBM VPC client reads configuration from the cluster's existing secrets and c
 | `securityGroupIDs` | `FileSharePool.spec.securityGroupIDs`, or the cluster group `kube-<cluster_id>` (ConfigMap `kube-system/cluster-info` key `cluster_id`) | The cluster group already allows all traffic between workers and the mount target |
 
 The Pool Manager creates one client for each FileSharePool, because different pools can be in different regions, and caches it. Token refresh is handled by `secret-common-lib` — the client calls `refreshToken()` before each API operation.
+
+## Next steps
+
+- [CSI-INTERFACE.md](CSI-INTERFACE.md) shows which CSI calls cause these VPC calls.
+- [API-KEY-SETUP.md](API-KEY-SETUP.md) sets up the credentials the client uses.
+- [VPC-NETWORKING.md](VPC-NETWORKING.md) covers the network the shares need.
