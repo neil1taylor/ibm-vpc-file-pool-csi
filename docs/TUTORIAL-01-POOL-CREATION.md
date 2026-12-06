@@ -708,7 +708,7 @@ See [Known Limitations — KubeVirt NFS Permissions](KNOWN-LIMITATIONS.md#kubevi
 
 When a FileSharePool reaches `Ready`, the controller **auto-creates** a StorageClass named after the pool. You can also create StorageClasses manually if you opt out of auto-creation.
 
-![A StorageClass names a pool, the pool manages a VPC file share, and each PVC becomes a SubVolume](images/tutorial-01-storageclass-chain.drawio.svg)
+![A PVC asks for a StorageClass, the StorageClass names a pool, the pool manages a VPC file share, and the PVC becomes a SubVolume folder on that share](images/tutorial-01-storageclass-chain.drawio.svg)
 
 - **One StorageClass** references **one pool** (via `parameters.pool`) — auto-created by the controller
 - **One pool** manages **one or more VPC file shares** (auto-expands as needed)

@@ -1,114 +1,112 @@
 {
- "width": 1472,
- "height": 736,
- "title": "Cross region DR data flow",
+ "title": "One replication run, from policy to RPO",
  "nodes": [
   {
-   "id": "n_c0",
+   "id": "c0",
    "icon": "KubernetesCRD",
    "label": "ReplicationPolicy CR",
-   "x": 94,
-   "y": 346
+   "x": 0,
+   "y": 0
   },
   {
-   "id": "n_c1",
+   "id": "c1",
    "icon": "KubernetesDeployment",
    "label": "Replication controller",
-   "x": 252,
-   "y": 346
+   "x": 200,
+   "y": 0
   },
   {
-   "id": "n_c2",
+   "id": "c2",
    "icon": "KubernetesCRD",
    "label": "Source SubVolume\npvc-aaa, pool production,\nshare pool-prod-1",
-   "x": 423,
-   "y": 346
+   "x": 400,
+   "y": 0
   },
   {
-   "id": "n_c3",
+   "id": "c3",
    "icon": "NFSStorage",
    "label": "Source share mounted\n/repl/source/pool-prod-1/",
-   "x": 602,
-   "y": 346
+   "x": 600,
+   "y": 0
   },
   {
-   "id": "n_c4",
+   "id": "c4",
    "icon": "NFSStorage",
    "label": "Destination share mounted\n/repl/dest/pool-dr-1/",
-   "x": 780,
-   "y": 346
+   "x": 600,
+   "y": 221
   },
   {
-   "id": "n_c5",
+   "id": "c5",
    "icon": "Microservices",
    "label": "rsync -a --delete",
-   "x": 939,
-   "y": 346
+   "x": 400,
+   "y": 221
   },
   {
-   "id": "n_c6",
+   "id": "c6",
    "icon": "KubernetesCRD",
    "label": "ReplicationPolicy status\nlastSyncTime, duration,\nbytes",
-   "x": 1095,
-   "y": 346
+   "x": 200,
+   "y": 221
   },
   {
-   "id": "n_c7",
+   "id": "c7",
    "icon": "Microservices",
    "label": "RPO\nnow minus lastSyncTime",
-   "x": 1263,
-   "y": 346
+   "x": 0,
+   "y": 221
   }
  ],
  "edges": [
   {
-   "from": "n_c0",
-   "to": "n_c1",
+   "from": "c0",
+   "to": "c1",
    "label": "read\u00a0by",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c1",
-   "to": "n_c2",
+   "from": "c1",
+   "to": "c2",
    "label": "resolves",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c2",
-   "to": "n_c3",
+   "from": "c2",
+   "to": "c3",
    "label": "mounts\u00a0if\u00a0not\u00a0cached",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c3",
-   "to": "n_c4",
+   "from": "c3",
+   "to": "c4",
    "label": "mounts\u00a0if\u00a0not\u00a0cached",
    "exit": "right",
-   "entry": "left"
+   "entry": "right"
   },
   {
-   "from": "n_c4",
-   "to": "n_c5",
+   "from": "c4",
+   "to": "c5",
    "label": "runs",
-   "exit": "right",
-   "entry": "left"
+   "exit": "left",
+   "entry": "right"
   },
   {
-   "from": "n_c5",
-   "to": "n_c6",
+   "from": "c5",
+   "to": "c6",
    "label": "records",
-   "exit": "right",
-   "entry": "left"
+   "exit": "left",
+   "entry": "right"
   },
   {
-   "from": "n_c6",
-   "to": "n_c7",
+   "from": "c6",
+   "to": "c7",
    "label": "calculates",
-   "exit": "right",
-   "entry": "left"
+   "exit": "left",
+   "entry": "right"
   }
  ]
 }

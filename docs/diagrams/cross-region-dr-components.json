@@ -1,152 +1,129 @@
 {
- "width": 1236,
- "height": 927,
- "title": "Cross region DR components",
+ "title": "Which part of the driver replicates, and where the data lands",
  "frames": [
   {
-   "id": "g_dst",
+   "id": "src",
    "type": "cloud",
-   "label": "Destination cluster (DR)",
-   "x": 696,
-   "y": 694,
-   "w": 439,
-   "h": 168
+   "label": "Source cluster (Primary)"
   },
   {
-   "id": "g_pod",
+   "id": "pod",
    "type": "generic",
    "label": "CSI Controller Pod",
-   "x": 67,
-   "y": 182,
-   "w": 498,
-   "h": 184
+   "in": "src"
   },
   {
-   "id": "g_src",
+   "id": "dst",
    "type": "cloud",
-   "label": "Source cluster (Primary)",
-   "x": 41,
-   "y": 126,
-   "w": 1080,
-   "h": 456
+   "label": "Destination cluster (DR)"
   }
  ],
  "nodes": [
   {
-   "id": "n_csi",
+   "id": "csi",
    "icon": "KubernetesDeployment",
    "label": "CSI Controller\nCreateVolume, DeleteVolume\nPool Manager",
-   "x": 172,
-   "y": 240
+   "x": 0,
+   "y": 195,
+   "in": "pod"
   },
   {
-   "id": "n_rc",
+   "id": "rc",
    "icon": "KubernetesDeployment",
    "label": "Replication Controller\ngoroutine",
-   "x": 426,
-   "y": 240
+   "x": 222,
+   "y": 195,
+   "in": "pod",
+   "callout": 1
   },
   {
-   "id": "n_crs",
+   "id": "crs",
    "icon": "KubernetesCRD",
    "label": "FileSharePool, SubVolume\nand ReplicationPolicy CRs",
-   "x": 426,
-   "y": 472
+   "x": 481,
+   "y": 0,
+   "in": "src",
+   "callout": 2
   },
   {
-   "id": "n_j1",
+   "id": "j1",
    "icon": "KubernetesJob",
    "label": "rsync Job\nDirect NFS",
-   "x": 784,
-   "y": 472
+   "x": 481,
+   "y": 195,
+   "in": "src",
+   "callout": 3
   },
   {
-   "id": "n_j2",
+   "id": "j2",
    "icon": "KubernetesJob",
    "label": "sync-client Job\nDriver-to-Driver",
-   "x": 1003,
-   "y": 472
+   "x": 481,
+   "y": 390,
+   "in": "src",
+   "callout": 3
   },
   {
-   "id": "n_nfs",
+   "id": "nfs",
    "icon": "NFSStorage",
    "label": "Destination NFS share\nDirect NFS mode",
-   "x": 784,
-   "y": 752
+   "x": 814,
+   "y": 195,
+   "in": "dst",
+   "callout": 4
   },
   {
-   "id": "n_rcv",
+   "id": "rcv",
    "icon": "KubernetesDeployment",
    "label": "Replication Receiver\nDriver-to-Driver",
-   "x": 1003,
-   "y": 752
+   "x": 814,
+   "y": 390,
+   "in": "dst",
+   "callout": 5
   }
  ],
  "edges": [
   {
-   "from": "n_rc",
-   "to": "n_crs",
+   "from": "rc",
+   "to": "crs",
    "label": "reads\u00a0policies",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     580,
-     264
-    ],
-    [
-     580,
-     496
-    ]
-   ]
+   "entry": "left"
   },
   {
-   "from": "n_rc",
-   "to": "n_j1",
+   "from": "rc",
+   "to": "j1",
    "label": "creates\u00a0Job",
    "exit": "right",
-   "entry": "top"
+   "entry": "left"
   },
   {
-   "from": "n_rc",
-   "to": "n_j2",
+   "from": "rc",
+   "to": "j2",
    "label": "creates\u00a0Job",
    "exit": "right",
-   "entry": "top"
+   "entry": "left"
   },
   {
-   "from": "n_j1",
-   "to": "n_nfs",
+   "from": "j1",
+   "to": "nfs",
    "label": "rsync\u00a0over\u00a0TGW\u00a0or\u00a0VPN",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     924,
-     496
-    ],
-    [
-     924,
-     776
-    ]
-   ]
+   "entry": "top"
   },
   {
-   "from": "n_j2",
-   "to": "n_rcv",
+   "from": "j2",
+   "to": "rcv",
    "label": "HTTPS\u00a0PUT\u00a0via\u00a0Route",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     1139,
-     496
-    ],
-    [
-     1139,
-     776
-    ]
-   ]
+   "entry": "left"
   }
+ ],
+ "legend": [
+  "1  The Replication Controller runs in the CSI Controller pod on the source",
+  "2  It reads the pool, SubVolume and ReplicationPolicy resources",
+  "3  It starts a Job per sync, one for each replication mode",
+  "4  Direct NFS: rsync writes straight to the destination NFS share over a Transit Gateway or VPN",
+  "5  Driver-to-Driver: the sync-client sends data by HTTPS to the Replication Receiver on the DR cluster"
  ]
 }

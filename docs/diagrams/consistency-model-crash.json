@@ -1,288 +1,245 @@
 {
- "width": 1356,
- "height": 1017,
- "title": "Consistency model crash",
+ "title": "Why cp -a is not crash-consistent: the files are read at different moments",
  "frames": [
   {
-   "id": "band_t1",
+   "id": "t1",
    "type": "generic",
-   "label": "Crash-consistent copy (not provided)",
-   "x": 109,
-   "y": 102,
-   "w": 1078,
-   "h": 304
+   "label": "Crash-consistent copy (not provided): every file as at one moment, S3"
   },
   {
-   "id": "band_t2",
+   "id": "t2",
    "type": "generic",
-   "label": "What cp -a produces",
-   "x": 109,
-   "y": 518,
-   "w": 1078,
-   "h": 456
+   "label": "What cp -a produces: each file read at its own moment"
   }
  ],
  "nodes": [
   {
-   "id": "n_a0",
+   "id": "a0",
    "icon": "Microservices",
    "label": "S1",
-   "x": 149,
-   "y": 160
+   "x": 0,
+   "y": 0,
+   "in": "t1"
   },
   {
-   "id": "n_a1",
+   "id": "a1",
    "icon": "Microservices",
    "label": "S2",
-   "x": 339,
-   "y": 160
+   "x": 150,
+   "y": 0,
+   "in": "t1"
   },
   {
-   "id": "n_a2",
+   "id": "a2",
    "icon": "CloudObjectStorage",
    "label": "S3",
-   "x": 529,
-   "y": 160
+   "x": 300,
+   "y": 0,
+   "in": "t1"
   },
   {
-   "id": "n_a3",
+   "id": "a3",
    "icon": "Microservices",
    "label": "S4",
-   "x": 719,
-   "y": 160
+   "x": 450,
+   "y": 0,
+   "in": "t1"
   },
   {
-   "id": "n_a4",
+   "id": "a4",
    "icon": "Microservices",
    "label": "S5",
-   "x": 909,
-   "y": 160
+   "x": 600,
+   "y": 0,
+   "in": "t1"
   },
   {
-   "id": "n_a5",
+   "id": "a5",
    "icon": "Microservices",
    "label": "S6",
-   "x": 1099,
-   "y": 160
+   "x": 750,
+   "y": 0,
+   "in": "t1"
   },
   {
-   "id": "n_cr",
+   "id": "cr",
    "icon": "CloudObjectStorage",
    "label": "Crash here\nall files at S3",
-   "x": 529,
-   "y": 296
+   "x": 300,
+   "y": 168,
+   "in": "t1"
   },
   {
-   "id": "n_b0",
+   "id": "b0",
    "icon": "Microservices",
    "label": "S1",
-   "x": 149,
-   "y": 576
+   "x": 0,
+   "y": 420,
+   "in": "t2"
   },
   {
-   "id": "n_b1",
+   "id": "b1",
    "icon": "Microservices",
    "label": "S2",
-   "x": 339,
-   "y": 576
+   "x": 150,
+   "y": 420,
+   "in": "t2"
   },
   {
-   "id": "n_b2",
+   "id": "b2",
    "icon": "CloudObjectStorage",
    "label": "S3",
-   "x": 529,
-   "y": 576
+   "x": 300,
+   "y": 420,
+   "in": "t2"
   },
   {
-   "id": "n_b3",
+   "id": "b3",
    "icon": "Microservices",
    "label": "S4",
-   "x": 719,
-   "y": 576
+   "x": 450,
+   "y": 420,
+   "in": "t2"
   },
   {
-   "id": "n_b4",
+   "id": "b4",
    "icon": "Microservices",
    "label": "S5",
-   "x": 909,
-   "y": 576
+   "x": 600,
+   "y": 420,
+   "in": "t2"
   },
   {
-   "id": "n_b5",
+   "id": "b5",
    "icon": "Microservices",
    "label": "S6",
-   "x": 1099,
-   "y": 576
+   "x": 750,
+   "y": 420,
+   "in": "t2"
   },
   {
-   "id": "n_f0",
+   "id": "f0",
    "icon": "Microservices",
    "label": "file1\nS1",
-   "x": 149,
-   "y": 712
+   "x": 0,
+   "y": 602,
+   "in": "t2"
   },
   {
-   "id": "n_f2",
+   "id": "f2",
    "icon": "CloudObjectStorage",
    "label": "file2\nS3",
-   "x": 529,
-   "y": 712
+   "x": 300,
+   "y": 602,
+   "in": "t2"
   },
   {
-   "id": "n_f4",
+   "id": "f4",
    "icon": "Microservices",
    "label": "file3\nS5",
-   "x": 909,
-   "y": 712
+   "x": 600,
+   "y": 602,
+   "in": "t2"
   },
   {
-   "id": "n_rs",
+   "id": "rs",
    "icon": "Microservices",
    "label": "Mixed states: not one\npoint in time",
-   "x": 529,
-   "y": 864
+   "x": 300,
+   "y": 770,
+   "in": "t2"
   }
  ],
  "edges": [
   {
-   "from": "n_a0",
-   "to": "n_a1",
+   "from": "a0",
+   "to": "a1",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_a1",
-   "to": "n_a2",
+   "from": "a1",
+   "to": "a2",
+   "exit": "right",
+   "entry": "bottom"
+  },
+  {
+   "from": "a2",
+   "to": "a3",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_a2",
-   "to": "n_a3",
+   "from": "a3",
+   "to": "a4",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_a3",
-   "to": "n_a4",
+   "from": "a4",
+   "to": "a5",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_a4",
-   "to": "n_a5",
+   "from": "a2",
+   "to": "cr",
+   "exit": "bottom",
+   "entry": "top"
+  },
+  {
+   "from": "b0",
+   "to": "b1",
+   "exit": "bottom",
+   "entry": "left"
+  },
+  {
+   "from": "b1",
+   "to": "b2",
+   "exit": "right",
+   "entry": "bottom"
+  },
+  {
+   "from": "b2",
+   "to": "b3",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_a2",
-   "to": "n_cr",
+   "from": "b3",
+   "to": "b4",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     648,
-     184
-    ],
-    [
-     648,
-     320
-    ]
-   ]
+   "entry": "bottom"
   },
   {
-   "from": "n_b0",
-   "to": "n_b1",
+   "from": "b4",
+   "to": "b5",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_b1",
-   "to": "n_b2",
-   "exit": "right",
+   "from": "b0",
+   "to": "f0",
+   "exit": "bottom",
+   "entry": "top"
+  },
+  {
+   "from": "b2",
+   "to": "f2",
+   "exit": "bottom",
+   "entry": "top"
+  },
+  {
+   "from": "b4",
+   "to": "f4",
+   "exit": "bottom",
+   "entry": "top"
+  },
+  {
+   "from": "f2",
+   "to": "rs",
+   "exit": "left",
    "entry": "left"
-  },
-  {
-   "from": "n_b2",
-   "to": "n_b3",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "n_b3",
-   "to": "n_b4",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "n_b4",
-   "to": "n_b5",
-   "exit": "right",
-   "entry": "left"
-  },
-  {
-   "from": "n_b0",
-   "to": "n_f0",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     241,
-     600
-    ],
-    [
-     241,
-     736
-    ]
-   ]
-  },
-  {
-   "from": "n_b2",
-   "to": "n_f2",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     621,
-     600
-    ],
-    [
-     621,
-     736
-    ]
-   ]
-  },
-  {
-   "from": "n_b4",
-   "to": "n_f4",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     1001,
-     600
-    ],
-    [
-     1001,
-     736
-    ]
-   ]
-  },
-  {
-   "from": "n_f2",
-   "to": "n_rs",
-   "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     668,
-     736
-    ],
-    [
-     668,
-     888
-    ]
-   ]
   }
  ]
 }

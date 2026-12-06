@@ -1,161 +1,140 @@
 {
- "width": 1520,
- "height": 760,
- "title": "Consistency model file level",
+ "title": "cp -a waits for the writer to close the file, so it sees A, B and C together",
  "frames": [
   {
-   "id": "band_lw",
+   "id": "lw",
    "type": "generic",
-   "label": "Writer",
-   "x": 43,
-   "y": 126,
-   "w": 939,
-   "h": 152
+   "label": "Writer"
   },
   {
-   "id": "band_lc",
+   "id": "lc",
    "type": "generic",
-   "label": "cp -a",
-   "x": 854,
-   "y": 390,
-   "w": 563,
-   "h": 304
+   "label": "cp -a"
   }
  ],
  "nodes": [
   {
-   "id": "n_w0",
+   "id": "w0",
    "icon": "Microservices",
    "label": "OPEN",
-   "x": 83,
-   "y": 184
+   "x": 0,
+   "y": 0,
+   "in": "lw"
   },
   {
-   "id": "n_w1",
+   "id": "w1",
    "icon": "Microservices",
    "label": "write(A)",
-   "x": 271,
-   "y": 184
+   "x": 190,
+   "y": 0,
+   "in": "lw"
   },
   {
-   "id": "n_w2",
+   "id": "w2",
    "icon": "Microservices",
    "label": "write(B)",
-   "x": 459,
-   "y": 184
+   "x": 380,
+   "y": 0,
+   "in": "lw"
   },
   {
-   "id": "n_w3",
+   "id": "w3",
    "icon": "Microservices",
    "label": "write(C)",
-   "x": 647,
-   "y": 184
+   "x": 570,
+   "y": 0,
+   "in": "lw"
   },
   {
-   "id": "n_w4",
+   "id": "w4",
    "icon": "Microservices",
    "label": "CLOSE",
-   "x": 894,
-   "y": 184
+   "x": 760,
+   "y": 0,
+   "in": "lw"
   },
   {
-   "id": "n_c0",
+   "id": "c0",
    "icon": "Microservices",
    "label": "OPEN",
-   "x": 894,
-   "y": 448
+   "x": 380,
+   "y": 288,
+   "in": "lc"
   },
   {
-   "id": "n_c1",
+   "id": "c1",
    "icon": "Microservices",
    "label": "READ",
-   "x": 1141,
-   "y": 448
+   "x": 570,
+   "y": 288,
+   "in": "lc"
   },
   {
-   "id": "n_c2",
+   "id": "c2",
    "icon": "Microservices",
    "label": "CLOSE",
-   "x": 1329,
-   "y": 448
+   "x": 760,
+   "y": 288,
+   "in": "lc"
   },
   {
-   "id": "n_r",
+   "id": "r",
    "icon": "Microservices",
    "label": "Sees A + B + C\ncomplete",
-   "x": 1141,
-   "y": 584
+   "x": 570,
+   "y": 496,
+   "in": "lc"
   }
  ],
  "edges": [
   {
-   "from": "n_w0",
-   "to": "n_w1",
+   "from": "w0",
+   "to": "w1",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_w1",
-   "to": "n_w2",
+   "from": "w1",
+   "to": "w2",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_w2",
-   "to": "n_w3",
+   "from": "w2",
+   "to": "w3",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_w3",
-   "to": "n_w4",
+   "from": "w3",
+   "to": "w4",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c0",
-   "to": "n_c1",
+   "from": "c0",
+   "to": "c1",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c1",
-   "to": "n_c2",
+   "from": "c1",
+   "to": "c2",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_w4",
-   "to": "n_c0",
+   "from": "w4",
+   "to": "c0",
    "label": "after\u00a0close",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     986,
-     208
-    ],
-    [
-     986,
-     472
-    ]
-   ]
+   "entry": "top"
   },
   {
-   "from": "n_c1",
-   "to": "n_r",
+   "from": "c1",
+   "to": "r",
    "exit": "right",
-   "entry": "right",
-   "waypoints": [
-    [
-     1256,
-     472
-    ],
-    [
-     1256,
-     608
-    ]
-   ]
+   "entry": "right"
   }
  ]
 }

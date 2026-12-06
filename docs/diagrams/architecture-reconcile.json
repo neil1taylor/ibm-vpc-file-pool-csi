@@ -1,174 +1,112 @@
 {
- "width": 1440,
- "height": 720,
- "title": "Architecture: reconcile",
+ "title": "Reconcile: what the reconciler reads, checks and writes",
  "nodes": [
   {
    "id": "t",
    "icon": "KubernetesCRD",
    "label": "FileSharePool CR change\nor every 60 s",
-   "x": 146,
-   "y": 336
+   "x": 0,
+   "y": 208
   },
   {
    "id": "r",
    "icon": "KubernetesDeployment",
    "label": "Reconciler",
-   "x": 536,
-   "y": 336
+   "x": 320,
+   "y": 208
   },
   {
    "id": "api",
    "icon": "APIManagement",
    "label": "IBM VPC API",
-   "x": 1076,
-   "y": 76
+   "x": 140,
+   "y": 0
   },
   {
    "id": "sv",
    "icon": "KubernetesCRD",
    "label": "SubVolume CRs",
-   "x": 1076,
-   "y": 180
+   "x": 320,
+   "y": 0
   },
   {
    "id": "vc",
    "icon": "APIManagement",
    "label": "IBM VPC Client\nnew share",
-   "x": 1076,
-   "y": 284
+   "x": 520,
+   "y": 0
   },
   {
    "id": "ev",
    "icon": "Logging",
    "label": "Warning event\npool at capacity",
-   "x": 1076,
-   "y": 388
+   "x": 140,
+   "y": 416
   },
   {
    "id": "st",
    "icon": "KubernetesCRD",
    "label": "FileSharePool status",
-   "x": 1076,
-   "y": 492
+   "x": 320,
+   "y": 416
   },
   {
    "id": "pm",
    "icon": "Monitoring",
    "label": "Prometheus metrics",
-   "x": 1076,
-   "y": 596
+   "x": 520,
+   "y": 416
   }
  ],
  "edges": [
   {
    "from": "t",
    "to": "r",
+   "label": "triggers",
    "exit": "right",
-   "entry": "left",
-   "label": "triggers"
+   "entry": "left"
   },
   {
    "from": "r",
    "to": "api",
-   "exit": "right",
-   "entry": "left",
    "label": "verify\u00a0share\u00a0health",
-   "waypoints": [
-    [
-     650,
-     360
-    ],
-    [
-     650,
-     100
-    ]
-   ]
+   "exit": "left",
+   "entry": "right"
   },
   {
    "from": "r",
    "to": "sv",
-   "exit": "right",
-   "entry": "left",
    "label": "sum\u00a0allocations",
-   "waypoints": [
-    [
-     672,
-     360
-    ],
-    [
-     672,
-     204
-    ]
-   ]
+   "exit": "right",
+   "entry": "right"
   },
   {
    "from": "r",
    "to": "vc",
-   "exit": "right",
-   "entry": "left",
    "label": "over\u00a0expandThreshold",
-   "waypoints": [
-    [
-     694,
-     360
-    ],
-    [
-     694,
-     308
-    ]
-   ]
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "r",
    "to": "ev",
-   "exit": "right",
-   "entry": "left",
    "label": "at\u00a0maxShares",
-   "waypoints": [
-    [
-     716,
-     360
-    ],
-    [
-     716,
-     412
-    ]
-   ]
+   "exit": "left",
+   "entry": "top"
   },
   {
    "from": "r",
    "to": "st",
-   "exit": "right",
-   "entry": "left",
    "label": "update",
-   "waypoints": [
-    [
-     738,
-     360
-    ],
-    [
-     738,
-     516
-    ]
-   ]
+   "exit": "left",
+   "entry": "left"
   },
   {
    "from": "r",
    "to": "pm",
-   "exit": "right",
-   "entry": "left",
    "label": "emit",
-   "waypoints": [
-    [
-     760,
-     360
-    ],
-    [
-     760,
-     620
-    ]
-   ]
+   "exit": "right",
+   "entry": "top"
   }
  ]
 }

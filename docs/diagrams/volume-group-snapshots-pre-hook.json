@@ -1,49 +1,47 @@
 {
- "width": 1440,
- "height": 720,
- "title": "Volume group snapshots: pre-snapshot hook",
+ "title": "Pre-snapshot hook: onFailure decides whether the group goes on",
  "nodes": [
   {
    "id": "a",
    "icon": "Code",
    "label": "Execute hook\nexec or webhook",
-   "x": 106,
-   "y": 336
+   "x": 0,
+   "y": 0
   },
   {
    "id": "b",
    "icon": "KubernetesJob",
    "label": "Wait up to\ntimeoutSeconds",
-   "x": 396,
-   "y": 336
+   "x": 200,
+   "y": 0
   },
   {
    "id": "ok1",
    "icon": "Microservices",
    "label": "Success\nrecord result, next hook",
-   "x": 816,
-   "y": 136
+   "x": 459,
+   "y": 0
   },
   {
    "id": "fl",
    "icon": "Logging",
    "label": "Failure or timeout",
-   "x": 816,
-   "y": 376
+   "x": 459,
+   "y": 210
   },
   {
    "id": "fg",
    "icon": "Logging",
    "label": "onFailure: FailGroup\nrun all postSnapshotHooks\nreturn error, no snapshots",
-   "x": 1176,
-   "y": 276
+   "x": 780,
+   "y": 135
   },
   {
    "id": "co",
    "icon": "Logging",
    "label": "onFailure: Continue\nrecord failure, BestEffort\nnext hook",
-   "x": 1176,
-   "y": 496
+   "x": 780,
+   "y": 345
   }
  ],
  "edges": [
@@ -56,68 +54,28 @@
   {
    "from": "b",
    "to": "ok1",
-   "exit": "right",
-   "entry": "left",
    "label": "succeeds",
-   "waypoints": [
-    [
-     640,
-     360
-    ],
-    [
-     640,
-     160
-    ]
-   ]
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "b",
    "to": "fl",
-   "exit": "right",
-   "entry": "left",
    "label": "fails",
-   "waypoints": [
-    [
-     640,
-     360
-    ],
-    [
-     640,
-     400
-    ]
-   ]
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "fl",
    "to": "fg",
-   "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     1020,
-     400
-    ],
-    [
-     1020,
-     300
-    ]
-   ]
+   "exit": "top",
+   "entry": "left"
   },
   {
    "from": "fl",
    "to": "co",
    "exit": "right",
-   "entry": "left",
-   "waypoints": [
-    [
-     1020,
-     400
-    ],
-    [
-     1020,
-     520
-    ]
-   ]
+   "entry": "top"
   }
  ]
 }

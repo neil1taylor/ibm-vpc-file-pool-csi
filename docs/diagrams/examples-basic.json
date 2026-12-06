@@ -1,101 +1,85 @@
 {
- "width": 1440,
- "height": 720,
- "title": "The basic example: pool, StorageClass, PVC and pod",
+ "title": "The basic example: pod, PVC, StorageClass, pool and file share",
  "frames": [
   {
    "id": "ex-cluster",
    "type": "cloud",
-   "label": "Kubernetes cluster",
-   "x": 40,
-   "y": 160,
-   "w": 1360,
-   "h": 280
+   "label": "Kubernetes cluster"
   }
  ],
  "nodes": [
   {
-   "id": "ex-pool",
-   "icon": "FileStorage",
-   "label": "FileSharePool\ngeneral-purpose",
-   "x": 120,
-   "y": 250,
-   "new": true,
-   "callout": 1
-  },
-  {
-   "id": "ex-sc",
-   "icon": "KubernetesStorageClass",
-   "label": "StorageClass\ngeneral-purpose",
-   "x": 460,
-   "y": 250,
-   "new": true,
-   "callout": 2
+   "id": "ex-pod",
+   "icon": "KubernetesPod",
+   "label": "Pod\nmy-app-pod",
+   "x": 0,
+   "y": 0,
+   "in": "ex-cluster",
+   "new": true
   },
   {
    "id": "ex-pvc",
    "icon": "KubernetesPVC",
    "label": "PVC\nmy-app-data",
-   "x": 800,
-   "y": 250,
-   "new": true,
-   "callout": 3
+   "x": 180,
+   "y": 0,
+   "in": "ex-cluster",
+   "new": true
   },
   {
-   "id": "ex-pod",
-   "icon": "KubernetesPod",
-   "label": "Pod\nmy-app-pod",
-   "x": 1140,
-   "y": 250,
-   "new": true,
-   "callout": 4
+   "id": "ex-sc",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass\ngeneral-purpose",
+   "x": 360,
+   "y": 0,
+   "in": "ex-cluster",
+   "new": true
+  },
+  {
+   "id": "ex-pool",
+   "icon": "FileStorage",
+   "label": "FileSharePool\ngeneral-purpose",
+   "x": 540,
+   "y": 0,
+   "in": "ex-cluster",
+   "new": true
   },
   {
    "id": "ex-share",
    "icon": "FileStorage",
    "label": "VPC file share\nin us-south-1",
-   "x": 120,
-   "y": 540
+   "x": 756,
+   "y": 0
   }
  ],
  "edges": [
   {
-   "from": "ex-sc",
-   "to": "ex-pool",
-   "label": "names the pool",
-   "exit": "left",
-   "entry": "right"
+   "from": "ex-pod",
+   "to": "ex-pvc",
+   "label": "mounts",
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "ex-pvc",
    "to": "ex-sc",
-   "label": "uses the class",
-   "exit": "left",
-   "entry": "right"
+   "label": "uses\u00a0the\u00a0class",
+   "exit": "right",
+   "entry": "left"
   },
   {
-   "from": "ex-pod",
-   "to": "ex-pvc",
-   "label": "mounts",
-   "exit": "left",
-   "entry": "right"
+   "from": "ex-sc",
+   "to": "ex-pool",
+   "label": "names\u00a0the\u00a0pool",
+   "exit": "right",
+   "entry": "left"
   },
   {
    "from": "ex-pool",
    "to": "ex-share",
    "label": "creates",
-   "exit": "left",
-   "entry": "left",
-   "waypoints": [
-    [
-     80,
-     274
-    ],
-    [
-     80,
-     564
-    ]
-   ]
+   "exit": "right",
+   "entry": "left"
   }
  ],
  "legend": [
@@ -104,6 +88,5 @@
   "2  storageclass.yaml",
   "3  pvc.yaml",
   "4  pod.yaml"
- ],
- "legend_width": 420
+ ]
 }

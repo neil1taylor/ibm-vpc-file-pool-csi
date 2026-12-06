@@ -1,86 +1,84 @@
 {
- "width": 1232,
- "height": 616,
- "title": "Architecture delete volume",
+ "title": "Delete volume: from a deleted PVC to a removed SubVolume",
  "nodes": [
   {
-   "id": "n_c0",
+   "id": "c0",
    "icon": "KubernetesPVC",
    "label": "PVC deleted\nreclaimPolicy Delete",
-   "x": 95,
-   "y": 294
+   "x": 0,
+   "y": 0
   },
   {
-   "id": "n_c1",
+   "id": "c1",
    "icon": "KubernetesDeployment",
    "label": "csi-provisioner",
-   "x": 294,
-   "y": 294
+   "x": 235,
+   "y": 0
   },
   {
-   "id": "n_c2",
+   "id": "c2",
    "icon": "KubernetesDeployment",
    "label": "CSI Controller",
-   "x": 484,
-   "y": 294
+   "x": 470,
+   "y": 0
   },
   {
-   "id": "n_c3",
+   "id": "c3",
    "icon": "KubernetesDeployment",
    "label": "Pool Manager",
-   "x": 674,
-   "y": 294
+   "x": 470,
+   "y": 210
   },
   {
-   "id": "n_c4",
+   "id": "c4",
    "icon": "KubernetesCRD",
    "label": "FileSharePool status",
-   "x": 868,
-   "y": 294
+   "x": 235,
+   "y": 210
   },
   {
-   "id": "n_c5",
+   "id": "c5",
    "icon": "KubernetesCRD",
    "label": "SubVolume CR",
-   "x": 1058,
-   "y": 294
+   "x": 0,
+   "y": 210
   }
  ],
  "edges": [
   {
-   "from": "n_c0",
-   "to": "n_c1",
+   "from": "c0",
+   "to": "c1",
    "label": "DeleteVolume",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c1",
-   "to": "n_c2",
+   "from": "c1",
+   "to": "c2",
    "label": "gRPC\u00a0call",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c2",
-   "to": "n_c3",
+   "from": "c2",
+   "to": "c3",
    "label": "Deallocate()",
    "exit": "right",
-   "entry": "left"
+   "entry": "right"
   },
   {
-   "from": "n_c3",
-   "to": "n_c4",
+   "from": "c3",
+   "to": "c4",
    "label": "decrements\u00a0allocated",
-   "exit": "right",
-   "entry": "left"
+   "exit": "left",
+   "entry": "right"
   },
   {
-   "from": "n_c4",
-   "to": "n_c5",
+   "from": "c4",
+   "to": "c5",
    "label": "deletes",
-   "exit": "right",
-   "entry": "left"
+   "exit": "left",
+   "entry": "right"
   }
  ]
 }

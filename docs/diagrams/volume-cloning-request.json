@@ -1,86 +1,84 @@
 {
- "width": 1368,
- "height": 684,
- "title": "Volume cloning request",
+ "title": "A clone request becomes a Pending SubVolume and an immediate response",
  "nodes": [
   {
-   "id": "n_c0",
+   "id": "c0",
    "icon": "KubernetesPVC",
    "label": "PVC with dataSource\nreferences an existing PVC",
-   "x": 116,
-   "y": 328
+   "x": 0,
+   "y": 0
   },
   {
-   "id": "n_c1",
+   "id": "c1",
    "icon": "KubernetesDeployment",
    "label": "csi-provisioner",
-   "x": 336,
-   "y": 328
+   "x": 215,
+   "y": 0
   },
   {
-   "id": "n_c2",
+   "id": "c2",
    "icon": "KubernetesDeployment",
    "label": "CSI Controller",
-   "x": 572,
-   "y": 328
+   "x": 430,
+   "y": 0
   },
   {
-   "id": "n_c3",
+   "id": "c3",
    "icon": "KubernetesDeployment",
    "label": "Pool Manager",
-   "x": 762,
-   "y": 328
+   "x": 430,
+   "y": 210
   },
   {
-   "id": "n_c4",
+   "id": "c4",
    "icon": "KubernetesCRD",
    "label": "SubVolume CR\ncloneStatus Pending",
-   "x": 952,
-   "y": 328
+   "x": 215,
+   "y": 210
   },
   {
-   "id": "n_c5",
+   "id": "c5",
    "icon": "NFSStorage",
    "label": "CreateVolumeResponse\ncontent_source set",
-   "x": 1164,
-   "y": 328
+   "x": 0,
+   "y": 210
   }
  ],
  "edges": [
   {
-   "from": "n_c0",
-   "to": "n_c1",
+   "from": "c0",
+   "to": "c1",
    "label": "dataSource\u00a0seen",
    "exit": "right",
    "entry": "left"
   },
   {
-   "from": "n_c1",
-   "to": "n_c2",
-   "label": "CreateVolume with content source",
-   "exit": "right",
-   "entry": "left"
+   "from": "c1",
+   "to": "c2",
+   "label": "CreateVolume\u00a0with\u00a0content\u00a0source",
+   "exit": "top",
+   "entry": "top"
   },
   {
-   "from": "n_c2",
-   "to": "n_c3",
+   "from": "c2",
+   "to": "c3",
    "label": "CloneVolume()",
    "exit": "right",
-   "entry": "left"
+   "entry": "right"
   },
   {
-   "from": "n_c3",
-   "to": "n_c4",
+   "from": "c3",
+   "to": "c4",
    "label": "creates",
-   "exit": "right",
-   "entry": "left"
+   "exit": "left",
+   "entry": "right"
   },
   {
-   "from": "n_c4",
-   "to": "n_c5",
+   "from": "c4",
+   "to": "c5",
    "label": "returns",
-   "exit": "right",
-   "entry": "left"
+   "exit": "left",
+   "entry": "right"
   }
  ]
 }

@@ -1,25 +1,15 @@
 {
- "width": 1440,
- "height": 720,
- "title": "Backup and recovery: snapshot pool",
+ "title": "Backups go to a snapshot pool; restore copies them back",
  "frames": [
   {
    "id": "dp",
    "type": "generic",
-   "label": "Data pool",
-   "x": 80,
-   "y": 110,
-   "w": 480,
-   "h": 480
+   "label": "Data pool"
   },
   {
    "id": "sp",
    "type": "generic",
-   "label": "Snapshot pool, backups only",
-   "x": 880,
-   "y": 110,
-   "w": 480,
-   "h": 480
+   "label": "Snapshot pool, backups only"
   }
  ],
  "nodes": [
@@ -27,65 +17,53 @@
    "id": "pv",
    "icon": "KubernetesPVC",
    "label": "PVCs",
-   "x": 296,
-   "y": 216
+   "x": 0,
+   "y": 0,
+   "in": "dp"
   },
   {
    "id": "vd",
    "icon": "KubeVirtVM",
    "label": "VM disks\nall disks, one restore point",
-   "x": 296,
-   "y": 446
+   "x": 230,
+   "y": 0,
+   "in": "dp"
   },
   {
    "id": "l",
    "icon": "Backup",
    "label": "latest backup\nfolder for each volume",
-   "x": 1096,
-   "y": 216
+   "x": 621,
+   "y": 0,
+   "in": "sp"
   },
   {
    "id": "m",
    "icon": "Snapshot",
    "label": "earlier restore points\nhard links, undo files",
-   "x": 1096,
-   "y": 446
+   "x": 874,
+   "y": 0,
+   "in": "sp"
   }
  ],
  "edges": [
   {
    "from": "dp",
    "to": "sp",
-   "exit": "top",
-   "entry": "top",
-   "label": "BackupPolicy",
-   "waypoints": [
-    [
-     320,
-     75
-    ],
-    [
-     1120,
-     75
-    ]
-   ]
+   "exit": "right",
+   "entry": "left",
+   "label": "1\u00a0BackupPolicy"
   },
   {
    "from": "sp",
    "to": "dp",
-   "exit": "bottom",
-   "entry": "bottom",
-   "label": "kubectl\u00a0backup\u00a0restore",
-   "waypoints": [
-    [
-     1120,
-     650
-    ],
-    [
-     320,
-     650
-    ]
-   ]
+   "exit": "left",
+   "entry": "right",
+   "label": "2\u00a0kubectl\u00a0backup\u00a0restore"
   }
+ ],
+ "legend": [
+  "1  A BackupPolicy copies the volumes in the data pool to the snapshot pool",
+  "2  kubectl backup restore copies a restore point back to the data pool"
  ]
 }
