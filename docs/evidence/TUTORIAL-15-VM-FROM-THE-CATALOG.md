@@ -9,3 +9,6 @@ Moved off the page:
 Wording changes: "This is the recommended way" removed (vendor advice not cited); "Expected:" labels replaced by statements; Terms, goals and a short description added; Prerequisites renamed "Before you begin".
 Diagram `images/tutorial-15-vm-from-catalog.drawio.svg` kept unchanged; not re-checked against the builder.
 Could not verify: the Beta status (copied from FEATURES.md as written); the OpenShift console screen text for versions after 4.21.
+
+## Readability pass, 6 December 2026
+- Lab worker node name and share ID in captured output replaced by placeholders.

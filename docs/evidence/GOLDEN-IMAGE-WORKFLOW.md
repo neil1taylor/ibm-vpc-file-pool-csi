@@ -10,3 +10,6 @@ Not verified:
 - The `make test-vm` flags and runtime (13-14 minutes) were not re-run in this pass.
 
 Changes: new title and short description; Terms section added; two bold lines turned into plain lines. No facts added.
+
+## Readability pass, 6 December 2026
+- The note "being tested, not yet verified" about creating a VM from the console catalog is replaced by a pointer to Tutorial 15, which runs it.

@@ -208,7 +208,7 @@ Example: a backup of a volume that holds a log folder.
 
 A **guest freeze** is a request through the VM's guest agent. The guest writes its pending data and holds new writes for a moment. The driver freezes a guest for the QEMU copy, and the guest thaws by itself after 30 seconds at most. OpenShift does its own freeze when you take a VM snapshot from the console. For an instant snapshot, the driver then does not freeze again.
 
-Example: a freeze of 0.15 seconds was measured in a lab test.
+Example: a freeze of 0.15 seconds was measured in one test.
 
 ---
 

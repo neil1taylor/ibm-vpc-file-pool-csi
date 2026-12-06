@@ -232,7 +232,7 @@ The command `oc get pvc -n pool-tutorial-backup files-console` shows `Bound`. Co
 
 The backup of a VM disk is one raw disk. The driver reads the file systems inside it with a small read-only appliance, so you can get back one file of the guest without starting the VM.
 
-This step needs a VM with a disk that a `BackupPolicy` backs up (see [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md#vms)), on a pool that sets `defaultUID` and `defaultGID` (use `107` for both), and VM-disk browsing on in the install. The first backup of a 32 GiB VM disk took 7 to 12 minutes in the lab, and `LAST BACKUP` in `kubectl backup list` can stay `-` for several minutes after the backup ends:
+This step needs a VM with a disk that a `BackupPolicy` backs up (see [Part 10](TUTORIAL-10-BACKUP-AND-RESTORE.md#vms)), on a pool that sets `defaultUID` and `defaultGID` (use `107` for both), and VM-disk browsing on in the install. The first backup of a 32 GiB VM disk took 7 to 12 minutes, and `LAST BACKUP` in `kubectl backup list` can stay `-` for several minutes after the backup ends:
 
 ```bash
 helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi -n kube-system \
@@ -244,9 +244,10 @@ helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi -n kube-system \
 
 Set `backupBrowse.guest.kvmDevice=true` where the nodes have the KVM device. A first listing then takes about 25 seconds instead of about 45. To browse or restore a VM disk that is in COS, `backupBrowse.cos` must also be on (the default).
 
-Set the claim of the VM disk and list it. The first listing shows the file systems of the guest as folders:
+Set the policy that backs up the VM disk (the policy of Part 10 only if it selects the VM) and the claim of the VM disk, then list it. The first listing shows the file systems of the guest as folders:
 
 ```bash
+export POLICY=<policy that backs up the VM disk>
 export VMNS=vms
 export DISK=my-vm-rootdisk
 
@@ -276,14 +277,14 @@ kubectl backup restore-files --policy ${POLICY} --pvc ${VMNS}/${DISK} --fs sda4 
 The output shows the folder list (one line each, as in `ls -l`), then the file `/tmp/restored/hosts`, then the restore progress:
 
 ```
-Restore bfr-8c79aeb7900de297-0 asked: 1 paths from tutf-vms/my-vm-rootdisk (policy tutf-nightly, the latest copy) into a new claim tutf-vms/vm-files
+Restore bfr-8c79aeb7900de297-0 asked: 1 paths from vms/my-vm-rootdisk (policy <policy>, the latest copy) into a new claim vms/vm-files
   Pending 
   Measuring measuring the chosen files to size the new claim
   Provisioning waiting for the driver to bind the new claim
   Restoring copying the files into the new claim
   Done restored 1 files, 2 folders and 0 links (158 bytes)
 Restore bfr-8c79aeb7900de297-0: Done - restored 1 files, 2 folders and 0 links (158 bytes)
-The new claim tutf-vms/vm-files holds the files.
+The new claim vms/vm-files holds the files.
 1 files, 2 folders, 0 links, 158 bytes
 ```
 

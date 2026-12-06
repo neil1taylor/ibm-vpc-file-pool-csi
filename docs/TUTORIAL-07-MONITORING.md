@@ -175,7 +175,7 @@ helm upgrade ibm-vpc-file-pool-csi charts/ibm-vpc-file-pool-csi \
 
 ### Method B: Without Helm
 
-The controller serves its metrics over HTTPS and wants a bearer token that may `get` `/metrics`, so a plain ServiceMonitor with no TLS or token settings does not work. Copy the settings from the chart's `servicemonitor.yaml`, or see [MONITORING.md](MONITORING.md).
+This tutorial gives no hand-written ServiceMonitor, because a working one depends on values that only the chart fills in. The controller serves its metrics over HTTPS and wants a bearer token that may `get` `/metrics`, so a ServiceMonitor with no TLS or token settings does not work. A ServiceMonitor must send the token of an allowed service account and trust the certificate of the controller's Service. [MONITORING.md](MONITORING.md), section "Prometheus Operator (ServiceMonitor)", describes what the chart sets. To get the objects without installing the chart, use the chart's template `templates/servicemonitor.yaml` in the repository as the starting point.
 
 ### Verify Scraping
 

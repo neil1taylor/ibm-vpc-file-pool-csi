@@ -46,7 +46,7 @@ By the end of this tutorial you will have:
 Set the names once. Change them for your account:
 
 ```bash
-export RG=rovslab-prod-eude-rg          # resource group of the cluster
+export RG=<resource group of the cluster>
 export COS=pool-csi-backup-test-cos     # COS instance name
 export BUCKET=pool-csi-backup-test-$(date -u +%m%d%H%M)   # bucket names are unique worldwide
 export SID=pool-csi-backup-test-driver  # service ID that owns the driver's key
@@ -169,7 +169,7 @@ The test objects stay in the bucket. Only you can remove them, with your own log
 
 A context-based restriction (CBR) rule makes COS refuse the bucket to every address except the ones you list. If the key leaks, it is useless from anywhere else. A rule needs a **network zone**: a list of addresses and VPCs.
 
-If you already have a zone for the cluster (the lab has `rovslab-prod-eude-allowed`: the cluster VPC and the admin addresses), use it. Otherwise make one:
+If you already have a zone for the cluster (a zone that lists the cluster VPC and the admin addresses), use it. Otherwise make one:
 
 ```bash
 ibmcloud cbr zone-create --name backup-bucket-allowed \

@@ -398,9 +398,9 @@ The `oc get subvolumes -o wide` output has no clone column. It lists the same th
 
 ```
 NAME                                       POOL        SHARE                                       SIZE   PVC              NAMESPACE     PHASE
-pvc-4d09c6ec-845e-4ea5-b836-bdb426d0da8d   tutc-data   r010-ea7495e9-ed90-4f19-bbab-811328ca4a85   1      files            tutc-backup   Bound
-pvc-706ad9ab-2875-4697-b9ff-c7ec81f31aa5   tutc-data   r010-ea7495e9-ed90-4f19-bbab-811328ca4a85   1      files-restored   tutc-backup   Bound
-pvc-add2a0b3-0b65-42a7-882b-b5be4763ee3b   tutc-data   r010-ea7495e9-ed90-4f19-bbab-811328ca4a85   1      files-clone      tutc-backup   Bound
+pvc-4d09c6ec-845e-4ea5-b836-bdb426d0da8d   tutc-data   r010-<share id>   1      files            tutc-backup   Bound
+pvc-706ad9ab-2875-4697-b9ff-c7ec81f31aa5   tutc-data   r010-<share id>   1      files-restored   tutc-backup   Bound
+pvc-add2a0b3-0b65-42a7-882b-b5be4763ee3b   tutc-data   r010-<share id>   1      files-clone      tutc-backup   Bound
 ```
 
 ---

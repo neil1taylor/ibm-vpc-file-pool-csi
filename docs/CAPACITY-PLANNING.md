@@ -100,7 +100,7 @@ See [PERFORMANCE-TUNING.md — IOPS Planning](PERFORMANCE-TUNING.md#iops-plannin
 
 ## How Many VMs One Share Carries (Measured)
 
-These numbers come from the PoolBench performance test on a lab cluster. The test adds VMs to one 3,900 GB share in steps of 15, up to 90. One VM in three runs Windows Server 2022, the others CentOS Stream 9. Each VM does 30 IOPS all the time and a burst of 300 IOPS for 45 seconds every 10 minutes (70% reads, blocks of 4, 16 and 64 KiB).
+These numbers come from the PoolBench performance test on one cluster. The test adds VMs to one 3,900 GB share in steps of 15, up to 90. One VM in three runs Windows Server 2022, the others CentOS Stream 9. Each VM does 30 IOPS all the time and a burst of 300 IOPS for 45 seconds every 10 minutes (70% reads, blocks of 4, 16 and 64 KiB).
 
 The **knee** is the first VM count where users would notice: more than a quarter of the VMs have a p95 latency over 20 ms, a burst is slow, an I/O stalls, or the share is at its IOPS limit. **Safe count** is the largest step that is 80% of the knee or less, so there is room to spare.
 

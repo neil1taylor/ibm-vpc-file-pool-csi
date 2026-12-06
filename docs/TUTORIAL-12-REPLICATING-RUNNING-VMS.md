@@ -4,7 +4,7 @@ Copy a running VM and all its disks to a second cluster while it keeps running, 
 
 > **Tutorial Series:** [Index](TUTORIAL.md) | [Part 1: Pool Creation](TUTORIAL-01-POOL-CREATION.md) | [Part 2: Snapshots & Clones](TUTORIAL-02-SNAPSHOTS-AND-CLONES.md) | [Part 3: Group Snapshots & Hooks](TUTORIAL-03-GROUP-SNAPSHOTS-AND-HOOKS.md) | [Part 4: Pool Configuration](TUTORIAL-04-POOL-CONFIGURATION.md) | [Part 5: Golden Images](TUTORIAL-05-GOLDEN-IMAGES.md) | [Part 6: Replication & Failover](TUTORIAL-06-REPLICATION-AND-FAILOVER.md) | [Part 7: Monitoring](TUTORIAL-07-MONITORING.md) | [Part 8: Migration & Console](TUTORIAL-08-MIGRATION-AND-CONSOLE.md) | [Part 9: COS Bucket for Backups](TUTORIAL-09-COS-BACKUP-BUCKET.md) | [Part 10: Backup & Restore](TUTORIAL-10-BACKUP-AND-RESTORE.md) | [Part 11: Instant VM Snapshots](TUTORIAL-11-INSTANT-VM-SNAPSHOTS.md) | **Part 12 of 17** | [Part 13: Failover of Running VMs](TUTORIAL-13-FAILOVER-OF-RUNNING-VMS.md) | [Part 14: Console Restore](TUTORIAL-14-CONSOLE-RESTORE.md) | [Part 15: VM from the Catalog](TUTORIAL-15-VM-FROM-THE-CATALOG.md) | [Part 16: Console Backups, Clones & Receiver](TUTORIAL-16-CONSOLE-BACKUPS-CLONES-RECEIVER.md) | [Part 17: Restore Files from a Backup](TUTORIAL-17-RESTORE-FILES-FROM-A-BACKUP.md)
 
-**Time:** about 1 hour, most of it waiting for the first copy. The feature is Experimental. Read [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks", for the design and the lab results.
+**Time:** about 1 hour, most of it waiting for the first copy. The feature is Experimental. Read [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks", for the design and the measured results.
 
 ![QEMU writes a staging file, a Job sends it over HTTPS to the receiver, and the receiver applies it to the disk and keeps undo files](images/tutorial-12-vm-copy.drawio.svg)
 
@@ -41,7 +41,7 @@ By the end of this tutorial you will have:
 The copy runs in five stages:
 
 1. The controller freezes the guest file systems for a short time. QEMU (the program that runs the VM) starts a copy of every disk of the VM at that one point in time. The guest thaws.
-2. QEMU writes the copy slowly, 20 MB/s for each disk by default, so the VM keeps its speed.
+2. QEMU writes the copy slowly, so the VM keeps its speed. By default the speed is adaptive and starts at 15 MB/s for each disk (see `vmCopyAdaptive` in Step 3). With `vmCopyAdaptive: false` it is a fixed 20 MB/s.
 3. A Job sends the copy to the receiver on the destination cluster. The receiver applies it.
 4. QEMU keeps a change list. The next copy holds only the blocks that changed.
 5. Before the receiver changes a block, it saves the old contents in an undo file. The undo files are restore points.
@@ -117,7 +117,7 @@ The output shows:
 
 ```
 NAME           ZONE      PROFILE   SHARES   CAPACITY   ALLOCATED   PVCS   PHASE
-tutf-dr-pool   eu-de-2   dp2       1        500        0           0      Ready
+dr-vm-pool    eu-de-2   dp2       1        500        0           0      Ready
 ```
 
 The receiver needs a volume that is big enough for all the disks you replicate, plus room for restore points:
@@ -239,12 +239,12 @@ src get replicationpolicy vm-to-dr -o json | jq -c '.status.subVolumeStatuses[] 
 
 ```
 NAME            SOURCE          DEST   SCHEDULE   PHASE    LAST SYNC
-tutf-vm-to-dr   tutf-src-pool          15m        Active   53s
+vm-to-dr       vm-pool                15m        Active   53s
 {"sv":"pvc-65968d12-062","phase":"Copying","restorePoint":null,"consistency":null,"err":null}
 {"sv":"pvc-fbe4c104-cd1","phase":"Copying","restorePoint":null,"consistency":null,"err":null}
 ```
 
-The phase of a copy is `Copying` while QEMU writes the staging file, and `Sending` while a Job applies it at the destination. The first copy is a full copy. At 20 MB/s, a 20 GB disk needs about 17 minutes, and a 100 GB disk about 1.5 hours.
+The phase of a copy is `Copying` while QEMU writes the staging file, and `Sending` while a Job applies it at the destination. The first copy is a full copy. At a fixed 20 MB/s (`vmCopyAdaptive: false`), a 20 GB disk needs about 17 minutes, and a 100 GB disk about 1.5 hours. With the default adaptive speed, the first copy of the two disks in this tutorial took 11 minutes.
 
 **Expected after the first copy:** every disk of the VM has the same `copyRestorePoint`, `consistency` is `FileSystemConsistent`, and `vmCopy` is empty (`null` in the output).
 

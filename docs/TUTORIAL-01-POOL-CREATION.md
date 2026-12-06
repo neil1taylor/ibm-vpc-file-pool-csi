@@ -209,7 +209,7 @@ ibmcloud is share-mount-target <SHARE_ID> <MOUNT_TARGET_ID>
 
 The `Mount path` line shows the NFS server and export path. For a share with security group access, the server is the mount target's IP address, for example:
 ```
-10.250.0.146:/3e27a9f6_f028_4dc8_8b82_dc022bb825ad
+<mount target IP>:/<export path of the share>
 ```
 
 This is the NFS server that worker nodes connect to when pods use PVCs from this pool.

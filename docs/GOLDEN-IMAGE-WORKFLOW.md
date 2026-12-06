@@ -139,7 +139,7 @@ Two pools must not send golden images to the same namespace. The names collide. 
 
 When you delete a pool, the driver first deletes its golden DataVolumes, PVCs and Templates in its target namespaces, and its DataSources. The syncer skips pools that are being deleted.
 
-> **Note:** Creating a VM from the console catalog (InstanceTypes tab) with its boot disk on the pool is being tested. It is not yet verified.
+> **Note:** [Part 15](TUTORIAL-15-VM-FROM-THE-CATALOG.md) creates a VM from the console catalog (InstanceTypes tab) with its boot disk on the pool, without the golden image syncer.
 
 ### Verification
 

@@ -106,7 +106,7 @@ Controls how the IBM Cloud API key is injected into the controller.
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `cdi.copyPodMemoryLimit` | string | `8Gi` | The controller keeps the memory limit of CDI's copy pods at least this high, through the OpenShift Virtualization `HyperConverged` setting `spec.resourceRequirements.storageWorkloads`. CDI's default of 600M is too small for copies onto NFS: the pod is killed. On rovslab, a 25 GB copy failed with 2Gi and finished with 8Gi. Empty turns the check off |
+| `cdi.copyPodMemoryLimit` | string | `8Gi` | The controller keeps the memory limit of CDI's copy pods at least this high, through the OpenShift Virtualization `HyperConverged` setting `spec.resourceRequirements.storageWorkloads`. CDI's default of 600M is too small for copies onto NFS: the pod is killed. In one test, a 25 GB copy failed with 2Gi and finished with 8Gi. Empty turns the check off |
 | `goldenImageSyncer.interval` | string | `5m` | Background golden image syncer poll interval (Go duration). Controls how often the syncer checks for new CDI DataImportCrons and updates golden images |
 
 ## Backup Browse
@@ -141,7 +141,7 @@ Settings for browsing files inside a VM disk.
 | `backupBrowse.guest.image.tag` | string | `""` | Empty means the tag of the driver image |
 | `backupBrowse.guest.kvmDevice` | bool | `false` | Ask the helper pod for the KVM device (`devices.kubevirt.io/kvm`). With it the appliance starts in about 1.5 seconds, without it in about 12 (and every folder opened or file read starts one). A pod that asks waits until a node has the device, so turn it on only where nodes have it |
 | `backupBrowse.guest.cpuLimit` | string | `""` | CPU limit of the helper pod. Empty means `1` |
-| `backupBrowse.guest.memoryLimit` | string | `""` | Memory limit. Empty means `1Gi` (the appliance peaked at about 550 MiB in the lab) |
+| `backupBrowse.guest.memoryLimit` | string | `""` | Memory limit. Empty means `1Gi` (the appliance peaked at about 550 MiB in a test) |
 | `backupBrowse.guest.startTimeout` | string | `20m` | A session on a VM disk ends if its helper is not ready after this long. It covers waiting for a backup copy that is being written (5 minutes at most) and the start of the appliance (10 minutes at most) |
 
 The chart also makes, in the browse namespace, a Role that lets the controller make, change and delete Secrets there (the session Secrets, and copies of the image pull secrets, which the controller copies from the release namespace), and a NetworkPolicy that lets only the backup gateway pods of the release namespace reach the helper pods, on port 8443. **Moving from the earlier part:** sessions that were open in the release namespace are not followed; they end by themselves within 2 hours and their objects are removed with them.

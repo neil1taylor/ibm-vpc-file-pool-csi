@@ -750,7 +750,7 @@ dr-driver   repl-pool          5m         Active   <timestamp>
 
 > **Note:** The `DEST` column is blank because driver-to-driver mode uses `destinationEndpoint` instead of `destinationNFSServer`.
 
-How long this takes: in a lab run, three small volumes (a few MB) took about 1 minute. Larger volumes take longer. Some details:
+How long this takes: in one test run, three small volumes (a few MB) took about 1 minute. Larger volumes take longer. Some details:
 
 - `maxParallelSyncs: 2` starts two volumes at once. The third waits for the next check of the policy (`deferred: parallel limit` in the status).
 - The controller checks a running cycle every 7 to 30 seconds. While a cycle runs, the policy can show `sync in progress` for a volume.
@@ -875,7 +875,7 @@ EOF
 - `postSyncHooks` runs `thaw-app` after the sync completes
 - If the post-sync hook fails, `onError: Continue` logs the error but does not affect the sync result
 
-The pre-sync hook runs when a cycle starts, and the post-sync hook runs when the whole cycle has finished. With small volumes the two hooks run close together: in a lab run they were about 53 seconds apart. With larger volumes or a parallel limit that makes volumes wait, they can be many minutes apart (see the timing note in Step 6f). Check that they ran in the controller log:
+The pre-sync hook runs when a cycle starts, and the post-sync hook runs when the whole cycle has finished. With small volumes the two hooks run close together: in one test run they were about 53 seconds apart. With larger volumes or a parallel limit that makes volumes wait, they can be many minutes apart (see the timing note in Step 6f). Check that they ran in the controller log:
 
 ```bash
 oc logs -n kube-system -l app.kubernetes.io/component=controller -c csi-controller --tail=3000 | grep -E 'Running hook|Hook (succeeded|failed)'
@@ -1186,7 +1186,7 @@ kubectl failover execute --nfs-mount-path /data --prepare-only --rewind-to <rest
 
 The policy fields `vmCopyAdaptive` (default `true`), `vmCopySpeedLimitMBps` (the highest speed; none by default) and `restorePointKeepHours` (default 24) control the copy speed and how long the destination keeps restore points. An adaptive copy starts at 15 MB/s for each disk, speeds up while the share the VM reads is quiet, and slows down when the share's latency passes `vmCopyMaxLatencyMs` (default 15). Without the node agents' metrics, or with `vmCopyAdaptive: false`, the copy runs at the fixed `vmCopySpeedLimitMBps` (default 20; 0 means no limit).
 
-See [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks", for the details and the lab results.
+See [CROSS-REGION-DR.md](CROSS-REGION-DR.md), "Running VM disks", for the details and the measured results.
 
 ---
 

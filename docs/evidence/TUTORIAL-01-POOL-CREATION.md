@@ -9,3 +9,6 @@ Wording changed from "should" to fact for expected states (PVCs bind, VM starts,
 Not verified in this pass: no command was re-run. The Terms definitions come from the project's CONTEXT.md vocabulary and the page's own text.
 
 Diagrams kept: `images/tutorial-01-vm-disks.drawio.svg` and `images/tutorial-01-storageclass-chain.drawio.svg` (draw.io files, not builder files; no layout JSON in the repo). Both match the text.
+
+## Readability pass, 6 December 2026
+- Example mount path replaced by a placeholder.

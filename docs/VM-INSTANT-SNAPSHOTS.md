@@ -51,7 +51,7 @@ To see it step by step, open [the interactive picture](diagrams/vm-snapshot-chai
 
 ## Why the driver does it this way
 
-- **A plain copy cannot be instant.** Today the driver copies the whole disk for each snapshot, at 20 MB/s by default: about 7 hours for 500 GB.
+- **A plain copy cannot be instant.** Today the driver copies the whole disk for each snapshot, at an adaptive speed that starts at 15 MB/s. At a fixed 20 MB/s, 500 GB takes about 7 hours.
 - **The file share cannot clone a file instantly.** The shares accept NFS 4.2, but they refuse a file clone (`cp --reflink` returns "Operation not supported").
 - **Share-level VPC snapshots are not used.** They cover every volume on the share, not one disk.
 

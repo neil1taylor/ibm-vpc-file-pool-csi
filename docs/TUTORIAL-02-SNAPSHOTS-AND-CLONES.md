@@ -272,7 +272,7 @@ EOF
 **What this does:**
 - Creates a VolumeSnapshot named `test-data-snap` targeting the `test-data` PVC
 - The `ibm-vpc-file-pool` VolumeSnapshotClass tells the CSI external-snapshotter sidecar to call the pool driver's `CreateSnapshot` RPC
-- A Kubernetes Job in the driver's namespace copies the SubVolume's directory into a snapshot path (e.g., `/pvcs/.snapshots/snap-snapshot-xxx`) on the same VPC file share. The copy is not instant (36 seconds for this small volume in a lab run)
+- A Kubernetes Job in the driver's namespace copies the SubVolume's directory into a snapshot path (e.g., `/pvcs/.snapshots/snap-snapshot-xxx`) on the same VPC file share. The copy is not instant (36 seconds for this small volume in one test run)
 - The driver creates a `Snapshot` CR (kind: Snapshot, apiVersion: storage.ibmcloud.io/v1alpha1) that tracks the snapshot on disk
 
 > **Consistency:** A snapshot of a volume that a pod is writing to is not one point in time, because files can change while the copy runs. Here no pod uses the volume, so the copy is consistent. For a disk of a running VM, the snapshot is a QEMU copy (or an instant snapshot where the KubeVirt `Sidecar` feature gate is on). See [KNOWN-LIMITATIONS.md](KNOWN-LIMITATIONS.md#snapshots-and-clones) and [VM-INSTANT-SNAPSHOTS.md](VM-INSTANT-SNAPSHOTS.md).

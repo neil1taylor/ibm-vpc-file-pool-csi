@@ -10,3 +10,6 @@ Changes made and why:
 
 Not verified: the pool sizing figures (50-200 PVCs per share) are a rule of thumb without a recorded test. The FAQ and Compatibility Matrix sections are unchanged.
 - "On rovslab, a RHEL 9 VM had its guest agent about 103 seconds after it was created" became "In a lab run, ..." (same figure as in FEATURES.md).
+
+## Readability pass, 6 December 2026
+- Multi-zone paragraph said pods in every zone can mount a pool's share and that `accessorZones` is not used. The code gives a volume topology of the home zone only, unless `accessorZones` is set; with it the StorageClass uses WaitForFirstConsumer (`pkg/pool/storageclass.go`, `pkg/driver/controller.go`). The page now says so. Cross-zone mounting stays untested.

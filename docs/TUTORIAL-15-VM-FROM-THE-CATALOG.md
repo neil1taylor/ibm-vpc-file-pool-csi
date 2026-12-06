@@ -332,8 +332,8 @@ oc get vmi -n ${NS} ${VM} \
 The VMI is `Running`, and the second command prints `True`. The guest agent starts a little after the guest boots, so repeat the second command if it prints nothing. If you used the console, change `VM` to the name of your VM.
 
 ```
-NAME         AGE   PHASE     IP           NODENAME                                              READY
-catalog-vm   58s   Running   172.24.1.8   kube-daqbbbaf0gn8s8e2ku1g-rovslabdreu-try5-00001280   True
+NAME         AGE   PHASE     IP           NODENAME             READY
+catalog-vm   58s   Running   172.24.1.8   <worker node name>   True
 True
 ```
 
@@ -360,7 +360,7 @@ oc get subvolume ${PV} -o jsonpath='{.spec.poolName}{" "}{.spec.shareID}{" "}{.s
 The output shows the name of your pool, a share ID, a folder such as `/pvcs/pvc-<uuid>`, and the phase `Bound`. The disk is the file `disk.img` in that folder, on that share.
 
 ```
-tutc-data r010-ea7495e9-ed90-4f19-bbab-811328ca4a85 /pvcs/pvc-4a9bc6e6-4b28-4311-a0e6-78ef6a02131b Bound
+tutc-data r010-<share id> /pvcs/pvc-4a9bc6e6-4b28-4311-a0e6-78ef6a02131b Bound
 ```
 
 See the file from inside the VM's pod. The VM's `virt-launcher` pod has the disk under `/var/run/kubevirt-private/vmi-disks/<disk name>/`:

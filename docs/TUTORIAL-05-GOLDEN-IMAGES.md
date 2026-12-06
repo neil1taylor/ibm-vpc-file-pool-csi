@@ -368,7 +368,7 @@ EOF
 
 > **Note:** The syncer skips processing if the pool StorageClass is already the cluster default (CDI native mode handles it). Make sure you restored the original default in Step 3 before proceeding.
 
-The syncer starts its first cycle 30 seconds after the controller starts, then runs every `goldenImageSyncer.interval` of the driver (5 minutes by default). In a lab run the first DataVolumes appeared about 5 minutes after the pool update, not after 30 seconds.
+The syncer starts its first cycle 30 seconds after the controller starts, then runs every `goldenImageSyncer.interval` of the driver (5 minutes by default). In one test run the first DataVolumes appeared about 5 minutes after the pool update, not after 30 seconds.
 
 ### Watch the DataVolumes
 
@@ -392,7 +392,7 @@ NAME                               PHASE       PROGRESS   RESTARTS   AGE
 golden-centos-stream9-image-cron   Succeeded   100.0%                1m
 ```
 
-In a lab, a CentOS Stream 9 import took from 40 seconds to about 10 minutes (9 to 10 minutes when two imports ran at once). The progress can stay near 99% for several minutes while CDI finishes the image.
+In one test, a CentOS Stream 9 import took from 40 seconds to about 10 minutes (9 to 10 minutes when two imports ran at once). The progress can stay near 99% for several minutes while CDI finishes the image.
 
 `imageFilter: [centos]` is a substring match, so it also picks up `centos-stream10-image-cron`. You get two DataVolumes, PVCs and Templates (`centos-stream9-nfs-pool` and `centos-stream10-nfs-pool`). Use `centos-stream9` as the filter to get only one.
 
@@ -467,7 +467,7 @@ Watch the VM start:
 oc get vm golden-syncer-vm -n ${TUTORIAL_NS} -w
 ```
 
-The boot PVC clone is a copy within the same NFS share. A Job copies the whole 15 GiB image, not only the 1.8 GiB of data. On a pool with 100 IOPS this took 44 minutes in a lab run, and the VM stayed `Starting` until the copy ended (the pod waits on the clone). `oc process` also prints a `spec.running is deprecated` warning, which you can ignore. To make the clone faster, use a pool with higher IOPS, for example 1000 or more (see the tier example in [Part 4](TUTORIAL-04-POOL-CONFIGURATION.md)). Watch the copy with `oc get subvolumes -l storage.ibmcloud.io/pool=${POOL_NAME}`. The boot PVC shows `Cloning` until it is `Bound`:
+The boot PVC clone is a copy within the same NFS share. A Job copies the whole 15 GiB image, not only the 1.8 GiB of data. On a pool with 100 IOPS this took 44 minutes in one test run, and the VM stayed `Starting` until the copy ended (the pod waits on the clone). `oc process` also prints a `spec.running is deprecated` warning, which you can ignore. To make the clone faster, use a pool with higher IOPS, for example 1000 or more (see the tier example in [Part 4](TUTORIAL-04-POOL-CONFIGURATION.md)). Watch the copy with `oc get subvolumes -l storage.ibmcloud.io/pool=${POOL_NAME}`. The boot PVC shows `Cloning` until it is `Bound`:
 
 ```bash
 oc get pvc -n ${TUTORIAL_NS} | grep golden-syncer-vm
@@ -595,7 +595,7 @@ oc delete templates -n ${TUTORIAL_NS} -l pool.storage.ibmcloud.io/golden-image=t
 oc delete datasources -n openshift-virtualization-os-images \
     -l pool.storage.ibmcloud.io/golden-image=true,pool.storage.ibmcloud.io/pool=${POOL_NAME} --ignore-not-found
 
-# 6-7. Wait for the driver to delete the SubVolumes (about 35 seconds in a lab
+# 6-7. Wait for the driver to delete the SubVolumes (about 35 seconds in one test
 #      run). Do not delete SubVolumes by hand while this runs.
 for i in $(seq 1 30); do
     [ -z "$(oc get subvolumes.storage.ibmcloud.io \

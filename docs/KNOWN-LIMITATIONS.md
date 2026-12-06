@@ -14,6 +14,15 @@ Bold labels are where a limitation applies. Grey labels have no limitation of th
 4. NFS Encryption in Transit: the driver does not encrypt NFS traffic.
 5. VPC Account Quota: every share counts against the account limit.
 
+## Terms used in this page
+
+- **PVC**: a PersistentVolumeClaim, a request for a volume.
+- **SubVolume**: the driver's record of one PVC. It names the share, the folder and the size.
+- **Share**: an IBM Cloud VPC file share, an NFS file system that you pay for by size.
+- **Replication**: copying volumes to a destination on a schedule. [CONTEXT.md](CONTEXT.md) defines it.
+- **Group snapshot** (`VolumeGroupSnapshot`): a snapshot of several PVCs as one group. It is not active in this driver.
+
+
 ## Quota Enforcement
 
 **What:** Per-PVC quotas are advisory only. The driver records a requested size in the SubVolume CR and reports it via `NodeGetVolumeStats`, but does not enforce a hard capacity limit per subdirectory.
@@ -189,13 +198,13 @@ Safe customization: adding options like `noatime`, `rsize=1048576`, or `timeo=30
 
 ## Cross-Zone Node Failover
 
-**What:** Cross-zone accessor bindings (`spec.accessorZones`) create mount targets in multiple VPC zones, but the node agent always selects the mount target IP matching the node's own zone. If all nodes in a zone are lost, pods rescheduled to a different zone will use that zone's mount target IP (if configured). There is no automatic failover to a different zone's mount target for an already-mounted share.
+**What:** A share has one mount target, in the pool's home zone. Accessor zones (`spec.accessorZones`) let nodes in other zones mount that same mount target across zones, and the pool status records its address for each accessor zone. If the home zone is lost, no node can reach the share, and the driver makes no mount target in another zone.
 
-**Why:** NFS mount targets are zone-local. A mount target in `us-south-1` is only reachable from nodes in `us-south-1`. The driver selects the correct zone IP at mount time, not dynamically at runtime.
+**Why:** The mount target is a network interface in one subnet of the home zone. The driver reads it from the share when it mounts, and does not move it at run time.
 
-**Workaround:** Configure `accessorZones` for all zones where worker nodes may be scheduled. This ensures mount targets exist in every zone before pods arrive.
+**Workaround:** Configure `accessorZones` for all zones where worker nodes may be scheduled, so that pods can start there. To survive the loss of the home zone, replicate to a pool in another zone (see [CROSS-REGION-DR.md](CROSS-REGION-DR.md)).
 
-**Roadmap:** No change planned — this is by design. Zone-local mount targets are a VPC networking constraint.
+**Roadmap:** No change planned.
 
 ## CDI (Containerized Data Importer) Compatibility
 

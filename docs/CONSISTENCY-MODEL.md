@@ -10,6 +10,16 @@ What the IBM VPC File Pool CSI Driver does and does not guarantee about data con
 
 ---
 
+## Terms used in this page
+
+- **File-level consistency**: each file in a copy is whole and unchanged by the copy, but different files may come from different moments.
+- **Crash consistent**: a copy that looks like the disk after a power loss.
+- **Application consistent**: a copy taken while the application had stopped writing, so all its files belong to one moment.
+- **Quiesce hook**: a command or HTTP call that tells an application to pause writes before a copy and resume them after it.
+- **Close-to-open consistency**: the NFS rule that a client sees the writes of another client only after the writer closes the file and the reader opens it.
+- **Restore point**: the time of one consistent copy of all the disks of a VM. [CONTEXT.md](CONTEXT.md) defines it.
+
+
 ## Why cp -a, Not COW
 
 Every data-copy operation in this driver -- snapshots (Phase 4a), clones (Phase 4b), group snapshots (Phase 4c), and DR replication (Phase 4d) -- ultimately reduces to a recursive file copy (`cp -a` or `rsync`). This is not a design choice we made lightly. It is the only option.

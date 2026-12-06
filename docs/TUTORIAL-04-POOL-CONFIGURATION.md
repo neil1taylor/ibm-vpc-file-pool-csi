@@ -551,7 +551,7 @@ expand-pool   eu-de-1   dp2       2        40         17          4      Ready
 
 **What happened:**
 1. The pool detected 85% utilization (over the 80% threshold)
-2. The pool stayed `Ready` while the new VPC file share was being created. In a lab run the `Expanding` phase did not show. `SHARES` stayed at 1 and changed to 2 only when the share was ready, about a minute later
+2. The pool stayed `Ready` while the new VPC file share was being created. In one test run the `Expanding` phase did not show. `SHARES` stayed at 1 and changed to 2 only when the share was ready, about a minute later
 3. The pool then showed 2 shares and 40 GB capacity
 
 ### Check the new share with the VPC CLI
@@ -767,7 +767,7 @@ Clean up all pools and resources created in this tutorial. Delete in reverse dep
 # 1. Delete all PVCs in the tutorial namespace
 oc delete pvc --all -n ${TUTORIAL_NS} --timeout=60s
 
-# 2-3. Wait for the driver to delete the SubVolumes (about 35 seconds in a lab
+# 2-3. Wait for the driver to delete the SubVolumes (about 35 seconds in one test
 #      run). Do not delete SubVolumes by hand while this runs.
 for i in $(seq 1 30); do
     [ -z "$(oc get subvolumes.storage.ibmcloud.io -o name 2>/dev/null \
