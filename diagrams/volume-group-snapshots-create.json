@@ -1,0 +1,140 @@
+{
+ "title": "Group snapshot create: freeze, snapshot each volume, thaw, report",
+ "nodes": [
+  {
+   "id": "c0",
+   "icon": "KubernetesCRD",
+   "label": "VolumeGroupSnapshot CR\ncreated",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "c1",
+   "icon": "Snapshot",
+   "label": "csi-group-snapshotter",
+   "x": 185,
+   "y": 0
+  },
+  {
+   "id": "c2",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller\nchecks all volumes share one pool",
+   "x": 370,
+   "y": 0
+  },
+  {
+   "id": "c3",
+   "icon": "Code",
+   "label": "Pre-snapshot hooks\nfreeze",
+   "x": 555,
+   "y": 0
+  },
+  {
+   "id": "c4",
+   "icon": "Snapshot",
+   "label": "Create snapshots\none per volume, in order",
+   "x": 555,
+   "y": 240
+  },
+  {
+   "id": "c5",
+   "icon": "Code",
+   "label": "Post-snapshot hooks\nthaw",
+   "x": 370,
+   "y": 240
+  },
+  {
+   "id": "c6",
+   "icon": "KubernetesCRD",
+   "label": "Update status\nmembers, ReadyToUse,\nconsistency level",
+   "x": 185,
+   "y": 240
+  },
+  {
+   "id": "c7",
+   "icon": "Microservices",
+   "label": "CreateVolumeGroupSnapshotResponse\ngroup_snapshot_id, snapshots[]",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "f1",
+   "icon": "Logging",
+   "label": "Thaw quiesced targets\nreturn error, no snapshots",
+   "x": 795,
+   "y": 0
+  },
+  {
+   "id": "f2",
+   "icon": "Logging",
+   "label": "Thaw hooks, even on failure\nmark PartialFailure",
+   "x": 795,
+   "y": 240
+  }
+ ],
+ "edges": [
+  {
+   "from": "c0",
+   "to": "c1",
+   "label": "resolves\u00a0volume\u00a0IDs",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "label": "CreateVolumeGroupSnapshot",
+   "exit": "top",
+   "entry": "top"
+  },
+  {
+   "from": "c2",
+   "to": "c3",
+   "label": "if\u00a0configured",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c3",
+   "to": "c4",
+   "label": "then",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "c4",
+   "to": "c5",
+   "label": "if\u00a0configured",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c5",
+   "to": "c6",
+   "label": "then",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c6",
+   "to": "c7",
+   "label": "returns",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c3",
+   "to": "f1",
+   "label": "a\u00a0hook\u00a0fails",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c4",
+   "to": "f2",
+   "label": "a\u00a0snapshot\u00a0fails",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

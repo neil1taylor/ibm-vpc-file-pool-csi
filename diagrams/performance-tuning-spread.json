@@ -1,0 +1,124 @@
+{
+ "title": "Spread: each new PVC goes to the share with the most free space",
+ "frames": [
+  {
+   "id": "g_s0",
+   "type": "generic",
+   "label": "Share-1: 30% used"
+  },
+  {
+   "id": "g_s1",
+   "type": "generic",
+   "label": "Share-2: 30% used"
+  },
+  {
+   "id": "g_s2",
+   "type": "generic",
+   "label": "Share-3: 30% used"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "pm",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager\nnew PVC request",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "s0p0",
+   "icon": "KubernetesPVC",
+   "label": "PVC-1",
+   "x": 300,
+   "y": 0,
+   "in": "g_s0"
+  },
+  {
+   "id": "s0p1",
+   "icon": "KubernetesPVC",
+   "label": "PVC-4",
+   "x": 430,
+   "y": 0,
+   "in": "g_s0"
+  },
+  {
+   "id": "s0p2",
+   "icon": "KubernetesPVC",
+   "label": "PVC-7",
+   "x": 560,
+   "y": 0,
+   "in": "g_s0"
+  },
+  {
+   "id": "s1p0",
+   "icon": "KubernetesPVC",
+   "label": "PVC-2",
+   "x": 300,
+   "y": 200,
+   "in": "g_s1"
+  },
+  {
+   "id": "s1p1",
+   "icon": "KubernetesPVC",
+   "label": "PVC-5",
+   "x": 430,
+   "y": 200,
+   "in": "g_s1"
+  },
+  {
+   "id": "s1p2",
+   "icon": "KubernetesPVC",
+   "label": "PVC-8",
+   "x": 560,
+   "y": 200,
+   "in": "g_s1"
+  },
+  {
+   "id": "s2p0",
+   "icon": "KubernetesPVC",
+   "label": "PVC-3",
+   "x": 300,
+   "y": 400,
+   "in": "g_s2"
+  },
+  {
+   "id": "s2p1",
+   "icon": "KubernetesPVC",
+   "label": "PVC-6",
+   "x": 430,
+   "y": 400,
+   "in": "g_s2"
+  },
+  {
+   "id": "s2p2",
+   "icon": "KubernetesPVC",
+   "label": "PVC-9",
+   "x": 560,
+   "y": 400,
+   "in": "g_s2"
+  }
+ ],
+ "edges": [
+  {
+   "from": "pm",
+   "to": "g_s0",
+   "exit": "right",
+   "entry": "left",
+   "label": "PVC-1, 4, 7"
+  },
+  {
+   "from": "pm",
+   "to": "g_s1",
+   "exit": "right",
+   "entry": "left",
+   "label": "PVC-2, 5, 8"
+  },
+  {
+   "from": "pm",
+   "to": "g_s2",
+   "exit": "right",
+   "entry": "left",
+   "label": "PVC-3, 6, 9"
+  }
+ ]
+}

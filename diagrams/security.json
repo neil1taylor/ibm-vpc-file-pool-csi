@@ -1,0 +1,107 @@
+{
+ "title": "How the driver is secured",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift or Kubernetes cluster"
+  },
+  {
+   "id": "vpcframe",
+   "type": "vpc",
+   "label": "IBM Cloud VPC"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "secret",
+   "icon": "KubernetesSecret",
+   "label": "API key\nstorage-secret-sidecar",
+   "x": 0,
+   "y": 0,
+   "in": "cluster",
+   "new": true,
+   "callout": 1
+  },
+  {
+   "id": "ctl",
+   "icon": "KubernetesDeployment",
+   "label": "Controller\nnon-root, least-privilege RBAC",
+   "x": 276,
+   "y": 0,
+   "in": "cluster",
+   "new": true,
+   "callout": 2
+  },
+  {
+   "id": "api",
+   "icon": "IBMCloud",
+   "label": "VPC API",
+   "x": 690,
+   "y": 0,
+   "in": "vpcframe",
+   "callout": 3
+  },
+  {
+   "id": "node",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agent\nroot, privileged",
+   "x": 0,
+   "y": 256,
+   "in": "cluster",
+   "new": true,
+   "callout": 4
+  },
+  {
+   "id": "recv",
+   "icon": "KubernetesPod",
+   "label": "Replication receiver\nbearer token",
+   "x": 322,
+   "y": 256,
+   "in": "cluster",
+   "new": true,
+   "callout": 5
+  },
+  {
+   "id": "share",
+   "icon": "FileStorage",
+   "label": "VPC file share\nsecurity group TCP 2049",
+   "x": 690,
+   "y": 256,
+   "in": "vpcframe",
+   "new": true,
+   "callout": 6
+  }
+ ],
+ "edges": [
+  {
+   "from": "secret",
+   "to": "ctl",
+   "label": "injected",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "ctl",
+   "to": "api",
+   "label": "calls\u00a0with\u00a0the\u00a0API\u00a0key",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "node",
+   "to": "share",
+   "label": "NFS,\u00a0not\u00a0encrypted",
+   "exit": "top",
+   "entry": "top"
+  }
+ ],
+ "legend": [
+  "Bold: a security control described in this page. Grey: the VPC API the controller calls.",
+  "1  Security Design: secret isolation",
+  "2  Security Design: leader election, least-privilege RBAC, path validation",
+  "3  Pod Security Standards: which workloads run as root",
+  "4  VPC Security Groups and NFS Encryption in Transit",
+  "5  Replication Receiver Transport"
+ ]
+}

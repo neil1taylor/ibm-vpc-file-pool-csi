@@ -1,0 +1,110 @@
+{
+ "title": "The syncer imports a golden image onto the pool and makes a Template for VMs",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift cluster, ROKS eu-de"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "cron",
+   "icon": "OpenShiftVirtualization",
+   "label": "DataImportCron\ncentos-stream9-image-cron",
+   "x": 0,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "syncer",
+   "icon": "Code",
+   "label": "Golden image syncer\nin the controller",
+   "x": 215,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "tpl",
+   "icon": "KubernetesConfigMap",
+   "label": "OpenShift Template\ncentos-stream9-nfs-pool",
+   "x": 430,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "vm",
+   "icon": "KubeVirtVM",
+   "label": "Virtual machine\nfrom the Template",
+   "x": 645,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "dv",
+   "icon": "FileStorage",
+   "label": "DataVolume and golden PVC\ngolden-centos-stream9-image-cron",
+   "x": 215,
+   "y": 240,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "pool",
+   "icon": "FileStorage",
+   "label": "FileSharePool\ngolden-pool",
+   "x": 430,
+   "y": 240,
+   "in": "cluster",
+   "new": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "syncer",
+   "to": "cron",
+   "label": "discovers",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "syncer",
+   "to": "dv",
+   "label": "imports\u00a0with",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "dv",
+   "to": "pool",
+   "label": "stored\u00a0on",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "syncer",
+   "to": "tpl",
+   "label": "creates",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "vm",
+   "to": "tpl",
+   "label": "made\u00a0from",
+   "exit": "left",
+   "entry": "right"
+  }
+ ],
+ "legend": [
+  "Bold: created in this tutorial. Grey: already on the cluster.",
+  "1  The syncer, switched on by spec.goldenImages",
+  "2  The imported disk on pool storage",
+  "3  The pool whose StorageClass holds the disk",
+  "4  The Template for new VMs",
+  "5  A VM created from the Template"
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "title": "The VM mounts two PVCs; each is a folder on the pool share",
+ "frames": [
+  {
+   "id": "pool",
+   "type": "generic",
+   "label": "VPC file share of the pool"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "vm",
+   "icon": "KubeVirtVM",
+   "label": "VM pool-test-vm\nKubeVirt",
+   "x": 0,
+   "y": 128
+  },
+  {
+   "id": "boot",
+   "icon": "KubernetesPVC",
+   "label": "PVC pool-test-vm-boot\nboot disk",
+   "x": 322,
+   "y": 0
+  },
+  {
+   "id": "data",
+   "icon": "KubernetesPVC",
+   "label": "PVC pool-test-vm-data\ndata disk",
+   "x": 322,
+   "y": 256
+  },
+  {
+   "id": "d1",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume\n/pvcs/pvc-...",
+   "x": 667,
+   "y": 0,
+   "in": "pool"
+  },
+  {
+   "id": "d2",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume\n/pvcs/pvc-...",
+   "x": 667,
+   "y": 256,
+   "in": "pool"
+  }
+ ],
+ "edges": [
+  {
+   "from": "vm",
+   "to": "boot",
+   "label": "mounts",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "vm",
+   "to": "data",
+   "label": "mounts",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "boot",
+   "to": "d1",
+   "label": "bound\u00a0to",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "data",
+   "to": "d2",
+   "label": "bound\u00a0to",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

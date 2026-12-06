@@ -1,0 +1,102 @@
+{
+ "title": "Two tiers: each PVC reaches its own share through its StorageClass",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift cluster, ROKS eu-de"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "pvcstd",
+   "icon": "KubernetesPVC",
+   "label": "PVC standard-data",
+   "x": 0,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "scstd",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass\ntiered-pool-standard",
+   "x": 230,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "shstd",
+   "icon": "FileStorage",
+   "label": "VPC share\ntiered-pool-standard-share-1\n100 IOPS",
+   "x": 529,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "pvcprem",
+   "icon": "KubernetesPVC",
+   "label": "PVC premium-data",
+   "x": 0,
+   "y": 255,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "scprem",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass\ntiered-pool-premium",
+   "x": 230,
+   "y": 255,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "shprem",
+   "icon": "FileStorage",
+   "label": "VPC share\ntiered-pool-premium-share-1\n1000 IOPS",
+   "x": 529,
+   "y": 255,
+   "in": "cluster",
+   "new": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "pvcstd",
+   "to": "scstd",
+   "label": "uses",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "pvcprem",
+   "to": "scprem",
+   "label": "uses",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "scstd",
+   "to": "shstd",
+   "label": "routes\u00a0to\u00a0tier\u00a0standard",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "scprem",
+   "to": "shprem",
+   "label": "routes\u00a0to\u00a0tier\u00a0premium",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Bold: created in this tutorial.",
+  "1  Pool tiered-pool with one share per tier",
+  "2  PVCs, one on each tier",
+  "3  StorageClasses the controller creates"
+ ]
+}

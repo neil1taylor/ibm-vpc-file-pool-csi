@@ -1,0 +1,106 @@
+{
+ "width": 1064,
+ "height": 532,
+ "title": "Tutorial 02: snapshot restore clone",
+ "nodes": [
+  {
+   "id": "n_src",
+   "icon": "KubernetesPVC",
+   "label": "Source PVC",
+   "x": 262,
+   "y": 100
+  },
+  {
+   "id": "n_vs",
+   "icon": "KubernetesCRD",
+   "label": "VolumeSnapshot",
+   "x": 482,
+   "y": 100
+  },
+  {
+   "id": "n_sn",
+   "icon": "Snapshot",
+   "label": "Snapshot\nread-only copy",
+   "x": 698,
+   "y": 100
+  },
+  {
+   "id": "n_rest",
+   "icon": "KubernetesPVC",
+   "label": "Restored PVC\ndataSource: VolumeSnapshot",
+   "x": 482,
+   "y": 252
+  },
+  {
+   "id": "n_cl",
+   "icon": "KubernetesPVC",
+   "label": "Clone PVC\ndataSource: PVC",
+   "x": 262,
+   "y": 404
+  },
+  {
+   "id": "n_job",
+   "icon": "KubernetesJob",
+   "label": "Clone Worker Job\ncopies the data",
+   "x": 482,
+   "y": 404
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_src",
+   "to": "n_vs",
+   "label": "snapshot",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_vs",
+   "to": "n_sn",
+   "label": "driver\u00a0creates",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_vs",
+   "to": "n_rest",
+   "label": "restore",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     639,
+     124
+    ],
+    [
+     639,
+     276
+    ]
+   ]
+  },
+  {
+   "from": "n_src",
+   "to": "n_cl",
+   "label": "clone",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     380,
+     124
+    ],
+    [
+     380,
+     428
+    ]
+   ]
+  },
+  {
+   "from": "n_cl",
+   "to": "n_job",
+   "label": "async\u00a0copy",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

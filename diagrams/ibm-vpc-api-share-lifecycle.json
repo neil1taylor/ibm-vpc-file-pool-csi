@@ -1,0 +1,61 @@
+{
+ "title": "Waiting for a VPC file share to become stable",
+ "nodes": [
+  {
+   "id": "p",
+   "icon": "FileStorage",
+   "label": "pending\nshare is being created",
+   "x": 0,
+   "y": 130
+  },
+  {
+   "id": "s",
+   "icon": "FileStorage",
+   "label": "stable\nshare is usable",
+   "x": 420,
+   "y": 0
+  },
+  {
+   "id": "t",
+   "icon": "Monitoring",
+   "label": "timed out\nerror returned",
+   "x": 420,
+   "y": 130
+  },
+  {
+   "id": "f",
+   "icon": "Auditing",
+   "label": "failed\nerror returned",
+   "x": 420,
+   "y": 260
+  }
+ ],
+ "edges": [
+  {
+   "from": "p",
+   "to": "s",
+   "exit": "right",
+   "entry": "left",
+   "label": "1\u00a0share\u00a0ready"
+  },
+  {
+   "from": "p",
+   "to": "t",
+   "exit": "right",
+   "entry": "left",
+   "label": "3\u00a0deadline\u00a0passed"
+  },
+  {
+   "from": "p",
+   "to": "f",
+   "exit": "right",
+   "entry": "left",
+   "label": "2\u00a0share\u00a0failed"
+  }
+ ],
+ "legend": [
+  "1  Each poll finds the share stable: the wait returns the share",
+  "2  A poll finds the share failed: the wait returns an error",
+  "3  Neither happens before the deadline: the wait returns a timeout error"
+ ]
+}

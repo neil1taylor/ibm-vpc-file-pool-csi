@@ -1,0 +1,93 @@
+{
+ "title": "Cross-region DR: the primary pool is copied to a pool in another region",
+ "frames": [
+  {
+   "id": "R1",
+   "type": "region",
+   "label": "Region: us-south"
+  },
+  {
+   "id": "c1",
+   "type": "cloud",
+   "label": "ROKS Cluster (Primary)",
+   "in": "R1"
+  },
+  {
+   "id": "s1",
+   "type": "generic",
+   "label": "FileSharePool production\nShare pool-prod-1",
+   "in": "c1"
+  },
+  {
+   "id": "R2",
+   "type": "region",
+   "label": "Region: us-east"
+  },
+  {
+   "id": "c2",
+   "type": "cloud",
+   "label": "ROKS Cluster (DR)",
+   "in": "R2"
+  },
+  {
+   "id": "s2",
+   "type": "generic",
+   "label": "FileSharePool dr-production\nShare pool-dr-1",
+   "in": "c2"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "f1",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/\n/pvcs/pvc-bbb/\n/pvcs/pvc-ccc/",
+   "x": 0,
+   "y": 0,
+   "in": "s1"
+  },
+  {
+   "id": "rp",
+   "icon": "KubernetesDeployment",
+   "label": "ReplicationPolicy CR\ncontroller runs here",
+   "x": 0,
+   "y": 255,
+   "in": "c1"
+  },
+  {
+   "id": "tgw",
+   "icon": "TransitGateway",
+   "label": "IBM Cloud Transit Gateway\ncross-region private connectivity",
+   "x": 374,
+   "y": 255
+  },
+  {
+   "id": "f2",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/\n/pvcs/pvc-bbb/\n/pvcs/pvc-ccc/",
+   "x": 680,
+   "y": 0,
+   "in": "s2"
+  }
+ ],
+ "edges": [
+  {
+   "from": "f1",
+   "to": "f2",
+   "label": "rsync",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c1",
+   "to": "tgw",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "c2",
+   "to": "tgw",
+   "exit": "left",
+   "entry": "top"
+  }
+ ]
+}

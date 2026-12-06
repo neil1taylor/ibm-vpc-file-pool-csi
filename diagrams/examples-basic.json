@@ -1,0 +1,92 @@
+{
+ "title": "The basic example: pod, PVC, StorageClass, pool and file share",
+ "frames": [
+  {
+   "id": "ex-cluster",
+   "type": "cloud",
+   "label": "Kubernetes cluster"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ex-pod",
+   "icon": "KubernetesPod",
+   "label": "Pod\nmy-app-pod",
+   "x": 0,
+   "y": 0,
+   "in": "ex-cluster",
+   "new": true
+  },
+  {
+   "id": "ex-pvc",
+   "icon": "KubernetesPVC",
+   "label": "PVC\nmy-app-data",
+   "x": 180,
+   "y": 0,
+   "in": "ex-cluster",
+   "new": true
+  },
+  {
+   "id": "ex-sc",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass\ngeneral-purpose",
+   "x": 360,
+   "y": 0,
+   "in": "ex-cluster",
+   "new": true
+  },
+  {
+   "id": "ex-pool",
+   "icon": "FileStorage",
+   "label": "FileSharePool\ngeneral-purpose",
+   "x": 540,
+   "y": 0,
+   "in": "ex-cluster",
+   "new": true
+  },
+  {
+   "id": "ex-share",
+   "icon": "FileStorage",
+   "label": "VPC file share\nin us-south-1",
+   "x": 756,
+   "y": 0
+  }
+ ],
+ "edges": [
+  {
+   "from": "ex-pod",
+   "to": "ex-pvc",
+   "label": "mounts",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "ex-pvc",
+   "to": "ex-sc",
+   "label": "uses\u00a0the\u00a0class",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "ex-sc",
+   "to": "ex-pool",
+   "label": "names\u00a0the\u00a0pool",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "ex-pool",
+   "to": "ex-share",
+   "label": "creates",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Bold: created by the basic example. Grey: created by the pool.",
+  "1  pool.yaml",
+  "2  storageclass.yaml",
+  "3  pvc.yaml",
+  "4  pod.yaml"
+ ]
+}

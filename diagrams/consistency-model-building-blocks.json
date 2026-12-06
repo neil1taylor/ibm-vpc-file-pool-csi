@@ -1,0 +1,211 @@
+{
+ "title": "Consistency building blocks: every phase is a copy, a window or a replication",
+ "frames": [
+  {
+   "id": "p1",
+   "type": "generic",
+   "label": "Phase 4a: Snapshot"
+  },
+  {
+   "id": "p2",
+   "type": "generic",
+   "label": "Phase 4b: Clone"
+  },
+  {
+   "id": "p3",
+   "type": "generic",
+   "label": "Phase 4c: Group snapshot"
+  },
+  {
+   "id": "w",
+   "type": "generic",
+   "label": "Copy window: one snapshot per volume, in order",
+   "in": "p3"
+  },
+  {
+   "id": "p4",
+   "type": "generic",
+   "label": "Phase 4d: DR replication"
+  },
+  {
+   "id": "r1",
+   "type": "region",
+   "label": "Source region",
+   "in": "p4"
+  },
+  {
+   "id": "r2",
+   "type": "region",
+   "label": "Destination region",
+   "in": "p4"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "a1",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/\nsource",
+   "x": 0,
+   "y": 0,
+   "in": "p1"
+  },
+  {
+   "id": "a2",
+   "icon": "Snapshot",
+   "label": "/pvcs/.snapshots/snap-001/pvc-aaa/\nsnapshot, read-only",
+   "x": 235,
+   "y": 0,
+   "in": "p1"
+  },
+  {
+   "id": "b1",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/\nsource",
+   "x": 611,
+   "y": 0,
+   "in": "p2"
+  },
+  {
+   "id": "b2",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-bbb/\nclone, fully independent",
+   "x": 846,
+   "y": 0,
+   "in": "p2"
+  },
+  {
+   "id": "h1",
+   "icon": "Code",
+   "label": "Hook: FREEZE",
+   "x": 0,
+   "y": 363
+  },
+  {
+   "id": "w1",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/",
+   "x": 305,
+   "y": 313,
+   "in": "w"
+  },
+  {
+   "id": "w3",
+   "icon": "Snapshot",
+   "label": ".snapshots/snap-g1/aaa/",
+   "x": 540,
+   "y": 313,
+   "in": "w"
+  },
+  {
+   "id": "w2",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-bbb/",
+   "x": 305,
+   "y": 445,
+   "in": "w"
+  },
+  {
+   "id": "w4",
+   "icon": "Snapshot",
+   "label": ".snapshots/snap-g1/bbb/",
+   "x": 540,
+   "y": 445,
+   "in": "w"
+  },
+  {
+   "id": "w5",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-ccc/",
+   "x": 305,
+   "y": 577,
+   "in": "w"
+  },
+  {
+   "id": "w6",
+   "icon": "Snapshot",
+   "label": ".snapshots/snap-g1/ccc/",
+   "x": 540,
+   "y": 577,
+   "in": "w"
+  },
+  {
+   "id": "h2",
+   "icon": "Code",
+   "label": "Hook: THAW",
+   "x": 846,
+   "y": 445
+  },
+  {
+   "id": "d1",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/",
+   "x": 188,
+   "y": 874,
+   "in": "r1"
+  },
+  {
+   "id": "d2",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaa/",
+   "x": 564,
+   "y": 874,
+   "in": "r2"
+  }
+ ],
+ "edges": [
+  {
+   "from": "a1",
+   "to": "a2",
+   "label": "cp\u00a0-a",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b1",
+   "to": "b2",
+   "label": "cp\u00a0-a\u00a0in\u00a0a\u00a0Job",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w1",
+   "to": "w3",
+   "label": "cp\u00a0-a",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w2",
+   "to": "w4",
+   "label": "cp\u00a0-a",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w5",
+   "to": "w6",
+   "label": "cp\u00a0-a",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "h1",
+   "to": "w",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w",
+   "to": "h2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "d1",
+   "to": "d2",
+   "label": "rsync\u00a0over\u00a0Transit\u00a0Gateway",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

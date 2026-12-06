@@ -1,0 +1,112 @@
+{
+ "title": "One replication run, from policy to RPO",
+ "nodes": [
+  {
+   "id": "c0",
+   "icon": "KubernetesCRD",
+   "label": "ReplicationPolicy CR",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "c1",
+   "icon": "KubernetesDeployment",
+   "label": "Replication controller",
+   "x": 200,
+   "y": 0
+  },
+  {
+   "id": "c2",
+   "icon": "KubernetesCRD",
+   "label": "Source SubVolume\npvc-aaa, pool production,\nshare pool-prod-1",
+   "x": 400,
+   "y": 0
+  },
+  {
+   "id": "c3",
+   "icon": "NFSStorage",
+   "label": "Source share mounted\n/repl/source/pool-prod-1/",
+   "x": 600,
+   "y": 0
+  },
+  {
+   "id": "c4",
+   "icon": "NFSStorage",
+   "label": "Destination share mounted\n/repl/dest/pool-dr-1/",
+   "x": 600,
+   "y": 221
+  },
+  {
+   "id": "c5",
+   "icon": "Microservices",
+   "label": "rsync -a --delete",
+   "x": 400,
+   "y": 221
+  },
+  {
+   "id": "c6",
+   "icon": "KubernetesCRD",
+   "label": "ReplicationPolicy status\nlastSyncTime, duration,\nbytes",
+   "x": 200,
+   "y": 221
+  },
+  {
+   "id": "c7",
+   "icon": "Microservices",
+   "label": "RPO\nnow minus lastSyncTime",
+   "x": 0,
+   "y": 221
+  }
+ ],
+ "edges": [
+  {
+   "from": "c0",
+   "to": "c1",
+   "label": "read\u00a0by",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "label": "resolves",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c2",
+   "to": "c3",
+   "label": "mounts\u00a0if\u00a0not\u00a0cached",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c3",
+   "to": "c4",
+   "label": "mounts\u00a0if\u00a0not\u00a0cached",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "c4",
+   "to": "c5",
+   "label": "runs",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c5",
+   "to": "c6",
+   "label": "records",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c6",
+   "to": "c7",
+   "label": "calculates",
+   "exit": "left",
+   "entry": "right"
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+{
+ "title": "cp -a waits for the writer to close the file, so it sees A, B and C together",
+ "frames": [
+  {
+   "id": "lw",
+   "type": "generic",
+   "label": "Writer"
+  },
+  {
+   "id": "lc",
+   "type": "generic",
+   "label": "cp -a"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "w0",
+   "icon": "Microservices",
+   "label": "OPEN",
+   "x": 0,
+   "y": 0,
+   "in": "lw"
+  },
+  {
+   "id": "w1",
+   "icon": "Microservices",
+   "label": "write(A)",
+   "x": 190,
+   "y": 0,
+   "in": "lw"
+  },
+  {
+   "id": "w2",
+   "icon": "Microservices",
+   "label": "write(B)",
+   "x": 380,
+   "y": 0,
+   "in": "lw"
+  },
+  {
+   "id": "w3",
+   "icon": "Microservices",
+   "label": "write(C)",
+   "x": 570,
+   "y": 0,
+   "in": "lw"
+  },
+  {
+   "id": "w4",
+   "icon": "Microservices",
+   "label": "CLOSE",
+   "x": 760,
+   "y": 0,
+   "in": "lw"
+  },
+  {
+   "id": "c0",
+   "icon": "Microservices",
+   "label": "OPEN",
+   "x": 380,
+   "y": 288,
+   "in": "lc"
+  },
+  {
+   "id": "c1",
+   "icon": "Microservices",
+   "label": "READ",
+   "x": 570,
+   "y": 288,
+   "in": "lc"
+  },
+  {
+   "id": "c2",
+   "icon": "Microservices",
+   "label": "CLOSE",
+   "x": 760,
+   "y": 288,
+   "in": "lc"
+  },
+  {
+   "id": "r",
+   "icon": "Microservices",
+   "label": "Sees A + B + C\ncomplete",
+   "x": 570,
+   "y": 496,
+   "in": "lc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "w0",
+   "to": "w1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w1",
+   "to": "w2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w2",
+   "to": "w3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w3",
+   "to": "w4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c0",
+   "to": "c1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w4",
+   "to": "c0",
+   "label": "after\u00a0close",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "c1",
+   "to": "r",
+   "exit": "right",
+   "entry": "right"
+  }
+ ]
+}

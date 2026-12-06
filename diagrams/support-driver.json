@@ -1,0 +1,92 @@
+{
+ "title": "Getting help: check the console, collect diagnostics, report an issue",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift cluster on IBM Cloud VPC"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "admin",
+   "icon": "User",
+   "label": "Cluster\nadministrator",
+   "x": 0,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "console",
+   "icon": "Monitoring",
+   "label": "IBM VPC File Pools\nconsole page",
+   "x": 215,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "driver",
+   "icon": "Code",
+   "label": "Driver pods\n(controller and node agents)",
+   "x": 430,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "script",
+   "icon": "Logging",
+   "label": "collect-diagnostics.sh",
+   "x": 430,
+   "y": 240,
+   "in": "cluster"
+  },
+  {
+   "id": "file",
+   "icon": "Snapshot",
+   "label": "csi-diagnostics\nfile",
+   "x": 215,
+   "y": 240,
+   "in": "cluster"
+  },
+  {
+   "id": "issue",
+   "icon": "Internet",
+   "label": "GitHub issue",
+   "x": 0,
+   "y": 240
+  }
+ ],
+ "edges": [
+  {
+   "from": "admin",
+   "to": "console",
+   "label": "checks\u00a0first",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "script",
+   "to": "driver",
+   "label": "reads\u00a0logs\u00a0and\u00a0events",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "script",
+   "to": "file",
+   "label": "writes",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "file",
+   "to": "issue",
+   "label": "attached\u00a0to",
+   "exit": "left",
+   "entry": "right"
+  }
+ ],
+ "legend": [
+  "Look in the console page first, run the script when the guides do not answer, and attach its file to an issue."
+ ]
+}

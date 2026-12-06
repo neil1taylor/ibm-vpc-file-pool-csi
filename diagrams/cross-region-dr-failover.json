@@ -1,0 +1,112 @@
+{
+ "title": "Failover steps, and when to stop and think about data loss",
+ "nodes": [
+  {
+   "id": "c0",
+   "icon": "KubernetesPod",
+   "label": "Stop source workloads\nor confirm the source\nregion is down",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "c1",
+   "icon": "Microservices",
+   "label": "Check the last replication\ntime lastSyncTime",
+   "x": 200,
+   "y": 0
+  },
+  {
+   "id": "c2",
+   "icon": "Microservices",
+   "label": "RPO acceptable?",
+   "x": 400,
+   "y": 0
+  },
+  {
+   "id": "c3",
+   "icon": "KubernetesCRD",
+   "label": "Create SubVolume CRs\non the DR cluster",
+   "x": 600,
+   "y": 0
+  },
+  {
+   "id": "c4",
+   "icon": "KubernetesPVC",
+   "label": "Create PVs and PVCs\non the DR pool",
+   "x": 800,
+   "y": 0
+  },
+  {
+   "id": "loss",
+   "icon": "Microservices",
+   "label": "RPO too large\nconsider the data loss\nfirst",
+   "x": 400,
+   "y": 237
+  },
+  {
+   "id": "c5",
+   "icon": "KubernetesPod",
+   "label": "Deploy workloads\non the DR cluster",
+   "x": 800,
+   "y": 237
+  },
+  {
+   "id": "c6",
+   "icon": "KubernetesPod",
+   "label": "Verify application\nhealth",
+   "x": 600,
+   "y": 237
+  }
+ ],
+ "edges": [
+  {
+   "from": "c0",
+   "to": "c1",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c2",
+   "to": "c3",
+   "label": "yes",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c3",
+   "to": "c4",
+   "label": "then",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c4",
+   "to": "c5",
+   "label": "then",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "c5",
+   "to": "c6",
+   "label": "then",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c2",
+   "to": "loss",
+   "label": "no",
+   "exit": "left",
+   "entry": "left"
+  }
+ ]
+}

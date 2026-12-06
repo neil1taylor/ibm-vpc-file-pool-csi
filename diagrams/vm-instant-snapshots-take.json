@@ -1,0 +1,55 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "VM instant snapshots take",
+ "nodes": [
+  {
+   "id": "n_c0",
+   "icon": "KubeVirtVM",
+   "label": "Freeze the guest\nguest writes pending data",
+   "x": 132,
+   "y": 250
+  },
+  {
+   "id": "n_c1",
+   "icon": "Snapshot",
+   "label": "virsh snapshot-create-as\n--disk-only",
+   "x": 380,
+   "y": 250
+  },
+  {
+   "id": "n_c2",
+   "icon": "KubeVirtVM",
+   "label": "Thaw the guest\nthe VM never stops",
+   "x": 602,
+   "y": 250
+  },
+  {
+   "id": "n_c3",
+   "icon": "Microservices",
+   "label": "Make the frozen file\nread-only, record chain",
+   "x": 822,
+   "y": 250
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_c0",
+   "to": "n_c1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c2",
+   "to": "n_c3",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

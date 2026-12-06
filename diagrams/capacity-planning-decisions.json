@@ -1,0 +1,132 @@
+{
+ "title": "Capacity planning: answer four questions, read off the pool design",
+ "frames": [
+  {
+   "id": "f1",
+   "type": "generic",
+   "label": "1  What workload type? Sets profile, share size and strategy"
+  },
+  {
+   "id": "f2",
+   "type": "generic",
+   "label": "2  How many trust boundaries? Sets how many pools"
+  },
+  {
+   "id": "f3",
+   "type": "generic",
+   "label": "3  How many zones? Sets where pools live"
+  },
+  {
+   "id": "f4",
+   "type": "generic",
+   "label": "4  Need DR?"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "c0",
+   "icon": "KubernetesPod",
+   "label": "General (configs, logs, small apps)\nProfile dp2, share 1-2 TB, spread",
+   "x": 0,
+   "y": 0,
+   "in": "f1"
+  },
+  {
+   "id": "c1",
+   "icon": "KubernetesStatefulSet",
+   "label": "Database or analytics\ndp2 (set spec.iops), 2-4 TB, spread",
+   "x": 250,
+   "y": 0,
+   "in": "f1"
+  },
+  {
+   "id": "c2",
+   "icon": "KubernetesJob",
+   "label": "CI/CD ephemeral\nProfile dp2, share 500 GB-1 TB, binpack",
+   "x": 500,
+   "y": 0,
+   "in": "f1"
+  },
+  {
+   "id": "c3",
+   "icon": "KubernetesPod",
+   "label": "ML/AI training\nProfile dp2, share 4-16 TB, spread",
+   "x": 0,
+   "y": 165,
+   "in": "f1"
+  },
+  {
+   "id": "c4",
+   "icon": "KubeVirtVM",
+   "label": "KubeVirt VMs\nProfile dp2, 2-4 TB, spread, UID 107",
+   "x": 250,
+   "y": 165,
+   "in": "f1"
+  },
+  {
+   "id": "c5",
+   "icon": "User",
+   "label": "Single team or tenant\n1 pool",
+   "x": 0,
+   "y": 390,
+   "in": "f2"
+  },
+  {
+   "id": "c6",
+   "icon": "User",
+   "label": "Several teams, same trust level\n1 pool with tiers",
+   "x": 250,
+   "y": 390,
+   "in": "f2"
+  },
+  {
+   "id": "c7",
+   "icon": "User",
+   "label": "Several teams, different trust levels\nSeparate pools per trust boundary",
+   "x": 500,
+   "y": 390,
+   "in": "f2"
+  },
+  {
+   "id": "c8",
+   "icon": "ibm2/vpc/Subnet",
+   "label": "Pods in one zone\n1 pool in that zone",
+   "x": 0,
+   "y": 600,
+   "in": "f3"
+  },
+  {
+   "id": "c9",
+   "icon": "ibm2/vpc/Subnet",
+   "label": "Pods in many zones, shared data\n1 pool (its one mount target serves every zone)",
+   "x": 250,
+   "y": 600,
+   "in": "f3"
+  },
+  {
+   "id": "c10",
+   "icon": "ibm2/vpc/Subnet",
+   "label": "Zone-isolated data\n1 pool per zone",
+   "x": 500,
+   "y": 600,
+   "in": "f3"
+  },
+  {
+   "id": "c11",
+   "icon": "Microservices",
+   "label": "No\nDone",
+   "x": 0,
+   "y": 810,
+   "in": "f4"
+  },
+  {
+   "id": "c12",
+   "icon": "Backup",
+   "label": "Yes\nAdd ReplicationPolicy and a destination pool in the DR region",
+   "x": 250,
+   "y": 810,
+   "in": "f4"
+  }
+ ],
+ "edges": []
+}

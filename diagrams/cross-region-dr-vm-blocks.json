@@ -1,0 +1,137 @@
+{
+ "width": 1608,
+ "height": 1206,
+ "title": "Cross region DR VM blocks",
+ "frames": [
+  {
+   "id": "g_s",
+   "type": "generic",
+   "label": "Source VM disk.img (40 GB raw)",
+   "x": 334,
+   "y": 100,
+   "w": 320,
+   "h": 776
+  },
+  {
+   "id": "g_d",
+   "type": "generic",
+   "label": "Destination disk.img after rsync",
+   "x": 878,
+   "y": 100,
+   "w": 336,
+   "h": 776
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_s0",
+   "icon": "Microservices",
+   "label": "Block 1000\nwritten at T1 (new)",
+   "x": 470,
+   "y": 158
+  },
+  {
+   "id": "n_d0",
+   "icon": "Microservices",
+   "label": "Block 1000\nT1 version",
+   "x": 1022,
+   "y": 158
+  },
+  {
+   "id": "n_s1",
+   "icon": "Microservices",
+   "label": "Block 2000\nwritten at T1 (new)",
+   "x": 470,
+   "y": 310
+  },
+  {
+   "id": "n_d1",
+   "icon": "Microservices",
+   "label": "Block 2000\nT1 version",
+   "x": 1022,
+   "y": 310
+  },
+  {
+   "id": "n_s2",
+   "icon": "Microservices",
+   "label": "Block 3000\nwritten at T3 (new)",
+   "x": 470,
+   "y": 462
+  },
+  {
+   "id": "n_d2",
+   "icon": "Microservices",
+   "label": "Block 3000\nold version",
+   "x": 1022,
+   "y": 462
+  },
+  {
+   "id": "n_s3",
+   "icon": "Microservices",
+   "label": "Block 4000\nnot yet written (old)",
+   "x": 470,
+   "y": 614
+  },
+  {
+   "id": "n_d3",
+   "icon": "Microservices",
+   "label": "Block 4000\nold version",
+   "x": 1022,
+   "y": 614
+  },
+  {
+   "id": "n_s4",
+   "icon": "Microservices",
+   "label": "Block 5000\nwritten at T2 (new)",
+   "x": 470,
+   "y": 766
+  },
+  {
+   "id": "n_d4",
+   "icon": "Microservices",
+   "label": "Block 5000\nold version",
+   "x": 1022,
+   "y": 766
+  },
+  {
+   "id": "n_rs",
+   "icon": "KubeVirtVM",
+   "label": "Journal inside the VM is\ninconsistent\nthe VM will not boot, or\nboots with corruption",
+   "x": 764,
+   "y": 1046
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_s0",
+   "to": "n_d0",
+   "label": "rsync\u00a0reads",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s1",
+   "to": "n_d1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s2",
+   "to": "n_d2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s3",
+   "to": "n_d3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_s4",
+   "to": "n_d4",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "title": "A hook sidecar makes QEMU open the newest snapshot file in the chain",
+ "frames": [
+  {
+   "id": "node",
+   "type": "generic",
+   "label": "Worker node"
+  },
+  {
+   "id": "pod",
+   "type": "generic",
+   "label": "virt-launcher pod (the VM)",
+   "in": "node"
+  },
+  {
+   "id": "share",
+   "type": "generic",
+   "label": "VPC file share"
+  },
+  {
+   "id": "dir",
+   "type": "generic",
+   "label": "/pvcs/pvc-aaa/",
+   "in": "share"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "wh",
+   "icon": "KubernetesDeployment",
+   "label": "Pool CSI webhook",
+   "x": 0,
+   "y": 32
+  },
+  {
+   "id": "hook",
+   "icon": "KubernetesPod",
+   "label": "hook sidecar",
+   "x": 244,
+   "y": 32,
+   "in": "pod"
+  },
+  {
+   "id": "qemu",
+   "icon": "KubernetesPod",
+   "label": "compute\nQEMU",
+   "x": 455,
+   "y": 32,
+   "in": "pod"
+  },
+  {
+   "id": "f2",
+   "icon": "NFSStorage",
+   "label": "snap-2.qcow2\nlive",
+   "x": 455,
+   "y": 320,
+   "in": "dir"
+  },
+  {
+   "id": "f1",
+   "icon": "NFSStorage",
+   "label": "snap-1.qcow2\nread-only",
+   "x": 665,
+   "y": 320,
+   "in": "dir"
+  },
+  {
+   "id": "f0",
+   "icon": "NFSStorage",
+   "label": "disk.img\nread-only",
+   "x": 875,
+   "y": 320,
+   "in": "dir"
+  }
+ ],
+ "edges": [
+  {
+   "from": "wh",
+   "to": "hook",
+   "label": "adds\u00a0hook\u00a0at\u00a0start",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "hook",
+   "to": "qemu",
+   "label": "opens\u00a0newest\u00a0file",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "qemu",
+   "to": "f2",
+   "label": "read\u00a0/\u00a0write",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "f2",
+   "to": "f1",
+   "label": "backing",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "f1",
+   "to": "f0",
+   "label": "backing",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "title": "The form makes two Secrets; the check Job uses them to reach the receiver",
+ "frames": [
+  {
+   "id": "src",
+   "type": "cloud",
+   "label": "Source cluster"
+  },
+  {
+   "id": "sec",
+   "type": "generic",
+   "label": "Secrets in kube-system",
+   "in": "src"
+  },
+  {
+   "id": "dst",
+   "type": "cloud",
+   "label": "Destination cluster"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "form",
+   "icon": "KubernetesDeployment",
+   "label": "Replication form\nDriver-to-Driver",
+   "x": 0,
+   "y": 0,
+   "in": "src"
+  },
+  {
+   "id": "s1",
+   "icon": "KubernetesSecret",
+   "label": "NAME-receiver-token",
+   "x": 0,
+   "y": 225,
+   "in": "sec"
+  },
+  {
+   "id": "s2",
+   "icon": "KubernetesSecret",
+   "label": "NAME-receiver-ca",
+   "x": 215,
+   "y": 225,
+   "in": "sec"
+  },
+  {
+   "id": "job",
+   "icon": "KubernetesJob",
+   "label": "Check Job\nfrom the form",
+   "x": 473,
+   "y": 105,
+   "in": "src"
+  },
+  {
+   "id": "rcv",
+   "icon": "APIManagement",
+   "label": "Receiver\nHTTPS endpoint",
+   "x": 774,
+   "y": 105,
+   "in": "dst"
+  }
+ ],
+ "edges": [
+  {
+   "from": "form",
+   "to": "sec",
+   "label": "makes",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "sec",
+   "to": "job",
+   "label": "used\u00a0by",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "job",
+   "to": "rcv",
+   "label": "checks",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

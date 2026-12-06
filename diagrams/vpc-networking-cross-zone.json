@@ -1,0 +1,76 @@
+{
+ "title": "Workers in other zones mount the same share through its one mount target",
+ "frames": [
+  {
+   "id": "z1",
+   "type": "zone",
+   "label": "Zone 1 (us-south-1)"
+  },
+  {
+   "id": "sh",
+   "type": "generic",
+   "label": "VPC File Share",
+   "in": "z1"
+  },
+  {
+   "id": "z2",
+   "type": "zone",
+   "label": "Zone 2 (us-south-2)"
+  },
+  {
+   "id": "z3",
+   "type": "zone",
+   "label": "Zone 3 (us-south-3)"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "nb",
+   "icon": "NFSStorage",
+   "label": "NFS backend\n/pvcs/pvc-aaa\n/pvcs/pvc-bbb",
+   "x": 0,
+   "y": 0,
+   "in": "sh"
+  },
+  {
+   "id": "mt",
+   "icon": "NetworkInterface",
+   "label": "Mount target\nIP 10.240.1.20",
+   "x": 299,
+   "y": 0,
+   "in": "sh"
+  },
+  {
+   "id": "w2",
+   "icon": "KubernetesNode",
+   "label": "Worker node or VM\npod /data, bind-mount of pvc-aaa/",
+   "x": 23,
+   "y": 384,
+   "in": "z2"
+  },
+  {
+   "id": "w3",
+   "icon": "KubernetesNode",
+   "label": "Worker node or VM\npod /data, bind-mount of pvc-bbb/",
+   "x": 575,
+   "y": 384,
+   "in": "z3"
+  }
+ ],
+ "edges": [
+  {
+   "from": "w2",
+   "to": "mt",
+   "label": "NFS,\u00a0cross-zone",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w3",
+   "to": "mt",
+   "label": "NFS,\u00a0cross-zone",
+   "exit": "top",
+   "entry": "right"
+  }
+ ]
+}

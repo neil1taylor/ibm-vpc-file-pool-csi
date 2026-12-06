@@ -1,0 +1,166 @@
+{
+ "title": "Create volume: from PVC to a bound PV and a mounted pod",
+ "nodes": [
+  {
+   "id": "c0",
+   "icon": "KubernetesPVC",
+   "label": "PVC created\npool StorageClass",
+   "x": 0,
+   "y": 150,
+   "callout": 1
+  },
+  {
+   "id": "c1",
+   "icon": "KubernetesDeployment",
+   "label": "csi-provisioner",
+   "x": 190,
+   "y": 150
+  },
+  {
+   "id": "c2",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller",
+   "x": 380,
+   "y": 150
+  },
+  {
+   "id": "c3",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager",
+   "x": 570,
+   "y": 150,
+   "callout": 2
+  },
+  {
+   "id": "c4",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR",
+   "x": 760,
+   "y": 150,
+   "callout": 3
+  },
+  {
+   "id": "c5",
+   "icon": "Microservices",
+   "label": "CreateVolumeResponse",
+   "x": 760,
+   "y": 360
+  },
+  {
+   "id": "c6",
+   "icon": "KubernetesPV",
+   "label": "PV bound to PVC",
+   "x": 570,
+   "y": 360,
+   "callout": 4
+  },
+  {
+   "id": "c7",
+   "icon": "KubernetesKubelet",
+   "label": "kubelet",
+   "x": 380,
+   "y": 360
+  },
+  {
+   "id": "c8",
+   "icon": "KubernetesDaemonSet",
+   "label": "CSI Node Agent\nmount, mkdir, bind-mount",
+   "x": 190,
+   "y": 360,
+   "callout": 5
+  },
+  {
+   "id": "vc",
+   "icon": "APIManagement",
+   "label": "IBM VPC Client\nnew share (slow)",
+   "x": 475,
+   "y": 0
+  },
+  {
+   "id": "er",
+   "icon": "Logging",
+   "label": "Retriable error\nResourceExhausted",
+   "x": 741,
+   "y": 0
+  }
+ ],
+ "edges": [
+  {
+   "from": "c0",
+   "to": "c1",
+   "label": "CreateVolume",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "label": "gRPC\u00a0call",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c2",
+   "to": "c3",
+   "label": "Allocate()",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c3",
+   "to": "c4",
+   "label": "records\u00a0allocation",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c4",
+   "to": "c5",
+   "label": "returns\u00a0result",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "c5",
+   "to": "c6",
+   "label": "PV\u00a0created,\u00a0PVC\u00a0bound",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c6",
+   "to": "c7",
+   "label": "pod\u00a0scheduled",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c7",
+   "to": "c8",
+   "label": "Stage\u00a0+\u00a0Publish",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c3",
+   "to": "vc",
+   "label": "no\u00a0room,\u00a0autoExpand",
+   "exit": "top",
+   "entry": "right"
+  },
+  {
+   "from": "c3",
+   "to": "er",
+   "label": "no\u00a0room,\u00a0at\u00a0maxShares",
+   "exit": "top",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "1  A PVC with a pool StorageClass reaches the CSI Controller as CreateVolume",
+  "2  The Pool Manager picks a share; with no room it adds a share (slow) or returns a retriable error",
+  "3  It records the allocation as a SubVolume CR",
+  "4  The response comes back, the PV is created and the PVC is bound",
+  "5  When the pod is scheduled, the node agent mounts the share and bind-mounts the folder"
+ ]
+}

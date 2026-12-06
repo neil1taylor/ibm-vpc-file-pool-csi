@@ -1,0 +1,110 @@
+{
+ "title": "How a VM disk is read from COS in the browse view",
+ "frames": [
+  {
+   "id": "g1",
+   "type": "generic",
+   "label": "Browse namespace"
+  },
+  {
+   "id": "g2",
+   "type": "generic",
+   "label": "Driver namespace"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "user",
+   "icon": "Internet",
+   "label": "User or console",
+   "x": 0,
+   "y": 0,
+   "callout": 1
+  },
+  {
+   "id": "gw",
+   "icon": "Microservices",
+   "label": "Gateway",
+   "x": 230,
+   "y": 0,
+   "callout": 2
+  },
+  {
+   "id": "guest",
+   "icon": "KubernetesPod",
+   "label": "Guest helper pod\nappliance VM\nno Secrets",
+   "x": 460,
+   "y": 0,
+   "in": "g1",
+   "callout": 3
+  },
+  {
+   "id": "disk",
+   "icon": "KubernetesPod",
+   "label": "COS disk server pod\nKopia, cache, disk view\nbackup key",
+   "x": 736,
+   "y": 0,
+   "in": "g2",
+   "callout": 4
+  },
+  {
+   "id": "cos",
+   "icon": "CloudObjectStorage",
+   "label": "COS bucket",
+   "x": 598,
+   "y": 255,
+   "callout": 5
+  },
+  {
+   "id": "kp",
+   "icon": "KeyProtect",
+   "label": "Key Protect",
+   "x": 874,
+   "y": 255,
+   "callout": 6
+  }
+ ],
+ "edges": [
+  {
+   "from": "user",
+   "to": "gw",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "gw",
+   "to": "guest",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "guest",
+   "to": "disk",
+   "label": "NBD,\u00a0TLS",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "disk",
+   "to": "cos",
+   "label": "ranged\u00a0reads",
+   "exit": "left",
+   "entry": "top"
+  },
+  {
+   "from": "disk",
+   "to": "kp",
+   "label": "unwrap\u00a0key",
+   "exit": "right",
+   "entry": "top"
+  }
+ ],
+ "legend": [
+  "1  The user opens the disk in the console",
+  "2  The gateway forwards the request",
+  "3  The guest helper pod holds the appliance VM and no Secrets",
+  "4  The COS disk server pod holds the backup key and serves the disk over NBD with TLS",
+  "5  It reads only the ranges it needs from the COS bucket",
+  "6  Key Protect unwraps the backup key"
+ ]
+}

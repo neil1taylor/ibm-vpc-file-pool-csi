@@ -1,0 +1,85 @@
+{
+ "title": "How a claim becomes a folder on a shared file share",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift or Kubernetes cluster on IBM Cloud VPC"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "pods",
+   "icon": "VirtualServer",
+   "label": "Workload pods\nand VMs",
+   "x": 0,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "pvc",
+   "icon": "FileStorage",
+   "label": "PVCs\n(one folder each)",
+   "x": 180,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "ctl",
+   "icon": "Code",
+   "label": "CSI Controller\nand Pool Manager",
+   "x": 360,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "pool",
+   "icon": "FileStorage",
+   "label": "FileSharePool\n(the pool)",
+   "x": 540,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "share",
+   "icon": "ObjectStorage",
+   "label": "VPC file shares\n(NFS)",
+   "x": 720,
+   "y": 0,
+   "in": "cluster"
+  }
+ ],
+ "edges": [
+  {
+   "from": "pods",
+   "to": "pvc",
+   "label": "mount",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "pvc",
+   "to": "ctl",
+   "label": "served\u00a0by",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "ctl",
+   "to": "pool",
+   "label": "gives\u00a0a\u00a0folder\u00a0from",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "pool",
+   "to": "share",
+   "label": "holds\u00a0and\u00a0adds",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Each PVC is one folder on a share of the pool. The pool adds shares when it fills."
+ ]
+}

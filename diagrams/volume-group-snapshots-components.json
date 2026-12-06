@@ -1,0 +1,82 @@
+{
+ "title": "Components that take a group snapshot",
+ "frames": [
+  {
+   "id": "k",
+   "type": "cloud",
+   "label": "Kubernetes cluster"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "u",
+   "icon": "KubernetesCRD",
+   "label": "VolumeGroupSnapshot CR\ncreated by the user",
+   "x": 0,
+   "y": 0,
+   "in": "k"
+  },
+  {
+   "id": "sc",
+   "icon": "Snapshot",
+   "label": "csi-group-snapshotter\nsidecar",
+   "x": 215,
+   "y": 0,
+   "in": "k"
+  },
+  {
+   "id": "cc",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller",
+   "x": 430,
+   "y": 0,
+   "in": "k"
+  },
+  {
+   "id": "pm",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager\nreuses Phase 4a",
+   "x": 645,
+   "y": 0,
+   "in": "k"
+  },
+  {
+   "id": "he",
+   "icon": "Code",
+   "label": "Hook Executor\nexec or webhook",
+   "x": 430,
+   "y": 210,
+   "in": "k"
+  }
+ ],
+ "edges": [
+  {
+   "from": "u",
+   "to": "sc",
+   "label": "resolves\u00a0PVC\u00a0list",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "sc",
+   "to": "cc",
+   "label": "CreateVolumeGroupSnapshot",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "cc",
+   "to": "pm",
+   "label": "CreateSnapshot()\u00a0x\u00a0N",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "cc",
+   "to": "he",
+   "label": "pre\u00a0and\u00a0post\u00a0hooks",
+   "exit": "right",
+   "entry": "right"
+  }
+ ]
+}

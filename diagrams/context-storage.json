@@ -1,0 +1,102 @@
+{
+ "width": 1260,
+ "height": 945,
+ "title": "Context storage",
+ "frames": [
+  {
+   "id": "g_sa",
+   "type": "generic",
+   "label": "Share (VPC file share)",
+   "x": 188,
+   "y": 324,
+   "w": 620,
+   "h": 320
+  },
+  {
+   "id": "g_pool",
+   "type": "generic",
+   "label": "Pool (FileSharePool)",
+   "x": 162,
+   "y": 268,
+   "w": 875,
+   "h": 398
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_node",
+   "icon": "KubernetesDaemonSet",
+   "label": "CSI Node Agent\nmounts the share",
+   "x": 474,
+   "y": 102
+  },
+  {
+   "id": "n_mt",
+   "icon": "NFSStorage",
+   "label": "Mount target\nNFS address in the VPC",
+   "x": 474,
+   "y": 382
+  },
+  {
+   "id": "n_f1",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-0a1b...\nvolume folder",
+   "x": 262,
+   "y": 534
+  },
+  {
+   "id": "n_f2",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-2c3d...\nvolume folder",
+   "x": 687,
+   "y": 534
+  },
+  {
+   "id": "n_more",
+   "icon": "NFSStorage",
+   "label": "More shares\nsame layout",
+   "x": 937,
+   "y": 382
+  },
+  {
+   "id": "n_sv",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CRs\none record per volume",
+   "x": 474,
+   "y": 814
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_node",
+   "to": "n_mt",
+   "label": "NFS\u00a0mount",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     617,
+     126
+    ],
+    [
+     617,
+     406
+    ]
+   ]
+  },
+  {
+   "from": "n_sv",
+   "to": "n_f1",
+   "label": "records",
+   "exit": "top",
+   "entry": "right"
+  },
+  {
+   "from": "n_sv",
+   "to": "n_f2",
+   "label": "records",
+   "exit": "top",
+   "entry": "left"
+  }
+ ]
+}

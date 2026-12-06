@@ -1,0 +1,68 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Backup recovery COS export",
+ "nodes": [
+  {
+   "id": "n_sp",
+   "icon": "Snapshot",
+   "label": "Snapshot pool share\nlocal backups",
+   "x": 265,
+   "y": 174
+  },
+  {
+   "id": "n_job",
+   "icon": "KubernetesJob",
+   "label": "Export Job\nreads share read-only",
+   "x": 481,
+   "y": 174
+  },
+  {
+   "id": "n_bk",
+   "icon": "CloudObjectStorage",
+   "label": "COS bucket\nencrypted, locked",
+   "x": 690,
+   "y": 174
+  },
+  {
+   "id": "n_kp",
+   "icon": "KeyProtect",
+   "label": "Key Protect\nroot key",
+   "x": 481,
+   "y": 326
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_sp",
+   "to": "n_job",
+   "label": "reads",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_job",
+   "to": "n_bk",
+   "label": "encrypted",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_job",
+   "to": "n_kp",
+   "label": "unwrap\u00a0key",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     620,
+     198
+    ],
+    [
+     620,
+     350
+    ]
+   ]
+  }
+ ]
+}

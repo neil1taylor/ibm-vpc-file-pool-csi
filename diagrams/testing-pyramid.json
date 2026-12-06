@@ -1,0 +1,50 @@
+{
+ "title": "Testing pyramid: each level trades speed for realism",
+ "nodes": [
+  {
+   "id": "u",
+   "icon": "Code",
+   "label": "Unit tests\npure Go, no external\ndependencies",
+   "x": 0,
+   "y": 0,
+   "callout": 1
+  },
+  {
+   "id": "i",
+   "icon": "Code",
+   "label": "Integration tests\nfakeK8sClient, fake VPC,\nfakeNFSOperations",
+   "x": 300,
+   "y": 0,
+   "callout": 2
+  },
+  {
+   "id": "e",
+   "icon": "OpenShiftCluster",
+   "label": "E2E tests\nreal ROKS or ROVS cluster,\nreal VPC shares",
+   "x": 600,
+   "y": 0,
+   "callout": 3
+  }
+ ],
+ "edges": [
+  {
+   "from": "u",
+   "to": "i",
+   "exit": "right",
+   "entry": "left",
+   "label": "wire parts together"
+  },
+  {
+   "from": "i",
+   "to": "e",
+   "exit": "right",
+   "entry": "left",
+   "label": "swap fakes for real"
+  }
+ ],
+ "legend": [
+  "1  Run in CI and in Claude Code: fastest, most tests",
+  "2  No Docker, no NFS: fakes stand in for the cluster and VPC",
+  "3  make test-e2e: needs a live cluster, slowest, fewest tests"
+ ]
+}

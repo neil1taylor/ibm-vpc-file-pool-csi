@@ -1,0 +1,107 @@
+{
+ "title": "What the PoolBench run page shows, top to bottom",
+ "frames": [
+  {
+   "id": "page",
+   "type": "generic",
+   "label": "PoolBench run page"
+  },
+  {
+   "id": "gr",
+   "type": "generic",
+   "label": "Live graphs",
+   "in": "page"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ban",
+   "icon": "Monitoring",
+   "label": "Status banner: step, VMs running,\nstage, time left",
+   "x": 0,
+   "y": 0,
+   "in": "page"
+  },
+  {
+   "id": "ctl",
+   "icon": "Code",
+   "label": "Controls: pause, hold, measure longer,\nskip, stop, event",
+   "x": 407,
+   "y": 0,
+   "in": "page"
+  },
+  {
+   "id": "g0",
+   "icon": "Analytics",
+   "label": "VMs running",
+   "x": 0,
+   "y": 210,
+   "in": "gr"
+  },
+  {
+   "id": "g1",
+   "icon": "Analytics",
+   "label": "IOPS",
+   "x": 185,
+   "y": 210,
+   "in": "gr"
+  },
+  {
+   "id": "g2",
+   "icon": "Analytics",
+   "label": "Latency",
+   "x": 370,
+   "y": 210,
+   "in": "gr"
+  },
+  {
+   "id": "g3",
+   "icon": "Analytics",
+   "label": "Throughput",
+   "x": 555,
+   "y": 210,
+   "in": "gr"
+  },
+  {
+   "id": "g4",
+   "icon": "Analytics",
+   "label": "Slow VMs",
+   "x": 740,
+   "y": 210,
+   "in": "gr"
+  },
+  {
+   "id": "st",
+   "icon": "Analytics",
+   "label": "Step results: knee and\nrecommended VM count",
+   "x": 0,
+   "y": 420,
+   "in": "page"
+  },
+  {
+   "id": "vm",
+   "icon": "KubeVirtVM",
+   "label": "VMs: one row per test VM",
+   "x": 314,
+   "y": 420,
+   "in": "page"
+  },
+  {
+   "id": "ev",
+   "icon": "Logging",
+   "label": "Event log",
+   "x": 592,
+   "y": 420,
+   "in": "page"
+  },
+  {
+   "id": "dl",
+   "icon": "Backup",
+   "label": "Downloads: CSV, report, PDF",
+   "x": 777,
+   "y": 420,
+   "in": "page"
+  }
+ ],
+ "edges": []
+}

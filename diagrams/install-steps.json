@@ -1,0 +1,70 @@
+{
+ "title": "Install: build, package, push, deploy, test",
+ "nodes": [
+  {
+   "id": "n0",
+   "icon": "Code",
+   "label": "make build\nGo binary",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n1",
+   "icon": "Code",
+   "label": "docker / podman build\ncontainer image",
+   "x": 215,
+   "y": 0
+  },
+  {
+   "id": "n2",
+   "icon": "Microservices",
+   "label": "docker / podman push\nregistry",
+   "x": 430,
+   "y": 0
+  },
+  {
+   "id": "n3",
+   "icon": "Code",
+   "label": "helm upgrade --install\ncontroller, node agents",
+   "x": 645,
+   "y": 0
+  },
+  {
+   "id": "n4",
+   "icon": "Code",
+   "label": "make test-e2e\ntests on the live driver",
+   "x": 860,
+   "y": 0
+  }
+ ],
+ "edges": [
+  {
+   "from": "n0",
+   "to": "n1",
+   "label": "binary",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n1",
+   "to": "n2",
+   "label": "image",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n2",
+   "to": "n3",
+   "label": "image\u00a0in\u00a0registry",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n3",
+   "to": "n4",
+   "label": "driver\u00a0running",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

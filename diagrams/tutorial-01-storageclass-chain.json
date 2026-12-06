@@ -1,0 +1,91 @@
+{
+ "title": "How a PVC reaches a folder on a VPC file share",
+ "nodes": [
+  {
+   "id": "pvc",
+   "icon": "KubernetesPVC",
+   "label": "PVC my-app-data\n10Gi RWX",
+   "x": 0,
+   "y": 0,
+   "callout": 1
+  },
+  {
+   "id": "sc",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass my-pool\nparameters.pool",
+   "x": 240,
+   "y": 0,
+   "callout": 2
+  },
+  {
+   "id": "pool",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool my-pool\ndp2, shareSizeGB 100",
+   "x": 480,
+   "y": 0,
+   "callout": 3,
+   "label_side": "top"
+  },
+  {
+   "id": "sh",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nmy-pool-share-1\n100 GB, dp2",
+   "x": 740,
+   "y": 0,
+   "callout": 4,
+   "label_side": "right"
+  },
+  {
+   "id": "sv",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume\n/pvcs/pvc-xxxx",
+   "x": 480,
+   "y": 200,
+   "callout": 5
+  }
+ ],
+ "edges": [
+  {
+   "from": "pvc",
+   "to": "sc",
+   "exit": "right",
+   "entry": "left",
+   "label": "names"
+  },
+  {
+   "from": "sc",
+   "to": "pool",
+   "exit": "right",
+   "entry": "left",
+   "label": "references"
+  },
+  {
+   "from": "pool",
+   "to": "sh",
+   "exit": "right",
+   "entry": "left",
+   "label": "manages"
+  },
+  {
+   "from": "pool",
+   "to": "sv",
+   "exit": "bottom",
+   "entry": "top",
+   "label": "allocates"
+  },
+  {
+   "from": "sv",
+   "to": "sh",
+   "exit": "right",
+   "entry": "bottom",
+   "label": "is\u00a0a\u00a0folder\u00a0on"
+  }
+ ],
+ "legend": [
+  "1  The PVC asks for the StorageClass",
+  "2  The StorageClass names one pool in parameters.pool",
+  "3  The pool manages one or more VPC file shares",
+  "4  The share is shared by many PVCs",
+  "5  Each PVC gets a SubVolume, a subdirectory on the share"
+ ]
+}

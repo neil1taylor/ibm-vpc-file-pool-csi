@@ -1,0 +1,186 @@
+{
+ "title": "How the clone worker copies a volume",
+ "frames": [
+  {
+   "id": "g_ctl",
+   "type": "generic",
+   "label": "CSI Controller"
+  },
+  {
+   "id": "g_wk",
+   "type": "generic",
+   "label": "Clone Worker (background loop, every 10 s)"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "cv",
+   "icon": "NFSStorage",
+   "label": "CreateVolume\nVolumeContentSource",
+   "x": 0,
+   "y": 0,
+   "in": "g_ctl",
+   "callout": 1
+  },
+  {
+   "id": "sv",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nPending",
+   "x": 250,
+   "y": 0,
+   "in": "g_ctl",
+   "callout": 2,
+   "label_side": "top"
+  },
+  {
+   "id": "rs",
+   "icon": "NFSStorage",
+   "label": "CreateVolumeResponse\nreturns at once",
+   "x": 500,
+   "y": 0,
+   "in": "g_ctl",
+   "callout": 3
+  },
+  {
+   "id": "w1",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nPending found",
+   "x": 0,
+   "y": 260,
+   "in": "g_wk",
+   "callout": 4
+  },
+  {
+   "id": "w2",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nInProgress",
+   "x": 250,
+   "y": 260,
+   "in": "g_wk",
+   "callout": 5
+  },
+  {
+   "id": "w3",
+   "icon": "KubernetesPVC",
+   "label": "Temp PV and temp PVC\nshare root",
+   "x": 500,
+   "y": 260,
+   "in": "g_wk",
+   "callout": 6
+  },
+  {
+   "id": "w4",
+   "icon": "KubernetesJob",
+   "label": "Clone Job\ncp -a, chown, chmod",
+   "x": 750,
+   "y": 260,
+   "in": "g_wk",
+   "callout": 7,
+   "label_side": "top"
+  },
+  {
+   "id": "cl",
+   "icon": "KubernetesPVC",
+   "label": "Cleanup\ntemp PV, PVC, Job",
+   "x": 250,
+   "y": 450,
+   "in": "g_wk",
+   "callout": 10
+  },
+  {
+   "id": "ok",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nComplete, Bound",
+   "x": 500,
+   "y": 450,
+   "in": "g_wk",
+   "callout": 8
+  },
+  {
+   "id": "fa",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR\nFailed",
+   "x": 750,
+   "y": 450,
+   "in": "g_wk",
+   "callout": 9
+  }
+ ],
+ "edges": [
+  {
+   "from": "cv",
+   "to": "sv",
+   "exit": "right",
+   "entry": "left",
+   "label": "creates"
+  },
+  {
+   "from": "sv",
+   "to": "rs",
+   "exit": "right",
+   "entry": "left",
+   "label": "returned"
+  },
+  {
+   "from": "sv",
+   "to": "w1",
+   "exit": "bottom",
+   "entry": "top",
+   "label": "seen\u00a0by\u00a0worker"
+  },
+  {
+   "from": "w1",
+   "to": "w2",
+   "exit": "right",
+   "entry": "left",
+   "label": "sets"
+  },
+  {
+   "from": "w2",
+   "to": "w3",
+   "exit": "right",
+   "entry": "left",
+   "label": "creates"
+  },
+  {
+   "from": "w3",
+   "to": "w4",
+   "exit": "right",
+   "entry": "left",
+   "label": "runs"
+  },
+  {
+   "from": "w4",
+   "to": "fa",
+   "exit": "bottom",
+   "entry": "top",
+   "label": "fails"
+  },
+  {
+   "from": "w4",
+   "to": "ok",
+   "exit": "bottom",
+   "entry": "top",
+   "label": "succeeds"
+  },
+  {
+   "from": "ok",
+   "to": "cl",
+   "exit": "left",
+   "entry": "right",
+   "label": "then"
+  }
+ ],
+ "legend": [
+  "1  CreateVolume arrives with a clone source",
+  "2  The controller records a SubVolume CR in Pending",
+  "3  CreateVolume returns at once; no data is copied yet",
+  "4  The worker finds the Pending SubVolume",
+  "5  It moves the SubVolume to InProgress",
+  "6  It creates a temp PV and PVC for each share root",
+  "7  A Job runs cp -a, then chown and chmod",
+  "8  Success: Complete and Bound",
+  "9  Failure: Failed",
+  "10  Cleanup removes the temp PV, PVC and Job"
+ ]
+}

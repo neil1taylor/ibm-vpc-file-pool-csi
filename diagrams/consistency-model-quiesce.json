@@ -1,0 +1,148 @@
+{
+ "title": "Quiesce hooks: the app is frozen while cp -a reads every file",
+ "frames": [
+  {
+   "id": "la",
+   "type": "generic",
+   "label": "App"
+  },
+  {
+   "id": "lc",
+   "type": "generic",
+   "label": "cp -a"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "w1",
+   "icon": "KubernetesPod",
+   "label": "App writes",
+   "x": 0,
+   "y": 0,
+   "in": "la",
+   "callout": 1
+  },
+  {
+   "id": "fr",
+   "icon": "Microservices",
+   "label": "FREEZE",
+   "x": 150,
+   "y": 0,
+   "in": "la",
+   "callout": 2
+  },
+  {
+   "id": "th",
+   "icon": "Microservices",
+   "label": "THAW",
+   "x": 690,
+   "y": 0,
+   "in": "la",
+   "callout": 5
+  },
+  {
+   "id": "w2",
+   "icon": "KubernetesPod",
+   "label": "App writes",
+   "x": 840,
+   "y": 0,
+   "in": "la",
+   "callout": 6
+  },
+  {
+   "id": "r1",
+   "icon": "Microservices",
+   "label": "read file1",
+   "x": 240,
+   "y": 300,
+   "in": "lc",
+   "callout": 3
+  },
+  {
+   "id": "r2",
+   "icon": "Microservices",
+   "label": "read file2",
+   "x": 420,
+   "y": 300,
+   "in": "lc"
+  },
+  {
+   "id": "r3",
+   "icon": "Microservices",
+   "label": "read file3",
+   "x": 600,
+   "y": 300,
+   "in": "lc",
+   "callout": 4
+  },
+  {
+   "id": "res",
+   "icon": "Microservices",
+   "label": "All files from the\nsame state",
+   "x": 420,
+   "y": 495,
+   "in": "lc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "w1",
+   "to": "fr",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "fr",
+   "to": "th",
+   "label": "app\u00a0frozen",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "th",
+   "to": "w2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "fr",
+   "to": "r1",
+   "label": "then",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "r1",
+   "to": "r2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "r2",
+   "to": "r3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "r3",
+   "to": "th",
+   "label": "copies\u00a0done",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "r2",
+   "to": "res",
+   "exit": "left",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "1  The app writes normally",
+  "2  The FREEZE hook stops writes",
+  "3  cp -a reads file1, file2 and file3 while the app is frozen",
+  "4  The copies are done",
+  "5  The THAW hook lets the app write again",
+  "6  The app resumes; every copied file is from the same state"
+ ]
+}

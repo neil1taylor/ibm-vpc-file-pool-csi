@@ -1,0 +1,77 @@
+{
+ "title": "Single zone: both workers mount the share through one mount target",
+ "frames": [
+  {
+   "id": "z",
+   "type": "zone",
+   "label": "Zone 1 (us-south-1)"
+  },
+  {
+   "id": "a",
+   "type": "generic",
+   "label": "Worker Node A",
+   "in": "z"
+  },
+  {
+   "id": "b",
+   "type": "generic",
+   "label": "Worker Node B",
+   "in": "z"
+  },
+  {
+   "id": "sh",
+   "type": "generic",
+   "label": "VPC File Share",
+   "in": "z"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "pa",
+   "icon": "KubernetesPod",
+   "label": "Pod\n/data",
+   "x": 0,
+   "y": 0,
+   "in": "a"
+  },
+  {
+   "id": "pb",
+   "icon": "KubernetesPod",
+   "label": "Pod\n/data",
+   "x": 0,
+   "y": 225,
+   "in": "b"
+  },
+  {
+   "id": "mt",
+   "icon": "NetworkInterface",
+   "label": "Mount target\nVNI IP",
+   "x": 437,
+   "y": 112,
+   "in": "sh"
+  },
+  {
+   "id": "nb",
+   "icon": "NFSStorage",
+   "label": "NFS backend\n/pvcs/pvc-aaa, /pvcs/pvc-bbb",
+   "x": 759,
+   "y": 112,
+   "in": "sh"
+  }
+ ],
+ "edges": [
+  {
+   "from": "pa",
+   "to": "mt",
+   "label": "NFS,\u00a0TCP\u00a02049,\u00a0~0.2\u00a0ms",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "pb",
+   "to": "mt",
+   "exit": "top",
+   "entry": "left"
+  }
+ ]
+}

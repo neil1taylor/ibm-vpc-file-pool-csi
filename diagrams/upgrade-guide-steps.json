@@ -1,0 +1,70 @@
+{
+ "title": "Upgrade in order: check, CRDs, helm, rollout, verify",
+ "nodes": [
+  {
+   "id": "n0",
+   "icon": "Microservices",
+   "label": "Pre-flight checklist\npools Ready, CRs saved",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "n1",
+   "icon": "KubernetesCRD",
+   "label": "Apply new CRDs\nkubectl apply",
+   "x": 215,
+   "y": 0
+  },
+  {
+   "id": "n2",
+   "icon": "Code",
+   "label": "helm upgrade\ncontroller, node agents",
+   "x": 430,
+   "y": 0
+  },
+  {
+   "id": "n3",
+   "icon": "Microservices",
+   "label": "Watch rollout\nrollout status",
+   "x": 645,
+   "y": 0
+  },
+  {
+   "id": "n4",
+   "icon": "Code",
+   "label": "Post-upgrade checks\nverification",
+   "x": 860,
+   "y": 0
+  }
+ ],
+ "edges": [
+  {
+   "from": "n0",
+   "to": "n1",
+   "label": "checks\u00a0pass",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n1",
+   "to": "n2",
+   "label": "CRDs\u00a0in",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n2",
+   "to": "n3",
+   "label": "upgraded",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n3",
+   "to": "n4",
+   "label": "rolled\u00a0out",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

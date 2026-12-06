@@ -1,0 +1,44 @@
+{
+ "width": 1056,
+ "height": 528,
+ "title": "Tutorial 04: share draining",
+ "nodes": [
+  {
+   "id": "n_a",
+   "icon": "NFSStorage",
+   "label": "spec.drainShares\nshare added",
+   "x": 255,
+   "y": 250
+  },
+  {
+   "id": "n_b",
+   "icon": "NFSStorage",
+   "label": "Share: draining\nno new PVCs",
+   "x": 445,
+   "y": 250
+  },
+  {
+   "id": "n_c",
+   "icon": "NFSStorage",
+   "label": "Share: drained\n0 SubVolumes, 0 snapshots",
+   "x": 661,
+   "y": 250
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_a",
+   "to": "n_b",
+   "label": "marked",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b",
+   "to": "n_c",
+   "label": "PVCs\u00a0deleted",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

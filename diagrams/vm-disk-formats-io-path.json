@@ -1,0 +1,134 @@
+{
+ "title": "Why raw is faster than qcow2 on NFS: one mapping step less",
+ "frames": [
+  {
+   "id": "L1",
+   "type": "generic",
+   "label": "qcow2 on NFS: double indirection"
+  },
+  {
+   "id": "L2",
+   "type": "generic",
+   "label": "raw on NFS: single indirection"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "a0",
+   "icon": "KubeVirtVM",
+   "label": "VM I/O",
+   "x": 0,
+   "y": 0,
+   "in": "L1"
+  },
+  {
+   "id": "a1",
+   "icon": "Microservices",
+   "label": "QEMU",
+   "x": 190,
+   "y": 0,
+   "in": "L1"
+  },
+  {
+   "id": "a2",
+   "icon": "NFSStorage",
+   "label": "qcow2 mapping\nL1/L2 tables",
+   "x": 380,
+   "y": 0,
+   "in": "L1"
+  },
+  {
+   "id": "a3",
+   "icon": "NFSStorage",
+   "label": "NFS client\nfile offset to RPC",
+   "x": 570,
+   "y": 0,
+   "in": "L1"
+  },
+  {
+   "id": "a4",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nTCP 2049",
+   "x": 760,
+   "y": 0,
+   "in": "L1"
+  },
+  {
+   "id": "b0",
+   "icon": "KubeVirtVM",
+   "label": "VM I/O",
+   "x": 0,
+   "y": 300,
+   "in": "L2"
+  },
+  {
+   "id": "b1",
+   "icon": "Microservices",
+   "label": "QEMU",
+   "x": 190,
+   "y": 300,
+   "in": "L2"
+  },
+  {
+   "id": "b3",
+   "icon": "NFSStorage",
+   "label": "NFS client\nguest offset = file offset",
+   "x": 570,
+   "y": 300,
+   "in": "L2"
+  },
+  {
+   "id": "b4",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nTCP 2049",
+   "x": 760,
+   "y": 300,
+   "in": "L2"
+  }
+ ],
+ "edges": [
+  {
+   "from": "a0",
+   "to": "a1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "a1",
+   "to": "a2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "a2",
+   "to": "a3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "a3",
+   "to": "a4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b0",
+   "to": "b1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b1",
+   "to": "b3",
+   "label": "1:1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b3",
+   "to": "b4",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

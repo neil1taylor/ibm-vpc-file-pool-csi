@@ -1,0 +1,148 @@
+{
+ "title": "Quiesce: all three copies are taken while the app is frozen",
+ "frames": [
+  {
+   "id": "la",
+   "type": "generic",
+   "label": "App"
+  },
+  {
+   "id": "lc",
+   "type": "generic",
+   "label": "Copies"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "w1",
+   "icon": "KubernetesPod",
+   "label": "App writes",
+   "x": 0,
+   "y": 0,
+   "in": "la",
+   "callout": 1
+  },
+  {
+   "id": "fr",
+   "icon": "Microservices",
+   "label": "FREEZE",
+   "x": 150,
+   "y": 0,
+   "in": "la",
+   "callout": 2
+  },
+  {
+   "id": "th",
+   "icon": "Microservices",
+   "label": "THAW",
+   "x": 690,
+   "y": 0,
+   "in": "la",
+   "callout": 5
+  },
+  {
+   "id": "w2",
+   "icon": "KubernetesPod",
+   "label": "App writes",
+   "x": 840,
+   "y": 0,
+   "in": "la",
+   "callout": 6
+  },
+  {
+   "id": "c1",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume A\nWAL",
+   "x": 240,
+   "y": 300,
+   "in": "lc",
+   "callout": 3
+  },
+  {
+   "id": "c2",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume B\ndata",
+   "x": 420,
+   "y": 300,
+   "in": "lc"
+  },
+  {
+   "id": "c3",
+   "icon": "KubernetesCRD",
+   "label": "Copy SubVolume C\nconfig",
+   "x": 600,
+   "y": 300,
+   "in": "lc",
+   "callout": 4
+  },
+  {
+   "id": "res",
+   "icon": "KubernetesPod",
+   "label": "All copies consistent\nthe app was frozen",
+   "x": 420,
+   "y": 495,
+   "in": "lc"
+  }
+ ],
+ "edges": [
+  {
+   "from": "w1",
+   "to": "fr",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "fr",
+   "to": "th",
+   "label": "app\u00a0frozen",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "th",
+   "to": "w2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "fr",
+   "to": "c1",
+   "label": "then",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c2",
+   "to": "c3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c3",
+   "to": "th",
+   "label": "copies\u00a0done",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "c2",
+   "to": "res",
+   "exit": "left",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "1  The app writes normally",
+  "2  The FREEZE hook stops writes",
+  "3  The copies of SubVolumes A, B and C run in order while the app is frozen",
+  "4  The last copy finishes",
+  "5  The THAW hook lets the app write again",
+  "6  The app resumes; all copies are from the same state"
+ ]
+}

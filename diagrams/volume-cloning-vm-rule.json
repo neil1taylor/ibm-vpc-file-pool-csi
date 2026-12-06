@@ -1,0 +1,77 @@
+{
+ "title": "Stop the VM before cloning its disk",
+ "frames": [
+  {
+   "id": "band_ls",
+   "type": "generic",
+   "label": "Safe"
+  },
+  {
+   "id": "band_lu",
+   "type": "generic",
+   "label": "Unsafe"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "s0",
+   "icon": "KubeVirtVM",
+   "label": "Stop VM",
+   "x": 0,
+   "y": 0,
+   "in": "band_ls"
+  },
+  {
+   "id": "s1",
+   "icon": "Microservices",
+   "label": "Clone",
+   "x": 215,
+   "y": 0,
+   "in": "band_ls"
+  },
+  {
+   "id": "s2",
+   "icon": "KubeVirtVM",
+   "label": "Start VM on clone",
+   "x": 430,
+   "y": 0,
+   "in": "band_ls"
+  },
+  {
+   "id": "u0",
+   "icon": "KubeVirtVM",
+   "label": "Clone while VM running",
+   "x": 0,
+   "y": 285,
+   "in": "band_lu"
+  },
+  {
+   "id": "u1",
+   "icon": "NFSStorage",
+   "label": "Corrupted disk image",
+   "x": 215,
+   "y": 285,
+   "in": "band_lu"
+  }
+ ],
+ "edges": [
+  {
+   "from": "s0",
+   "to": "s1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "s1",
+   "to": "s2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "u0",
+   "to": "u1",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

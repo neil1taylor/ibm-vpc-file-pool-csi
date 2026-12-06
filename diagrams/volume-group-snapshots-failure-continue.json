@@ -1,0 +1,81 @@
+{
+ "width": 1216,
+ "height": 608,
+ "title": "Volume group snapshots failure continue",
+ "nodes": [
+  {
+   "id": "n_b1",
+   "icon": "Microservices",
+   "label": "Copy A\nsuccess",
+   "x": 54,
+   "y": 290
+  },
+  {
+   "id": "n_b2",
+   "icon": "Logging",
+   "label": "Copy B\nFAILURE, logged",
+   "x": 244,
+   "y": 290
+  },
+  {
+   "id": "n_b3",
+   "icon": "Microservices",
+   "label": "Copy C\nsuccess",
+   "x": 434,
+   "y": 290
+  },
+  {
+   "id": "n_b4",
+   "icon": "Snapshot",
+   "label": "Post-snapshot hooks\nthaw",
+   "x": 624,
+   "y": 290
+  },
+  {
+   "id": "n_b5",
+   "icon": "Microservices",
+   "label": "Group marked\nPartialFailure",
+   "x": 816,
+   "y": 290
+  },
+  {
+   "id": "n_b6",
+   "icon": "Microservices",
+   "label": "Success with partial\nresults",
+   "x": 1010,
+   "y": 290
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_b1",
+   "to": "n_b2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b2",
+   "to": "n_b3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b3",
+   "to": "n_b4",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b4",
+   "to": "n_b5",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b5",
+   "to": "n_b6",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

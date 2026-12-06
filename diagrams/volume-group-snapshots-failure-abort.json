@@ -1,0 +1,79 @@
+{
+ "title": "If one copy fails, the group is rolled back and marked Failed",
+ "nodes": [
+  {
+   "id": "a1",
+   "icon": "Microservices",
+   "label": "Copy A\nsuccess",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "a2",
+   "icon": "Microservices",
+   "label": "Copy B\nFAILURE",
+   "x": 230,
+   "y": 0
+  },
+  {
+   "id": "a3",
+   "icon": "Snapshot",
+   "label": "Post-snapshot hooks\nthaw",
+   "x": 460,
+   "y": 0
+  },
+  {
+   "id": "a4",
+   "icon": "KubernetesCRD",
+   "label": "Delete Snapshot CR of A\nrollback",
+   "x": 460,
+   "y": 210
+  },
+  {
+   "id": "a5",
+   "icon": "Microservices",
+   "label": "Group marked\nFailed",
+   "x": 230,
+   "y": 210
+  },
+  {
+   "id": "a6",
+   "icon": "Microservices",
+   "label": "Error to CSI sidecar",
+   "x": 0,
+   "y": 210
+  }
+ ],
+ "edges": [
+  {
+   "from": "a1",
+   "to": "a2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "a2",
+   "to": "a3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "a3",
+   "to": "a4",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "a4",
+   "to": "a5",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "a5",
+   "to": "a6",
+   "exit": "left",
+   "entry": "right"
+  }
+ ]
+}

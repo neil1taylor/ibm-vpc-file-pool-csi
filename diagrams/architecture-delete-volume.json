@@ -1,0 +1,84 @@
+{
+ "title": "Delete volume: from a deleted PVC to a removed SubVolume",
+ "nodes": [
+  {
+   "id": "c0",
+   "icon": "KubernetesPVC",
+   "label": "PVC deleted\nreclaimPolicy Delete",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "c1",
+   "icon": "KubernetesDeployment",
+   "label": "csi-provisioner",
+   "x": 235,
+   "y": 0
+  },
+  {
+   "id": "c2",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller",
+   "x": 470,
+   "y": 0
+  },
+  {
+   "id": "c3",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager",
+   "x": 470,
+   "y": 210
+  },
+  {
+   "id": "c4",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool status",
+   "x": 235,
+   "y": 210
+  },
+  {
+   "id": "c5",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CR",
+   "x": 0,
+   "y": 210
+  }
+ ],
+ "edges": [
+  {
+   "from": "c0",
+   "to": "c1",
+   "label": "DeleteVolume",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "label": "gRPC\u00a0call",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c2",
+   "to": "c3",
+   "label": "Deallocate()",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "c3",
+   "to": "c4",
+   "label": "decrements\u00a0allocated",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "c4",
+   "to": "c5",
+   "label": "deletes",
+   "exit": "left",
+   "entry": "right"
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "title": "Driver parts that the release notes name",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift cluster on IBM Cloud VPC"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "gw",
+   "icon": "Backup",
+   "label": "Backup gateway",
+   "x": 0,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "ctl",
+   "icon": "Code",
+   "label": "Controller pod\nand Pool Manager",
+   "x": 210,
+   "y": 0,
+   "in": "cluster",
+   "callout": 1
+  },
+  {
+   "id": "node",
+   "icon": "Code",
+   "label": "Node agent\n(one per worker)",
+   "x": 420,
+   "y": 0,
+   "in": "cluster",
+   "callout": 2
+  },
+  {
+   "id": "pool",
+   "icon": "FileStorage",
+   "label": "FileSharePool",
+   "x": 420,
+   "y": 221,
+   "in": "cluster",
+   "callout": 3
+  },
+  {
+   "id": "share",
+   "icon": "ObjectStorage",
+   "label": "VPC file shares",
+   "x": 210,
+   "y": 221,
+   "in": "cluster",
+   "callout": 4
+  },
+  {
+   "id": "plug",
+   "icon": "Monitoring",
+   "label": "Console plugin",
+   "x": 630,
+   "y": 221,
+   "in": "cluster"
+  }
+ ],
+ "edges": [
+  {
+   "from": "gw",
+   "to": "ctl",
+   "label": "asks\u00a0to\u00a0restore",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "ctl",
+   "to": "node",
+   "label": "volume\u00a0requests",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "node",
+   "to": "pool",
+   "label": "mounts\u00a0shares\u00a0of",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "pool",
+   "to": "share",
+   "label": "made\u00a0of",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "plug",
+   "to": "pool",
+   "label": "shows",
+   "exit": "left",
+   "entry": "right"
+  }
+ ],
+ "legend": [
+  "Release entries name these parts: the controller, the node agents, pools, the backup gateway and the console plugin."
+ ]
+}

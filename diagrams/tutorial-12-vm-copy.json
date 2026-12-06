@@ -1,0 +1,115 @@
+{
+ "title": "A copy Job sends the VM staging file to the receiver on the second cluster",
+ "frames": [
+  {
+   "id": "srcframe",
+   "type": "cloud",
+   "label": "Source cluster"
+  },
+  {
+   "id": "dstframe",
+   "type": "cloud",
+   "label": "Destination cluster"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "policy",
+   "icon": "Backup",
+   "label": "ReplicationPolicy\nvm-to-dr, every 15m",
+   "x": 246,
+   "y": 0,
+   "in": "srcframe",
+   "new": true
+  },
+  {
+   "id": "vm",
+   "icon": "KubeVirtVM",
+   "label": "VM my-vm\nQEMU writes a staging file",
+   "x": 0,
+   "y": 225,
+   "in": "srcframe"
+  },
+  {
+   "id": "job",
+   "icon": "KubernetesJob",
+   "label": "Copy Job\nsends the staging file",
+   "x": 246,
+   "y": 225,
+   "in": "srcframe",
+   "new": true
+  },
+  {
+   "id": "receiver",
+   "icon": "KubernetesDeployment",
+   "label": "Receiver\n(token and TLS)",
+   "x": 553,
+   "y": 225,
+   "in": "dstframe",
+   "new": true
+  },
+  {
+   "id": "disk",
+   "icon": "FileStorage",
+   "label": "PVC repl-destination-data\nin pool dr-vm-pool",
+   "x": 799,
+   "y": 45,
+   "in": "dstframe",
+   "new": true
+  },
+  {
+   "id": "undo",
+   "icon": "Snapshot",
+   "label": "Undo files\n(restore points)",
+   "x": 799,
+   "y": 405,
+   "in": "dstframe",
+   "new": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "vm",
+   "to": "job",
+   "label": "staging\u00a0file\u00a0read\u00a0by",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "policy",
+   "to": "job",
+   "label": "starts\u00a0every\u00a0cycle",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "job",
+   "to": "receiver",
+   "label": "HTTPS",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "receiver",
+   "to": "disk",
+   "label": "applies\u00a0to\u00a0disk",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "receiver",
+   "to": "undo",
+   "label": "saves\u00a0old\u00a0blocks",
+   "exit": "right",
+   "entry": "top"
+  }
+ ],
+ "legend": [
+  "Grey: exists before the tutorial. Bold: created in it.",
+  "1  The policy that sets the schedule and the restore point keep time",
+  "2  The Job that sends each copy over HTTPS",
+  "3  The receiver that accepts copies with a token",
+  "4  The volume that holds the replicated disks",
+  "5  The undo files that are the restore points"
+ ]
+}

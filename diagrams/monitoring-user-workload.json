@@ -1,0 +1,92 @@
+{
+ "title": "How user workload monitoring reaches the driver metrics",
+ "frames": [
+  {
+   "id": "a1",
+   "type": "generic",
+   "label": "kube-system"
+  },
+  {
+   "id": "a2",
+   "type": "generic",
+   "label": "ibm-vpc-file-pool-csi-monitoring"
+  },
+  {
+   "id": "a3",
+   "type": "generic",
+   "label": "openshift-user-workload-monitoring"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ctl",
+   "icon": "KubernetesDeployment",
+   "label": "Controller",
+   "x": 0,
+   "y": 0,
+   "in": "a1"
+  },
+  {
+   "id": "nod",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agents\nhost network",
+   "x": 352,
+   "y": 0,
+   "in": "a1"
+  },
+  {
+   "id": "svc",
+   "icon": "KubernetesService",
+   "label": "Services\nno selector, Endpoints",
+   "x": 176,
+   "y": 210,
+   "in": "a2"
+  },
+  {
+   "id": "sm",
+   "icon": "Monitoring",
+   "label": "ServiceMonitors\nand PrometheusRule",
+   "x": 550,
+   "y": 210,
+   "in": "a3"
+  },
+  {
+   "id": "pr",
+   "icon": "Monitoring",
+   "label": "Prometheus\nThanos ruler",
+   "x": 330,
+   "y": 420,
+   "in": "a3"
+  }
+ ],
+ "edges": [
+  {
+   "from": "svc",
+   "to": "ctl",
+   "label": "endpoints",
+   "exit": "top",
+   "entry": "right"
+  },
+  {
+   "from": "svc",
+   "to": "nod",
+   "label": "endpoints",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "pr",
+   "to": "svc",
+   "label": "scrapes",
+   "exit": "top",
+   "entry": "right"
+  },
+  {
+   "from": "pr",
+   "to": "sm",
+   "label": "reads\u00a0rules",
+   "exit": "top",
+   "entry": "left"
+  }
+ ]
+}

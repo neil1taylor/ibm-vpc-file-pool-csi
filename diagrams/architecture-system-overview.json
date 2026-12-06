@@ -1,0 +1,163 @@
+{
+ "title": "How a PVC becomes a folder on a VPC file share",
+ "frames": [
+  {
+   "id": "k",
+   "type": "cloud",
+   "label": "Kubernetes cluster"
+  },
+  {
+   "id": "cp",
+   "type": "generic",
+   "label": "CSI Controller Pod",
+   "in": "k"
+  },
+  {
+   "id": "sh",
+   "type": "generic",
+   "label": "VPC file shares"
+  },
+  {
+   "id": "a",
+   "type": "generic",
+   "label": "Share pool-1-a",
+   "in": "sh"
+  },
+  {
+   "id": "b",
+   "type": "generic",
+   "label": "Share pool-1-b",
+   "in": "sh"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "wl",
+   "icon": "KubernetesPod",
+   "label": "Workload pod\n/data",
+   "x": 0,
+   "y": 0,
+   "in": "k",
+   "callout": 1
+  },
+  {
+   "id": "cc",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller\ngRPC server",
+   "x": 200,
+   "y": 0,
+   "in": "cp",
+   "callout": 2
+  },
+  {
+   "id": "pm",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager",
+   "x": 400,
+   "y": 0,
+   "in": "cp",
+   "callout": 3
+  },
+  {
+   "id": "vc",
+   "icon": "APIManagement",
+   "label": "IBM VPC Client\nshare create / delete",
+   "x": 600,
+   "y": 0,
+   "in": "cp",
+   "callout": 4
+  },
+  {
+   "id": "api",
+   "icon": "APIManagement",
+   "label": "IBM Cloud VPC API\nFile Share Service",
+   "x": 880,
+   "y": 0,
+   "callout": 5
+  },
+  {
+   "id": "na",
+   "icon": "KubernetesDaemonSet",
+   "label": "CSI Node Agent\nDaemonSet",
+   "x": 0,
+   "y": 221,
+   "in": "k",
+   "callout": 7
+  },
+  {
+   "id": "a1",
+   "icon": "NFSStorage",
+   "label": "/pvcs/pvc-aaa\n/pvcs/pvc-bbb\n/pvcs/pvc-ccc",
+   "x": 300,
+   "y": 408,
+   "in": "a"
+  },
+  {
+   "id": "b1",
+   "icon": "NFSStorage",
+   "label": "/pvcs/pvc-ddd\n/pvcs/pvc-eee",
+   "x": 600,
+   "y": 408,
+   "in": "b"
+  }
+ ],
+ "edges": [
+  {
+   "from": "wl",
+   "to": "cc",
+   "label": "PVC\u00a0created",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "cc",
+   "to": "pm",
+   "label": "Allocate()",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "pm",
+   "to": "vc",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "vc",
+   "to": "api",
+   "label": "HTTPS",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "api",
+   "to": "sh",
+   "label": "creates\u00a0share",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "na",
+   "to": "sh",
+   "label": "NFS\u00a0mount",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "na",
+   "to": "wl",
+   "label": "bind-mount",
+   "exit": "left",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "1  A PVC is created for the workload pod",
+  "2  The CSI Controller receives the request",
+  "3  The Pool Manager picks a share with room",
+  "4  The IBM VPC Client calls the VPC API over HTTPS",
+  "5  The VPC API creates the share when none has room",
+  "6  The node agent mounts the share over NFS",
+  "7  The node agent bind-mounts the PVC folder into the pod"
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "width": 1104,
+ "height": 552,
+ "title": "Readme architecture",
+ "nodes": [
+  {
+   "id": "n_wp",
+   "icon": "KubernetesPod",
+   "label": "Workload pod\n/data",
+   "x": 74,
+   "y": 154
+  },
+  {
+   "id": "n_na",
+   "icon": "KubernetesDaemonSet",
+   "label": "CSI Node Agent\nDaemonSet\nNFS mount per staged\nvolume\nbind-mount per pod",
+   "x": 524,
+   "y": 154
+  },
+  {
+   "id": "n_r0",
+   "icon": "KubernetesDeployment",
+   "label": "CSI Controller\nDeployment",
+   "x": 74,
+   "y": 354
+  },
+  {
+   "id": "n_r1",
+   "icon": "KubernetesDeployment",
+   "label": "Pool Manager\nshare selection, mkdir,\ncapacity tracking",
+   "x": 297,
+   "y": 354
+  },
+  {
+   "id": "n_r2",
+   "icon": "ibm2/vpc/Subnet",
+   "label": "IBM VPC Client",
+   "x": 719,
+   "y": 354
+  },
+  {
+   "id": "n_r3",
+   "icon": "NFSStorage",
+   "label": "VPC File Share API",
+   "x": 909,
+   "y": 354
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_na",
+   "to": "n_wp",
+   "label": "bind\u2011mount",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "n_r0",
+   "to": "n_r1",
+   "label": "CreateVolume / DeleteVolume",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_r1",
+   "to": "n_r2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_r2",
+   "to": "n_r3",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

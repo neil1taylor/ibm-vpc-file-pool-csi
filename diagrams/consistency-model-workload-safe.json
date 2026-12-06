@@ -1,0 +1,162 @@
+{
+ "title": "Is your workload safe to copy? Answer in order until one says so",
+ "nodes": [
+  {
+   "id": "q0",
+   "icon": "Microservices",
+   "label": "Data written once,\nread many times?",
+   "x": 0,
+   "y": 0,
+   "callout": 1
+  },
+  {
+   "id": "q1",
+   "icon": "KubeVirtVM",
+   "label": "Running VM\n(qcow2, vmdk, raw)?",
+   "x": 165,
+   "y": 0,
+   "callout": 2
+  },
+  {
+   "id": "q2",
+   "icon": "Microservices",
+   "label": "Database\n(PostgreSQL, MySQL, etcd)?",
+   "x": 330,
+   "y": 0,
+   "callout": 3
+  },
+  {
+   "id": "q3",
+   "icon": "Microservices",
+   "label": "Needs cross-file\ntransactional consistency?",
+   "x": 495,
+   "y": 0,
+   "callout": 4
+  },
+  {
+   "id": "q4",
+   "icon": "Microservices",
+   "label": "Tolerates file-level\nconsistency?",
+   "x": 660,
+   "y": 0,
+   "callout": 5
+  },
+  {
+   "id": "o0",
+   "icon": "Microservices",
+   "label": "SAFE\nuse any feature",
+   "x": 0,
+   "y": 240
+  },
+  {
+   "id": "o1",
+   "icon": "KubeVirtVM",
+   "label": "UNSAFE\nstop the VM first",
+   "x": 165,
+   "y": 240
+  },
+  {
+   "id": "o2",
+   "icon": "Microservices",
+   "label": "UNSAFE without quiesce\nuse database-native\nreplication",
+   "x": 330,
+   "y": 240
+  },
+  {
+   "id": "o3",
+   "icon": "Snapshot",
+   "label": "UNSAFE without quiesce\nuse group snapshots with\nhooks",
+   "x": 495,
+   "y": 240
+  },
+  {
+   "id": "o4",
+   "icon": "Microservices",
+   "label": "SAFE\nfile-level consistency\nis the guarantee",
+   "x": 660,
+   "y": 240
+  },
+  {
+   "id": "o5",
+   "icon": "KubernetesPod",
+   "label": "UNSAFE\nuse application-level\nbackup tools",
+   "x": 841,
+   "y": 0
+  }
+ ],
+ "edges": [
+  {
+   "from": "q0",
+   "to": "o0",
+   "label": "yes",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "q0",
+   "to": "q1",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "q1",
+   "to": "o1",
+   "label": "yes",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "q1",
+   "to": "q2",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "q2",
+   "to": "o2",
+   "label": "yes",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "q2",
+   "to": "q3",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "q3",
+   "to": "o3",
+   "label": "yes",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "q3",
+   "to": "q4",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "q4",
+   "to": "o4",
+   "label": "yes",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "q4",
+   "to": "o5",
+   "label": "no",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "1-5  Each question: yes ends at the result below it; no goes to the next question on the right"
+ ]
+}

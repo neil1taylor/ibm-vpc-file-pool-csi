@@ -1,0 +1,64 @@
+{
+ "title": "CDI converts any source image to raw disk.img on the PVC",
+ "frames": [
+  {
+   "id": "g_s",
+   "type": "generic",
+   "label": "Source image (any format)"
+  },
+  {
+   "id": "g_d",
+   "type": "generic",
+   "label": "PVC on the NFS share"
+  },
+  {
+   "id": "band_dd",
+   "type": "generic",
+   "label": "/pvcs/pvc-vm-001/",
+   "in": "g_d"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "f1",
+   "icon": "NFSStorage",
+   "label": "my-vm.qcow2",
+   "x": 0,
+   "y": 0,
+   "in": "g_s"
+  },
+  {
+   "id": "f2",
+   "icon": "KubeVirtVM",
+   "label": "my-vm.vmdk",
+   "x": 0,
+   "y": 150,
+   "in": "g_s"
+  },
+  {
+   "id": "f3",
+   "icon": "KubeVirtVM",
+   "label": "my-vm.iso",
+   "x": 0,
+   "y": 300,
+   "in": "g_s"
+  },
+  {
+   "id": "o",
+   "icon": "NFSStorage",
+   "label": "disk.img\nraw format",
+   "x": 461,
+   "y": 150,
+   "in": "band_dd"
+  }
+ ],
+ "edges": [
+  {
+   "from": "g_s",
+   "to": "g_d",
+   "label": "CDI\u00a0converts",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+{
+ "width": 1212,
+ "height": 909,
+ "title": "Consistency model VM smear",
+ "frames": [
+  {
+   "id": "band_L1",
+   "type": "generic",
+   "label": "Crash (single point in time)",
+   "x": 138,
+   "y": 100,
+   "w": 876,
+   "h": 184
+  },
+  {
+   "id": "band_L2",
+   "type": "generic",
+   "label": "cp -a copy (smeared across time)",
+   "x": 138,
+   "y": 396,
+   "w": 818,
+   "h": 472
+  }
+ ],
+ "nodes": [
+  {
+   "id": "n_c0",
+   "icon": "Microservices",
+   "label": "Time T",
+   "x": 178,
+   "y": 158
+  },
+  {
+   "id": "n_c1",
+   "icon": "Microservices",
+   "label": "Crash",
+   "x": 368,
+   "y": 158
+  },
+  {
+   "id": "n_c2",
+   "icon": "Microservices",
+   "label": "All blocks from time T\njournal can replay, fsck\nworks",
+   "x": 868,
+   "y": 158
+  },
+  {
+   "id": "n_t0",
+   "icon": "Microservices",
+   "label": "T0",
+   "x": 178,
+   "y": 454
+  },
+  {
+   "id": "n_b0",
+   "icon": "Microservices",
+   "label": "block A",
+   "x": 178,
+   "y": 590
+  },
+  {
+   "id": "n_t1",
+   "icon": "Microservices",
+   "label": "T1",
+   "x": 368,
+   "y": 454
+  },
+  {
+   "id": "n_b1",
+   "icon": "Microservices",
+   "label": "block B",
+   "x": 368,
+   "y": 590
+  },
+  {
+   "id": "n_t2",
+   "icon": "Microservices",
+   "label": "T2",
+   "x": 618,
+   "y": 454
+  },
+  {
+   "id": "n_b2",
+   "icon": "Microservices",
+   "label": "block C",
+   "x": 618,
+   "y": 590
+  },
+  {
+   "id": "n_t3",
+   "icon": "Microservices",
+   "label": "T3",
+   "x": 868,
+   "y": 454
+  },
+  {
+   "id": "n_b3",
+   "icon": "Microservices",
+   "label": "block D",
+   "x": 868,
+   "y": 590
+  },
+  {
+   "id": "n_rs",
+   "icon": "KubeVirtVM",
+   "label": "Journal references are\nbroken\nfsck may find corruption,\nVM may not boot",
+   "x": 368,
+   "y": 726
+  }
+ ],
+ "edges": [
+  {
+   "from": "n_c0",
+   "to": "n_c1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_c1",
+   "to": "n_c2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_t0",
+   "to": "n_b0",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     270,
+     478
+    ],
+    [
+     270,
+     614
+    ]
+   ]
+  },
+  {
+   "from": "n_t1",
+   "to": "n_b1",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     460,
+     478
+    ],
+    [
+     460,
+     614
+    ]
+   ]
+  },
+  {
+   "from": "n_t0",
+   "to": "n_t1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_t2",
+   "to": "n_b2",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     710,
+     478
+    ],
+    [
+     710,
+     614
+    ]
+   ]
+  },
+  {
+   "from": "n_t1",
+   "to": "n_t2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_t3",
+   "to": "n_b3",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     960,
+     478
+    ],
+    [
+     960,
+     614
+    ]
+   ]
+  },
+  {
+   "from": "n_t2",
+   "to": "n_t3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "n_b1",
+   "to": "n_rs",
+   "exit": "right",
+   "entry": "right",
+   "waypoints": [
+    [
+     522,
+     614
+    ],
+    [
+     522,
+     750
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "title": "Read Part 1 first, then any chain below in any order",
+ "frames": [
+  {
+   "id": "rest",
+   "type": "generic",
+   "label": "After Part 1: chains of parts that follow each other, in any order"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "p1",
+   "icon": "KubernetesPVC",
+   "label": "Part 1\nPool, PVCs, VMs",
+   "x": 0,
+   "y": 315
+  },
+  {
+   "id": "q2",
+   "icon": "Code",
+   "label": "Part 2\nSnapshots and clones",
+   "x": 208,
+   "y": 0,
+   "in": "rest"
+  },
+  {
+   "id": "q3",
+   "icon": "Code",
+   "label": "Part 3\nGroup snapshots, hooks",
+   "x": 400,
+   "y": 0,
+   "in": "rest"
+  },
+  {
+   "id": "q4",
+   "icon": "Code",
+   "label": "Part 4\nPool configuration",
+   "x": 208,
+   "y": 105,
+   "in": "rest"
+  },
+  {
+   "id": "q5",
+   "icon": "Code",
+   "label": "Part 5\nGolden images",
+   "x": 400,
+   "y": 105,
+   "in": "rest"
+  },
+  {
+   "id": "q6",
+   "icon": "Code",
+   "label": "Part 6\nReplication and failover",
+   "x": 208,
+   "y": 210,
+   "in": "rest"
+  },
+  {
+   "id": "q7",
+   "icon": "Code",
+   "label": "Part 7\nMonitoring",
+   "x": 208,
+   "y": 315,
+   "in": "rest"
+  },
+  {
+   "id": "q8",
+   "icon": "Code",
+   "label": "Part 8\nMigration and console",
+   "x": 208,
+   "y": 420,
+   "in": "rest"
+  },
+  {
+   "id": "q9",
+   "icon": "Code",
+   "label": "Part 9\nCOS bucket for backups",
+   "x": 208,
+   "y": 525,
+   "in": "rest"
+  },
+  {
+   "id": "q10",
+   "icon": "Code",
+   "label": "Part 10\nBackup and restore",
+   "x": 624,
+   "y": 0,
+   "in": "rest"
+  },
+  {
+   "id": "q17",
+   "icon": "Code",
+   "label": "Part 17\nRestore files from a backup",
+   "x": 816,
+   "y": 0,
+   "in": "rest"
+  },
+  {
+   "id": "q11",
+   "icon": "Code",
+   "label": "Part 11\nInstant VM snapshots",
+   "x": 624,
+   "y": 105,
+   "in": "rest"
+  },
+  {
+   "id": "q12",
+   "icon": "Code",
+   "label": "Part 12\nReplicating running VMs",
+   "x": 624,
+   "y": 210,
+   "in": "rest"
+  },
+  {
+   "id": "q13",
+   "icon": "Code",
+   "label": "Part 13\nFailover of running VMs",
+   "x": 816,
+   "y": 210,
+   "in": "rest"
+  },
+  {
+   "id": "q14",
+   "icon": "Code",
+   "label": "Part 14\nConsole restore",
+   "x": 624,
+   "y": 315,
+   "in": "rest"
+  },
+  {
+   "id": "q15",
+   "icon": "Code",
+   "label": "Part 15\nVM from the catalog",
+   "x": 624,
+   "y": 420,
+   "in": "rest"
+  },
+  {
+   "id": "q16",
+   "icon": "Code",
+   "label": "Part 16\nConsole backups, clones",
+   "x": 624,
+   "y": 525,
+   "in": "rest"
+  }
+ ],
+ "edges": [
+  {
+   "from": "p1",
+   "to": "rest",
+   "label": "then\u00a0any\u00a0of\u00a0these",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "q2",
+   "to": "q3",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "q4",
+   "to": "q5",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "q10",
+   "to": "q17",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "q12",
+   "to": "q13",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

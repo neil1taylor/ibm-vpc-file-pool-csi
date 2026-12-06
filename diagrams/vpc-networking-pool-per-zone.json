@@ -1,0 +1,77 @@
+{
+ "title": "One pool per zone keeps NFS traffic inside the zone",
+ "frames": [
+  {
+   "id": "z0",
+   "type": "zone",
+   "label": "Zone 1 (us-south-1)"
+  },
+  {
+   "id": "p0",
+   "type": "generic",
+   "label": "Pool: db-storage-z1",
+   "in": "z0"
+  },
+  {
+   "id": "z1",
+   "type": "zone",
+   "label": "Zone 2 (us-south-2)"
+  },
+  {
+   "id": "p1",
+   "type": "generic",
+   "label": "Pool: db-storage-z2",
+   "in": "z1"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "w0",
+   "icon": "KubernetesNode",
+   "label": "Worker node\nDB pod, /data",
+   "x": 0,
+   "y": 0,
+   "in": "p0"
+  },
+  {
+   "id": "s0",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nzone-local NFS",
+   "x": 276,
+   "y": 0,
+   "in": "p0"
+  },
+  {
+   "id": "w1",
+   "icon": "KubernetesNode",
+   "label": "Worker node\nDB pod, /data",
+   "x": 598,
+   "y": 0,
+   "in": "p1"
+  },
+  {
+   "id": "s1",
+   "icon": "NFSStorage",
+   "label": "VPC file share\nzone-local NFS",
+   "x": 874,
+   "y": 0,
+   "in": "p1"
+  }
+ ],
+ "edges": [
+  {
+   "from": "w0",
+   "to": "s0",
+   "label": "NFS,\u00a0~0.2\u00a0ms",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "w1",
+   "to": "s1",
+   "label": "NFS,\u00a0~0.2\u00a0ms",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

@@ -1,0 +1,127 @@
+{
+ "title": "An instant snapshot adds a file to the chain; restore builds a new VM from it",
+ "frames": [
+  {
+   "id": "cluster",
+   "type": "cloud",
+   "label": "OpenShift cluster, ROKS eu-de"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "vm",
+   "icon": "KubeVirtVM",
+   "label": "VM my-vm\n(running)",
+   "x": 0,
+   "y": 0,
+   "in": "cluster"
+  },
+  {
+   "id": "newest",
+   "icon": "FileStorage",
+   "label": "snap-50edf7f051e750e9.qcow2\nnewest: the VM writes here",
+   "x": 240,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "older",
+   "icon": "FileStorage",
+   "label": "snap-6d00c53ed10caf34.qcow2\nread-only",
+   "x": 480,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "base",
+   "icon": "FileStorage",
+   "label": "disk.img\nread-only base",
+   "x": 720,
+   "y": 0,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "snapobj",
+   "icon": "Snapshot",
+   "label": "VirtualMachineSnapshot\nmy-vm-snap2",
+   "x": 240,
+   "y": 240,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "restore",
+   "icon": "Backup",
+   "label": "VirtualMachineRestore\nmy-vm-restore",
+   "x": 480,
+   "y": 240,
+   "in": "cluster",
+   "new": true
+  },
+  {
+   "id": "copyvm",
+   "icon": "KubeVirtVM",
+   "label": "VM my-vm-copy\n(new, own PVC)",
+   "x": 720,
+   "y": 240,
+   "in": "cluster",
+   "new": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "vm",
+   "to": "newest",
+   "label": "writes\u00a0to",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "newest",
+   "to": "older",
+   "label": "backed\u00a0by",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "older",
+   "to": "base",
+   "label": "backed\u00a0by",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "snapobj",
+   "to": "newest",
+   "label": "freezes\u00a0and\u00a0adds",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "restore",
+   "to": "snapobj",
+   "label": "restores",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "restore",
+   "to": "copyvm",
+   "label": "makes",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Bold: created in this tutorial.",
+  "1  The file the VM writes to after the second snapshot",
+  "2  The file frozen by the first snapshot",
+  "3  The original disk file, now the base",
+  "4  The snapshot object that adds a file in seconds",
+  "5  The restore that copies a snapshot to new PVCs",
+  "6  The new VM that holds the restored disk"
+ ]
+}

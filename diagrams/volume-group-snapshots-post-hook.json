@@ -1,0 +1,81 @@
+{
+ "title": "Post-snapshot hook: a failure is logged and the thaw carries on",
+ "nodes": [
+  {
+   "id": "a",
+   "icon": "Code",
+   "label": "Execute hook\nexec or webhook",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "b",
+   "icon": "KubernetesJob",
+   "label": "Wait up to\ntimeoutSeconds",
+   "x": 200,
+   "y": 0
+  },
+  {
+   "id": "ok1",
+   "icon": "Microservices",
+   "label": "Success\nrecord result",
+   "x": 440,
+   "y": 0
+  },
+  {
+   "id": "fl",
+   "icon": "Logging",
+   "label": "Failure or timeout",
+   "x": 440,
+   "y": 225
+  },
+  {
+   "id": "l1",
+   "icon": "Logging",
+   "label": "Log error\nrecord in HookResults\nemit Warning event",
+   "x": 680,
+   "y": 225
+  },
+  {
+   "id": "nx",
+   "icon": "Microservices",
+   "label": "Next hook\nnever abort thaw",
+   "x": 900,
+   "y": 225
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b",
+   "to": "ok1",
+   "label": "succeeds",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "b",
+   "to": "fl",
+   "label": "fails",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "fl",
+   "to": "l1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "l1",
+   "to": "nx",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

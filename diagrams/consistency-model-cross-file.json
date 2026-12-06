@@ -1,0 +1,123 @@
+{
+ "width": 1056,
+ "height": 792,
+ "title": "Consistency model: cross-file",
+ "frames": [
+  {
+   "id": "f1",
+   "type": "generic",
+   "label": "Application",
+   "x": 60,
+   "y": 100,
+   "w": 940,
+   "h": 200
+  },
+  {
+   "id": "f2",
+   "type": "generic",
+   "label": "cp -a",
+   "x": 60,
+   "y": 340,
+   "w": 940,
+   "h": 400
+  }
+ ],
+ "nodes": [
+  {
+   "id": "a0",
+   "icon": "Code",
+   "label": "write(A_new)",
+   "x": 226,
+   "y": 176
+  },
+  {
+   "id": "a1",
+   "icon": "Code",
+   "label": "write(B_new)",
+   "x": 726,
+   "y": 176
+  },
+  {
+   "id": "c0",
+   "icon": "Code",
+   "label": "read(A_old)",
+   "x": 226,
+   "y": 426
+  },
+  {
+   "id": "c1",
+   "icon": "Code",
+   "label": "read(B_new)",
+   "x": 476,
+   "y": 426
+  },
+  {
+   "id": "c2",
+   "icon": "Code",
+   "label": "read(C_old)",
+   "x": 726,
+   "y": 426
+  },
+  {
+   "id": "r",
+   "icon": "Snapshot",
+   "label": "Snapshot has\nA_old + B_new",
+   "x": 476,
+   "y": 626
+  }
+ ],
+ "edges": [
+  {
+   "from": "a0",
+   "to": "a1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c0",
+   "to": "c1",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c1",
+   "to": "c2",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "c0",
+   "to": "r",
+   "exit": "left",
+   "entry": "left",
+   "label": "captured\u00a0old\u00a0A",
+   "waypoints": [
+    [
+     160,
+     450
+    ],
+    [
+     160,
+     650
+    ]
+   ]
+  },
+  {
+   "from": "c1",
+   "to": "r",
+   "exit": "right",
+   "entry": "right",
+   "label": "captured\u00a0new\u00a0B",
+   "waypoints": [
+    [
+     630,
+     450
+    ],
+    [
+     630,
+     650
+    ]
+   ]
+  }
+ ]
+}

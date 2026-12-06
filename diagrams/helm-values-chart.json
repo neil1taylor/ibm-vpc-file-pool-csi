@@ -1,0 +1,96 @@
+{
+ "title": "Helm values configure the chart, which installs the driver parts",
+ "frames": [
+  {
+   "id": "hv-cluster",
+   "type": "cloud",
+   "label": "Kubernetes or OpenShift cluster"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "hv-values",
+   "icon": "ITServiceManagement",
+   "label": "Helm values\nvalues.yaml or --set",
+   "x": 0,
+   "y": 210
+  },
+  {
+   "id": "hv-chart",
+   "icon": "ContinuousDeploy",
+   "label": "Helm chart\nibm-vpc-file-pool-csi",
+   "x": 276,
+   "y": 210
+  },
+  {
+   "id": "hv-controller",
+   "icon": "KubernetesDeployment",
+   "label": "Controller\nDeployment",
+   "x": 598,
+   "y": 0,
+   "in": "hv-cluster"
+  },
+  {
+   "id": "hv-node",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agent\nDaemonSet",
+   "x": 598,
+   "y": 140,
+   "in": "hv-cluster"
+  },
+  {
+   "id": "hv-webhook",
+   "icon": "ACL",
+   "label": "Webhook\nadmission checks",
+   "x": 598,
+   "y": 280,
+   "in": "hv-cluster"
+  },
+  {
+   "id": "hv-optional",
+   "icon": "Microservices",
+   "label": "Optional services\nBackup Gateway, PoolBench,\nConsole Plugin",
+   "x": 598,
+   "y": 420,
+   "in": "hv-cluster"
+  }
+ ],
+ "edges": [
+  {
+   "from": "hv-values",
+   "to": "hv-chart",
+   "label": "overrides\u00a0defaults",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "hv-chart",
+   "to": "hv-controller",
+   "label": "installs",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "hv-chart",
+   "to": "hv-node",
+   "exit": "top",
+   "entry": "left"
+  },
+  {
+   "from": "hv-chart",
+   "to": "hv-webhook",
+   "exit": "right",
+   "entry": "top"
+  },
+  {
+   "from": "hv-chart",
+   "to": "hv-optional",
+   "label": "when\u00a0enabled",
+   "exit": "right",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Each component has its own section on this page."
+ ]
+}

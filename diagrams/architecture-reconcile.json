@@ -1,0 +1,112 @@
+{
+ "title": "Reconcile: what the reconciler reads, checks and writes",
+ "nodes": [
+  {
+   "id": "t",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool CR change\nor every 60 s",
+   "x": 0,
+   "y": 208
+  },
+  {
+   "id": "r",
+   "icon": "KubernetesDeployment",
+   "label": "Reconciler",
+   "x": 320,
+   "y": 208
+  },
+  {
+   "id": "api",
+   "icon": "APIManagement",
+   "label": "IBM VPC API",
+   "x": 140,
+   "y": 0
+  },
+  {
+   "id": "sv",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume CRs",
+   "x": 320,
+   "y": 0
+  },
+  {
+   "id": "vc",
+   "icon": "APIManagement",
+   "label": "IBM VPC Client\nnew share",
+   "x": 520,
+   "y": 0
+  },
+  {
+   "id": "ev",
+   "icon": "Logging",
+   "label": "Warning event\npool at capacity",
+   "x": 140,
+   "y": 416
+  },
+  {
+   "id": "st",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool status",
+   "x": 320,
+   "y": 416
+  },
+  {
+   "id": "pm",
+   "icon": "Monitoring",
+   "label": "Prometheus metrics",
+   "x": 520,
+   "y": 416
+  }
+ ],
+ "edges": [
+  {
+   "from": "t",
+   "to": "r",
+   "label": "triggers",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "r",
+   "to": "api",
+   "label": "verify\u00a0share\u00a0health",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "r",
+   "to": "sv",
+   "label": "sum\u00a0allocations",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "r",
+   "to": "vc",
+   "label": "over\u00a0expandThreshold",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "r",
+   "to": "ev",
+   "label": "at\u00a0maxShares",
+   "exit": "left",
+   "entry": "top"
+  },
+  {
+   "from": "r",
+   "to": "st",
+   "label": "update",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "r",
+   "to": "pm",
+   "label": "emit",
+   "exit": "right",
+   "entry": "top"
+  }
+ ]
+}

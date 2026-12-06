@@ -1,0 +1,122 @@
+{
+ "title": "How PoolBench runs a test and feeds the graphs",
+ "frames": [
+  {
+   "id": "area",
+   "type": "generic",
+   "label": "Test namespace (one per run)"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "con",
+   "icon": "Browser",
+   "label": "Console\nPoolBench pages",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "obj",
+   "icon": "KubernetesCRD",
+   "label": "PoolBench object",
+   "x": 220,
+   "y": 0
+  },
+  {
+   "id": "svc",
+   "icon": "KubernetesDeployment",
+   "label": "PoolBench service\nrunner, collector",
+   "x": 440,
+   "y": 0,
+   "in": "area"
+  },
+  {
+   "id": "vms",
+   "icon": "KubeVirtVM",
+   "label": "Test VMs",
+   "x": 660,
+   "y": 0,
+   "in": "area"
+  },
+  {
+   "id": "share",
+   "icon": "NFSStorage",
+   "label": "Test pool share",
+   "x": 660,
+   "y": 240,
+   "in": "area"
+  },
+  {
+   "id": "prom",
+   "icon": "Monitoring",
+   "label": "Prometheus",
+   "x": 220,
+   "y": 240
+  },
+  {
+   "id": "node",
+   "icon": "KubernetesDaemonSet",
+   "label": "Node agents",
+   "x": 440,
+   "y": 240
+  }
+ ],
+ "edges": [
+  {
+   "from": "con",
+   "to": "obj",
+   "label": "creates,\u00a0controls",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "obj",
+   "to": "svc",
+   "label": "spec,\u00a0status",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "svc",
+   "to": "vms",
+   "label": "creates,\u00a0deletes",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "vms",
+   "to": "svc",
+   "label": "results",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "vms",
+   "to": "share",
+   "label": "disk\u00a0I/O",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "svc",
+   "to": "prom",
+   "label": "metrics",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "node",
+   "to": "prom",
+   "label": "share\u00a0counters",
+   "exit": "left",
+   "entry": "right"
+  },
+  {
+   "from": "prom",
+   "to": "con",
+   "label": "graphs",
+   "exit": "left",
+   "entry": "right"
+  }
+ ]
+}

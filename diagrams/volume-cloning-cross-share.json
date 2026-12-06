@@ -1,0 +1,58 @@
+{
+ "title": "A clone on another share is copied by a Job",
+ "frames": [
+  {
+   "id": "g_s1",
+   "type": "generic",
+   "label": "VPC file share pool-1-a"
+  },
+  {
+   "id": "g_s2",
+   "type": "generic",
+   "label": "VPC file share pool-1-b"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "c",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-cccc",
+   "x": 0,
+   "y": 0,
+   "in": "g_s1"
+  },
+  {
+   "id": "a",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-aaaa\nsource",
+   "x": 220,
+   "y": 0,
+   "in": "g_s1"
+  },
+  {
+   "id": "b",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-bbbb\nclone",
+   "x": 594,
+   "y": 0,
+   "in": "g_s2"
+  },
+  {
+   "id": "e",
+   "icon": "KubernetesPVC",
+   "label": "/pvcs/pvc-eeee",
+   "x": 814,
+   "y": 0,
+   "in": "g_s2"
+  }
+ ],
+ "edges": [
+  {
+   "from": "a",
+   "to": "b",
+   "label": "copied\u00a0by\u00a0a\u00a0Job",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

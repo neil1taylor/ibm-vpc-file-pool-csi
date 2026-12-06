@@ -1,0 +1,119 @@
+{
+ "title": "How the File Pool resources point at each other",
+ "nodes": [
+  {
+   "id": "vgs",
+   "icon": "Snapshot",
+   "label": "VolumeGroupSnapshot\nnot active",
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "sn",
+   "icon": "Snapshot",
+   "label": "Snapshot",
+   "x": 215,
+   "y": 0
+  },
+  {
+   "id": "sv",
+   "icon": "KubernetesCRD",
+   "label": "SubVolume",
+   "x": 430,
+   "y": 0
+  },
+  {
+   "id": "rp",
+   "icon": "KubernetesCRD",
+   "label": "ReplicationPolicy",
+   "x": 215,
+   "y": 221
+  },
+  {
+   "id": "fsp",
+   "icon": "KubernetesCRD",
+   "label": "FileSharePool",
+   "x": 430,
+   "y": 221
+  },
+  {
+   "id": "sc",
+   "icon": "KubernetesStorageClass",
+   "label": "StorageClass",
+   "x": 645,
+   "y": 221
+  },
+  {
+   "id": "br",
+   "icon": "Backup",
+   "label": "BackupRestore",
+   "x": 0,
+   "y": 442
+  },
+  {
+   "id": "bp",
+   "icon": "Backup",
+   "label": "BackupPolicy",
+   "x": 215,
+   "y": 442
+  }
+ ],
+ "edges": [
+  {
+   "from": "vgs",
+   "to": "sn",
+   "label": "members",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "sn",
+   "to": "sv",
+   "label": "sourceSubVolume",
+   "exit": "right",
+   "entry": "right"
+  },
+  {
+   "from": "sv",
+   "to": "fsp",
+   "label": "poolName",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "fsp",
+   "to": "sc",
+   "label": "creates,\u00a0owns",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "rp",
+   "to": "fsp",
+   "label": "sourcePoolName",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "bp",
+   "to": "rp",
+   "label": "creates,\u00a0owns",
+   "exit": "left",
+   "entry": "left"
+  },
+  {
+   "from": "bp",
+   "to": "fsp",
+   "label": "snapshotPool",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "br",
+   "to": "bp",
+   "label": "policy",
+   "exit": "right",
+   "entry": "left"
+  }
+ ]
+}

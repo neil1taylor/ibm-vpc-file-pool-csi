@@ -1,0 +1,88 @@
+{
+ "title": "The export Job reaches the locked bucket only through the CBR rule",
+ "frames": [
+  {
+   "id": "vpcframe",
+   "type": "vpc",
+   "label": "Cluster VPC, eu-de"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "key",
+   "icon": "IdentityAccessManagement",
+   "label": "Service ID and HMAC key\nrole PoolCsiBackupWriter\n(stored as a Secret)",
+   "x": 0,
+   "y": 0,
+   "in": "vpcframe",
+   "new": true
+  },
+  {
+   "id": "job",
+   "icon": "KubernetesJob",
+   "label": "Export Job\n(Kopia)",
+   "x": 260,
+   "y": 0,
+   "in": "vpcframe"
+  },
+  {
+   "id": "cbr",
+   "icon": "SecurityServices",
+   "label": "CBR rule\nbackup-bucket-allowed",
+   "x": 520,
+   "y": 0,
+   "new": true
+  },
+  {
+   "id": "bucket",
+   "icon": "CloudObjectStorage",
+   "label": "COS bucket\nversioning and object lock",
+   "x": 780,
+   "y": 0,
+   "new": true
+  },
+  {
+   "id": "admin",
+   "icon": "Internet",
+   "label": "Admin addresses\n(your laptop)",
+   "x": 520,
+   "y": 240
+  }
+ ],
+ "edges": [
+  {
+   "from": "key",
+   "to": "job",
+   "label": "signs\u00a0requests\u00a0for",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "job",
+   "to": "cbr",
+   "label": "S3\u00a0calls",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "cbr",
+   "to": "bucket",
+   "label": "allows",
+   "exit": "right",
+   "entry": "left"
+  },
+  {
+   "from": "admin",
+   "to": "cbr",
+   "label": "setup,\u00a0list,\u00a0restore",
+   "exit": "left",
+   "entry": "left"
+  }
+ ],
+ "legend": [
+  "Bold: created in this tutorial.",
+  "1  The bucket, with versioning and object lock",
+  "2  The key that can write to this bucket only",
+  "3  The rule that admits only the cluster VPC and admin addresses"
+ ]
+}
