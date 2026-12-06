@@ -12,7 +12,7 @@ Run these steps on a ROKS cluster in eu-de with OpenShift Virtualization turned 
 
 [Download the diagram](images/tutorial-05-golden-images.drawio.svg) to open and edit it in draw.io.
 
-Grey labels exist on the cluster already. Bold labels are created in this tutorial. The diagram shows Mode 2, the custom syncer.
+Grey labels exist on the cluster already. Bold labels are created in this tutorial. The diagram shows Mode 2, the custom syncer (Steps 4 to 6).
 
 1. The syncer runs in the controller when `spec.goldenImages` is set on the pool.
 2. The imported disk is a DataVolume and a golden PVC on pool storage.
@@ -68,9 +68,7 @@ On a ROVS cluster the DataImportCrons use the `snapshot` format, and `openshift-
 
 CDI DataImportCrons are the source of truth for golden images. They define which OS images are available (CentOS, Fedora, RHEL, etc.) and their container registry URLs. The syncer discovers images from these resources.
 
----
-
-## Setup
+## Step 1: Create the namespace and the pool
 
 Create the tutorial namespace and pool.
 
@@ -128,15 +126,13 @@ Verify the auto-created StorageClass:
 oc get sc ${POOL_NAME}
 ```
 
----
+## Step 2: Make the pool the default StorageClass and trigger a CDI re-import (CDI native mode)
 
-## Mode 1: CDI Native
-
-> **Warning: do not run Mode 1 on a shared cluster.** Step 1b changes the cluster default StorageClass. Every PVC without a `storageClassName` then lands on the pool. Step 1c deletes all DataVolumes in the shared namespace `openshift-virtualization-os-images`. Run it only on a cluster that you own alone.
+> **Warning: do not run CDI native mode (Steps 2 and 3) on a shared cluster.** Step 2 changes the cluster default StorageClass. Every PVC without a `storageClassName` then lands on the pool. Step 2 also deletes all DataVolumes in the shared namespace `openshift-virtualization-os-images`. Run it only on a cluster that you own alone.
 
 In CDI native mode, you make the pool's StorageClass the cluster default. CDI's DataImportCrons then automatically provision golden image PVCs using the pool StorageClass instead of the previous default. This is the simplest approach -- no pool-level golden image configuration needed.
 
-### Step 1a: Record the Current Default StorageClass
+### Record the current default StorageClass
 
 Before changing the default, record the current one so you can restore it during cleanup:
 
@@ -146,7 +142,7 @@ ORIGINAL_DEFAULT_SC=$(oc get sc -o json | jq -r \
 echo "Current default StorageClass: ${ORIGINAL_DEFAULT_SC}"
 ```
 
-### Step 1b: Set the Pool StorageClass as Cluster Default
+### Set the pool StorageClass as the cluster default
 
 ```bash
 # Remove default annotation from the current default (if any)
@@ -177,7 +173,7 @@ Expected:
 golden-pool (default)   vpc-file-pool.csi.ibm.io   Delete   Immediate   true   ...
 ```
 
-### Step 1c: Trigger CDI Re-Import
+### Trigger the CDI re-import
 
 CDI DataImportCrons create DataVolumes in the `openshift-virtualization-os-images` namespace. To trigger re-import on the new default StorageClass, delete the existing DataVolumes:
 
@@ -194,7 +190,7 @@ oc delete datavolumes --all -n openshift-virtualization-os-images
 - CDI's DataImportCron controller detects the missing DataVolumes and recreates them
 - The new DataVolumes use the current default StorageClass (`golden-pool`)
 
-### Step 1d: Watch CDI Provision New PVCs
+### Watch CDI provision new PVCs
 
 ```bash
 # Watch DataVolumes being created
@@ -229,7 +225,9 @@ Check pool capacity -- golden images consume pool storage:
 oc get filesharepools ${POOL_NAME}
 ```
 
-### Step 1e: Launch a VM from the Golden Image
+## Step 3: Launch a VM from the native-mode golden image and restore the default
+
+### Launch a VM from the golden image
 
 With CDI native mode, the OpenShift Virtualization catalog shows golden images automatically. You can create a VM from the web console (Virtualization > Catalog), or use the CLI:
 
@@ -304,7 +302,7 @@ oc get vm golden-native-vm -n ${TUTORIAL_NS} -w
 
 > **Note:** CDI native mode works best when you want all golden images on pool storage. If you only want specific images or need to target specific namespaces, use Mode 2 (Custom Syncer) instead.
 
-### Step 1f: Clean Up Native Mode Resources
+### Clean up the native mode resources
 
 ```bash
 # Delete the test VM
@@ -323,15 +321,13 @@ fi
 oc get sc | grep "(default)"
 ```
 
----
-
-## Mode 2: Custom Syncer
+## Step 4: Configure the pool with golden images and watch the DataVolumes (custom syncer)
 
 The custom syncer is a background controller built into the CSI driver. When configured via `spec.goldenImages`, it discovers CDI DataImportCron images, imports each one with a CDI DataVolume on the pool StorageClass, and creates ready-to-clone PVCs and OpenShift Templates in target namespaces.
 
 ![The golden image syncer finds a DataImportCron, makes a DataVolume on the pool StorageClass, and makes the golden PVC and the OpenShift Template](images/tutorial-05-golden-image-syncer.drawio.svg)
 
-### Step 2a: Configure the Pool with Golden Images
+### Configure the pool with golden images
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -370,11 +366,11 @@ EOF
 - `refreshInterval: "1h"` checks for new images every hour
 - `pvcSizeGB: 15` creates 15 GB PVCs for golden images
 
-> **Note:** The syncer skips processing if the pool StorageClass is already the cluster default (CDI native mode handles it). Make sure you restored the original default in Step 1f before proceeding.
+> **Note:** The syncer skips processing if the pool StorageClass is already the cluster default (CDI native mode handles it). Make sure you restored the original default in Step 3 before proceeding.
 
 The syncer starts its first cycle 30 seconds after the controller starts, then runs every `goldenImageSyncer.interval` of the driver (5 minutes by default). In a lab run the first DataVolumes appeared about 5 minutes after the pool update, not after 30 seconds.
 
-### Step 2b: Watch the DataVolumes
+### Watch the DataVolumes
 
 The syncer creates a CDI DataVolume `golden-<image>` for each discovered image that matches the filter. CDI downloads the image and converts it to raw format. The target namespace needs no extra permissions.
 
@@ -404,7 +400,9 @@ The pool status and the Template of an image appear on the next syncer cycle aft
 
 If the phase is `Failed`, run `oc describe dv golden-centos-stream9-image-cron -n ${TUTORIAL_NS}` to see the events. To retry, delete the DataVolume. The syncer makes a new one on the next cycle.
 
-### Step 2c: Verify Golden PVCs
+## Step 5: Check the golden PVCs and the Templates
+
+### Check the golden PVCs
 
 ```bash
 oc get pvc -n ${TUTORIAL_NS} -l pool.storage.ibmcloud.io/golden-image=true
@@ -417,9 +415,9 @@ NAME                              STATUS   VOLUME          CAPACITY   ACCESS MOD
 golden-centos-stream9-image-cron  Bound    pvc-cccc...     15Gi       RWX            golden-pool    5m
 ```
 
-CDI makes the PVC for the DataVolume. The pool status in Step 5 shows `Ready` when the DataVolume has succeeded.
+CDI makes the PVC for the DataVolume. The pool status in Step 7 shows `Ready` when the DataVolume has succeeded.
 
-### Step 2d: Verify OpenShift Templates
+### Check the OpenShift Templates
 
 The syncer creates an OpenShift Template for each golden image, enabling one-click VM creation from the Virtualization catalog:
 
@@ -446,7 +444,7 @@ The template includes:
 - **DATA_DISK_SIZE**: Data disk size (default 10Gi)
 - **CLOUD_USER_PASSWORD**: Auto-generated password for cloud-init
 
-### Step 2e: Create a VM from the Golden Image Template
+## Step 6: Create a VM from the golden image Template
 
 ```bash
 oc process centos-stream9-nfs-pool -n ${TUTORIAL_NS} \
@@ -490,13 +488,11 @@ virtctl console golden-syncer-vm -n ${TUTORIAL_NS}
 
 Login with the password you provided (`goldentest123`). Press `Ctrl+]` to exit.
 
----
-
-## Verify Golden Image Status
+## Step 7: Read the golden image status
 
 The pool's `status.goldenImages` field tracks the syncer's progress for each discovered image across all target namespaces.
 
-### Step 5a: View the Full Status
+### View the full status
 
 ```bash
 oc get filesharepool ${POOL_NAME} -o yaml | grep -A30 "goldenImages:"
@@ -518,7 +514,7 @@ Expected:
       message: Golden image ready
 ```
 
-### Step 5b: Understanding the Status Fields
+### Read the status fields
 
 | Field | Description |
 |-------|-------------|
@@ -532,7 +528,7 @@ Expected:
 | `namespaces[].lastSyncTime` | Timestamp of the last successful sync |
 | `namespaces[].message` | Human-readable status message |
 
-### Step 5c: Phase Meanings
+### Read the phase meanings
 
 | Phase | Description |
 |-------|-------------|
@@ -550,7 +546,7 @@ oc describe dv golden-centos-stream9-image-cron -n ${TUTORIAL_NS}
 
 To retry, delete the DataVolume. The syncer makes a new one on the next cycle. If the message says the DataVolume "was not made by pool", a DataVolume with the same name already exists that the pool did not make. Delete it, or use a different name.
 
-### Step 5d: Verify the CDI DataSource
+## Step 8: Check the CDI DataSource
 
 The syncer creates a CDI DataSource in `openshift-virtualization-os-images` so that pool-backed golden images appear in the InstanceTypes catalog tab in the OpenShift console:
 
@@ -570,8 +566,6 @@ The DataSource points cross-namespace to the golden PVC in the target namespace:
 ```bash
 oc get datasource centos-stream9-pool-tutorial-golden-nfs-pool -n openshift-virtualization-os-images -o yaml
 ```
-
----
 
 ## Cleanup
 
@@ -638,8 +632,6 @@ oc delete namespace ${TUTORIAL_NS} --timeout=60s --ignore-not-found
 ibmcloud is shares
 ```
 
----
-
 ## Quick Reference
 
 | What | Command |
@@ -656,8 +648,6 @@ ibmcloud is shares
 | Set default SC | `oc annotate sc <name> storageclass.kubernetes.io/is-default-class=true` |
 | Controller logs (syncer) | `oc logs -n kube-system -l app.kubernetes.io/component=controller -c csi-controller --tail=100 \| grep -i golden` |
 
----
-
 ## GoldenImageConfig Reference
 
 | Field | Type | Default | Description |
@@ -667,8 +657,6 @@ ibmcloud is shares
 | `imageFilter` | []string | (optional) | Substring filters for image names (empty = sync all) |
 | `refreshInterval` | string | "24h" | How often the syncer checks for new images (Go duration) |
 | `pvcSizeGB` | int64 | 15 | Size of golden image PVCs in GB (min 5) |
-
----
 
 ## Next steps
 

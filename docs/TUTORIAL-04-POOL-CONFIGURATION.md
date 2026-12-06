@@ -10,7 +10,7 @@ Run these steps on a ROKS cluster in eu-de with OpenShift Virtualization turned 
 
 [Download the diagram](images/tutorial-04-pool-configuration.drawio.svg) to open and edit it in draw.io.
 
-Every label is bold because the tutorial creates every item in it. The diagram shows the first of four parts.
+Every label is bold because the tutorial creates every item in it. The diagram shows the tiered pool from Steps 1 and 2. The later steps use other pools.
 
 1. The pool `tiered-pool` holds one VPC file share for each tier.
 2. The PVCs `standard-data` and `premium-data` request storage, one for each tier.
@@ -57,13 +57,11 @@ export TUTORIAL_NS=pool-tutorial-config
 oc create namespace ${TUTORIAL_NS}
 ```
 
----
-
-## Section 1: Multi-Tier Pool
+## Step 1: Create a tiered pool and check its StorageClasses
 
 A multi-tier pool creates different classes of storage within a single pool. Each tier has its own VPC share profile, size, IOPS, and share count. The controller auto-creates one StorageClass per tier, named `<pool>-<tier>`.
 
-### Step 1a: Create the Tiered Pool
+### Create the tiered pool
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -117,7 +115,7 @@ NAME          ZONE      PROFILE   SHARES   CAPACITY   ALLOCATED   PVCS   PHASE
 tiered-pool   eu-de-1   dp2       2        200        0           0      Ready
 ```
 
-### Step 1b: Verify Auto-Created StorageClasses
+### Check the auto-created StorageClasses
 
 The controller creates one StorageClass per tier. Each StorageClass includes a `tier` parameter that routes PVCs to the correct tier's shares.
 
@@ -156,7 +154,9 @@ parameters:
   tier: premium
 ```
 
-### Step 1c: Create PVCs on Each Tier
+## Step 2: Create PVCs on each tier and check where they land
+
+### Create the PVCs
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -206,7 +206,7 @@ standard-data    Bound    pvc-aaaa...     5Gi        RWX            tiered-pool-
 premium-data     Bound    pvc-bbbb...     5Gi        RWX            tiered-pool-premium      10s
 ```
 
-### Step 1d: Verify SubVolumes Land on Different Shares
+### Check that SubVolumes land on different shares
 
 ```bash
 oc get subvolumes -o wide
@@ -233,7 +233,7 @@ tiered-pool-standard-share-1 tier=standard
 tiered-pool-premium-share-1 tier=premium
 ```
 
-### Step 1e: Verify Pool Capacity
+### Check the pool capacity
 
 ```bash
 oc get filesharepools tiered-pool
@@ -248,16 +248,14 @@ tiered-pool   eu-de-1   dp2       2        200        10          2      Ready
 
 The pool shows 200 GB total capacity (100 GB per tier) with 10 GB allocated across 2 PVCs.
 
----
-
-## Section 2: Allocation Strategies
+## Step 3: Create a spread pool and a binpack pool
 
 The `allocationStrategy` field controls how PVCs are distributed across shares within a pool:
 
 - **`spread`** (default) distributes PVCs evenly across all available shares, reducing the blast radius if a single share has problems
 - **`binpack`** fills one share as much as possible before using the next, minimizing the number of active shares
 
-### Step 2a: Create a Spread Pool
+### Create the spread pool
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -289,7 +287,7 @@ Wait for `Ready`:
 oc get filesharepools spread-pool -w
 ```
 
-### Step 2b: Create a Binpack Pool
+### Create the binpack pool
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -320,7 +318,9 @@ Wait for `Ready`:
 oc get filesharepools binpack-pool -w
 ```
 
-### Step 2c: Allocate PVCs on Each Pool
+## Step 4: Allocate PVCs on each pool and compare the distributions
+
+### Allocate the PVCs
 
 Create 6 small PVCs on the spread pool:
 
@@ -370,7 +370,7 @@ Wait for all PVCs to bind:
 oc get pvc -n ${TUTORIAL_NS} | grep -E 'spread|binpack'
 ```
 
-### Step 2d: Compare Distributions
+### Compare the distributions
 
 Check SubVolume placement for the spread pool:
 
@@ -430,13 +430,11 @@ Both pools show the same totals (200 GB capacity, 12 GB allocated, 6 PVCs), but 
 - Use **spread** when you want to minimize the impact of a single share failure (fewer PVCs affected per share)
 - Use **binpack** when you want to minimize the number of VPC shares in use (cost optimization)
 
----
-
-## Section 3: Auto-Expansion
+## Step 5: Create the expand pool and trigger expansion
 
 When `autoExpand: true`, the pool manager automatically creates new VPC file shares when the pool-wide allocation percentage exceeds `expandThresholdPercent`. This prevents the pool from reaching capacity and rejecting new PVC requests.
 
-### Step 3a: Create the Expand Pool
+### Create the expand pool
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -476,7 +474,7 @@ NAME          ZONE      PROFILE   SHARES   CAPACITY   ALLOCATED   PVCS   PHASE
 expand-pool   eu-de-1   dp2       1        20         0           0      Ready
 ```
 
-### Step 3b: Allocate PVCs to Trigger Expansion
+### Allocate PVCs to trigger expansion
 
 First, allocate PVCs that stay under the 80% threshold:
 
@@ -535,7 +533,9 @@ EOF
 - Allocates 2 more GB, bringing the total to 17 GB / 20 GB = 85%, which exceeds the 80% threshold
 - The pool manager triggers proactive expansion by creating a new VPC file share
 
-### Step 3c: Watch the Expansion
+## Step 6: Watch the expansion and check it in VPC
+
+### Watch the expansion
 
 ```bash
 oc get filesharepools expand-pool -w
@@ -554,7 +554,7 @@ expand-pool   eu-de-1   dp2       2        40         17          4      Ready
 2. The pool stayed `Ready` while the new VPC file share was being created. In a lab run the `Expanding` phase did not show. `SHARES` stayed at 1 and changed to 2 only when the share was ready, about a minute later
 3. The pool then showed 2 shares and 40 GB capacity
 
-### Step 3d: Verify via VPC CLI
+### Check the new share with the VPC CLI
 
 ```bash
 ibmcloud is shares | grep expand-pool
@@ -567,7 +567,7 @@ r010-xxxx...   expand-pool-share-1   eu-de-1   dp2   20    stable   ...
 r010-yyyy...   expand-pool-share-2   eu-de-1   dp2   20    stable   ...
 ```
 
-### Step 3e: Confirm New PVCs Use the New Share
+## Step 7: Check that new PVCs use the new share
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -606,9 +606,7 @@ NAME          ZONE      PROFILE   SHARES   CAPACITY   ALLOCATED   PVCS   PHASE
 expand-pool   eu-de-1   dp2       2        40         22          5      Ready
 ```
 
----
-
-## Section 4: Share Draining
+## Step 8: Start draining a share
 
 Share draining allows you to evacuate a specific VPC file share so it can be decommissioned. When a share is added to `spec.drainShares`, the pool manager:
 
@@ -619,9 +617,9 @@ Share draining allows you to evacuate a specific VPC file share so it can be dec
 
 ![A share added to drainShares becomes draining, takes no new PVCs, and is drained when it holds no SubVolumes or snapshots](images/tutorial-04-share-draining.drawio.svg)
 
-### Step 4a: Identify a Share to Drain
+### Pick the share to drain
 
-Use the `expand-pool` from the previous section. Find the share ID of the first share (the one with more PVCs):
+Use the `expand-pool` from Steps 5 to 7. Find the share ID of the first share (the one with more PVCs):
 
 ```bash
 DRAIN_SHARE_ID=$(oc get filesharepool expand-pool -o jsonpath='{.status.shares[0].shareID}')
@@ -635,7 +633,7 @@ oc get subvolumes -l storage.ibmcloud.io/pool=expand-pool -o custom-columns=\
 NAME:.metadata.name,SHARE:.spec.shareID,PVC:.spec.pvcName | grep "${DRAIN_SHARE_ID}"
 ```
 
-### Step 4b: Add the Share to drainShares
+### Add the share to drainShares
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -664,7 +662,7 @@ EOF
 - The reconciler marks the share state as `draining`
 - No new PVCs will be allocated on this share
 
-### Step 4c: Verify the Drain Started
+### Check that the drain started
 
 ```bash
 oc get filesharepool expand-pool -o yaml | grep -A15 "drainStatus:"
@@ -690,7 +688,9 @@ oc get filesharepool expand-pool -o yaml | grep -B2 -A8 "shareID: ${DRAIN_SHARE_
 
 Expected: `state: draining`
 
-### Step 4d: Verify New PVCs Avoid the Draining Share
+## Step 9: Check that new PVCs avoid the share and finish the drain
+
+### Check that new PVCs avoid the draining share
 
 ```bash
 cat <<EOF | oc apply -f -
@@ -718,7 +718,7 @@ NAME:.metadata.name,SHARE:.spec.shareID,PVC:.spec.pvcName | grep drain-test-pvc
 
 The share ID is the second share, not the draining one.
 
-### Step 4e: Delete PVCs on the Draining Share to Complete the Drain
+### Delete the PVCs on the draining share to complete the drain
 
 Identify which PVCs are on the draining share:
 
@@ -759,8 +759,6 @@ Expected (once all PVCs are deleted):
 
 > **Note:** The draining mechanism does not automatically delete the VPC file share. You must remove the share ID from `spec.drainShares` and manually delete the VPC share via `ibmcloud is share-delete <SHARE_ID>` if you want to reclaim VPC quota.
 
----
-
 ## Cleanup
 
 Clean up all pools and resources created in this tutorial. Delete in reverse dependency order.
@@ -800,8 +798,6 @@ oc delete namespace ${TUTORIAL_NS} --timeout=60s --ignore-not-found
 ibmcloud is shares
 ```
 
----
-
 ## Quick Reference
 
 | What | Command |
@@ -817,8 +813,6 @@ ibmcloud is shares
 | VPC shares | `ibmcloud is shares` |
 | Pool phase | `oc get filesharepool <name> -o jsonpath='{.status.phase}'` |
 | Controller logs | `oc logs -n kube-system -l app.kubernetes.io/component=controller -c csi-controller --tail=50` |
-
----
 
 ## FileSharePool Configuration Reference
 
@@ -876,8 +870,6 @@ ibmcloud is shares
 | `draining` | Share is excluded from new allocations (drain in progress) |
 | `degraded` | Share is unhealthy |
 | `deleting` | Share is being deleted |
-
----
 
 ## Next steps
 
